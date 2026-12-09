@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Mini Hospital Operations Management Dashboard Backend (with Backend-Enforced RBAC)
+Mini Hospital Operations & MDM Platform Backend (with Backend-Enforced RBAC)
 Roles:
-  - admin  (admin / admin123):  Full hospital access, all departments & financial KPIs
-  - cardio (cardio / 123456):   Single-department access locked to D01 (心内科) on backend
-  - guest  (guest / 123456):    Public/external view: non-financial volume stats only
+  - admin  (admin / admin123):  Full hospital BI + full MDM read/write (add/toggle staff)
+  - cardio (cardio / 123456):   Locked to D01 (心内科) in both BI & MDM (read-only)
+  - guest  (guest / 123456):    Public non-financial BI + masked active staff directory (read-only)
 """
 import json
 import os
@@ -18,6 +18,8 @@ from urllib.parse import parse_qs, urlparse
 WEB_DIR = os.path.dirname(os.path.abspath(__file__))
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 DEPT_RE = re.compile(r"^D\d{2}$")
+EMP_NO_RE = re.compile(r"^[A-Za-z0-9_-]{3,20}$")
+PHONE_RE = re.compile(r"^[0-9-]{7,20}$")
 
 USERS = {
     "admin": {
@@ -46,6 +48,10 @@ USERS = {
 SESSIONS = {}
 
 
+def sql_escape(s: str) -> str:
+    return s.replace("'", "''")
+
+
 def query_pg_json(sql: str):
     cmd = [
         "docker", "exec", "postgres17",
@@ -57,6 +63,15 @@ def query_pg_json(sql: str):
     return json.loads(raw) if raw else {}
 
 
+def exec_pg(sql: str):
+    cmd = [
+        "docker", "exec", "postgres17",
+        "psql", "-U", "postgres", "-d", "hospital_ops",
+        "-v", "ON_ERROR_STOP=1", "-c", sql,
+    ]
+    subprocess.run(cmd, capture_output=True, encoding="utf-8", check=True)
+
+
 def build_overview(start_date: str, end_date: str, requested_dept: str, user: dict):
     if not DATE_RE.match(start_date):
         start_date = "2026-11-10"
@@ -65,7 +80,6 @@ def build_overview(start_date: str, end_date: str, requested_dept: str, user: di
 
     role = user["role"]
 
-    # Backend-enforced row-level security for department role
     if role == "dept":
         effective_dept = user["dept_code"]
     elif role == "admin" and DEPT_RE.match(requested_dept):
@@ -80,7 +94,6 @@ def build_overview(start_date: str, end_date: str, requested_dept: str, user: di
         if effective_dept else ""
     )
 
-    # Guest role: backend ONLY queries & returns public non-financial volume metrics
     if role == "guest":
         sql = f"""
         WITH mz AS (
@@ -127,7 +140,6 @@ def build_overview(start_date: str, end_date: str, requested_dept: str, user: di
         """
         return query_pg_json(sql)
 
-    # Admin or single-department role
     depts_sql = (
         f"SELECT DISTINCT ksdm AS dept_code, ksmc AS dept_name FROM public.ods_mz_jsmxb WHERE ksdm = '{effective_dept}'"
         if role == "dept"
@@ -214,6 +226,72 @@ def build_overview(start_date: str, end_date: str, requested_dept: str, user: di
     return query_pg_json(sql)
 
 
+def build_mdm_data(q: str, user: dict):
+    role = user["role"]
+    q_clean = sql_escape(q.strip())
+    search_emp = (
+        f"AND (e.emp_no ILIKE '%{q_clean}%' OR e.emp_name ILIKE '%{q_clean}%' OR d.dept_name ILIKE '%{q_clean}%' OR e.title ILIKE '%{q_clean}%')"
+        if q_clean else ""
+    )
+
+    if role == "dept":
+        emp_scope = f"AND e.dept_code = '{user['dept_code']}'"
+        dept_scope = f"WHERE d.dept_code = '{user['dept_code']}'"
+        phone_expr = "e.phone"
+    elif role == "guest":
+        # Public view: active staff only + backend phone masking (138****1001)
+        emp_scope = "AND e.status = 1"
+        dept_scope = "WHERE d.status = 1"
+        phone_expr = "CASE WHEN length(e.phone) >= 7 THEN left(e.phone, 3) || '****' || right(e.phone, 4) ELSE '****' END"
+    else:
+        emp_scope = ""
+        dept_scope = ""
+        phone_expr = "e.phone"
+
+    sql = f"""
+    WITH emps AS (
+        SELECT
+            e.emp_no,
+            e.emp_name,
+            e.gender,
+            e.title,
+            e.dept_code,
+            d.dept_name,
+            {phone_expr} AS phone,
+            e.status,
+            to_char(e.updated_at, 'YYYY-MM-DD HH24:MI') AS updated_at
+        FROM public.mdm_employees e
+        JOIN public.mdm_departments d ON e.dept_code = d.dept_code
+        WHERE 1=1 {emp_scope} {search_emp}
+        ORDER BY e.status DESC, e.emp_no
+    ),
+    depts AS (
+        SELECT
+            d.dept_code,
+            d.dept_name,
+            d.dept_type,
+            d.status,
+            (SELECT COUNT(*) FROM public.mdm_employees e WHERE e.dept_code = d.dept_code AND e.status = 1) AS active_staff_cnt
+        FROM public.mdm_departments d
+        {dept_scope}
+        ORDER BY d.dept_code
+    ),
+    dicts AS (
+        SELECT dict_type, dict_type_cn, dict_code, dict_name, status
+        FROM public.mdm_dict_values
+        ORDER BY dict_type, dict_code
+    )
+    SELECT json_build_object(
+        'role', '{role}',
+        'can_edit', {'true' if role == 'admin' else 'false'},
+        'employees', COALESCE((SELECT json_agg(emps) FROM emps), '[]'::json),
+        'departments', COALESCE((SELECT json_agg(depts) FROM depts), '[]'::json),
+        'dicts', COALESCE((SELECT json_agg(dicts) FROM dicts), '[]'::json)
+    );
+    """
+    return query_pg_json(sql)
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
@@ -269,8 +347,18 @@ class Handler(BaseHTTPRequestHandler):
             end_date = qs.get("end", ["2026-12-09"])[0]
             dept = qs.get("dept", [""])[0]
             try:
-                data = build_overview(start_date, end_date, dept, user)
-                self._send_json(data)
+                self._send_json(build_overview(start_date, end_date, dept, user))
+            except Exception as e:
+                self._send_json({"error": str(e)}, 500)
+        elif parsed.path == "/api/mdm/data":
+            user = self._current_user()
+            if not user:
+                self._send_json({"error": "请先登录"}, 401)
+                return
+            qs = parse_qs(parsed.query)
+            q = qs.get("q", [""])[0]
+            try:
+                self._send_json(build_mdm_data(q, user))
             except Exception as e:
                 self._send_json({"error": str(e)}, 500)
         else:
@@ -316,11 +404,60 @@ class Handler(BaseHTTPRequestHandler):
                 200,
                 [("Set-Cookie", "session_id=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax")],
             )
+        elif parsed.path == "/api/mdm/employees":
+            user = self._current_user()
+            if not user:
+                self._send_json({"error": "请先登录"}, 401)
+                return
+            if user["role"] != "admin":
+                self._send_json({"error": "权限不足：仅全院管理员可新增主数据"}, 403)
+                return
+            emp_no = str(payload.get("emp_no", "")).strip().upper()
+            emp_name = str(payload.get("emp_name", "")).strip()
+            gender = str(payload.get("gender", "男")).strip()
+            title = str(payload.get("title", "主治医师")).strip()
+            dept_code = str(payload.get("dept_code", "")).strip().upper()
+            phone = str(payload.get("phone", "")).strip()
+            if not EMP_NO_RE.match(emp_no) or not emp_name or not DEPT_RE.match(dept_code) or not PHONE_RE.match(phone):
+                self._send_json({"error": "请填写合法的工号(如 EMP1014)、姓名、科室和手机号"}, 400)
+                return
+            try:
+                sql = (
+                    f"INSERT INTO public.mdm_employees (emp_no, emp_name, gender, title, dept_code, phone, status) "
+                    f"VALUES ('{sql_escape(emp_no)}', '{sql_escape(emp_name)}', '{sql_escape(gender)}', "
+                    f"'{sql_escape(title)}', '{sql_escape(dept_code)}', '{sql_escape(phone)}', 1);"
+                )
+                exec_pg(sql)
+                self._send_json({"ok": True})
+            except Exception as e:
+                self._send_json({"error": "新增失败（工号可能已存在）：" + str(e)}, 400)
+        elif parsed.path == "/api/mdm/employees/toggle":
+            user = self._current_user()
+            if not user:
+                self._send_json({"error": "请先登录"}, 401)
+                return
+            if user["role"] != "admin":
+                self._send_json({"error": "权限不足：仅全院管理员可修改员工状态"}, 403)
+                return
+            emp_no = str(payload.get("emp_no", "")).strip().upper()
+            if not EMP_NO_RE.match(emp_no):
+                self._send_json({"error": "非法工号"}, 400)
+                return
+            try:
+                sql = (
+                    f"UPDATE public.mdm_employees "
+                    f"SET status = CASE WHEN status = 1 THEN 0 ELSE 1 END, updated_at = NOW() "
+                    f"WHERE emp_no = '{sql_escape(emp_no)}';"
+                )
+                exec_pg(sql)
+                self._send_json({"ok": True})
+            except Exception as e:
+                self._send_json({"error": str(e)}, 500)
         else:
             self.send_error(404)
 
 
 if __name__ == "__main__":
     srv = ThreadingHTTPServer(("0.0.0.0", 8000), Handler)
-    print("Hospital Ops Dashboard (RBAC enabled) listening on http://0.0.0.0:8000", flush=True)
+    print("Hospital Ops + MDM Platform listening on http://0.0.0.0:8000", flush=True)
     srv.serve_forever()
