@@ -84,3 +84,32 @@ CREATE TABLE IF NOT EXISTS public.mdm_audit_log (
     new_value   TEXT,
     created_at  TIMESTAMP NOT NULL DEFAULT NOW()
 );
+
+-- 5. 多系统编码映射对照表 (Crosswalk: HIS/LIS/PACS/EMR -> MDM标准科室)
+CREATE TABLE IF NOT EXISTS public.mdm_code_mapping (
+    map_id        SERIAL PRIMARY KEY,
+    source_system VARCHAR(20) NOT NULL,
+    source_code   VARCHAR(30) NOT NULL,
+    source_name   VARCHAR(60) NOT NULL,
+    target_type   VARCHAR(20) NOT NULL DEFAULT 'DEPARTMENT',
+    target_code   VARCHAR(10) NOT NULL REFERENCES public.mdm_departments(dept_code),
+    status        SMALLINT NOT NULL DEFAULT 1, -- 1=生效 0=停用
+    updated_at    TIMESTAMP NOT NULL DEFAULT NOW(),
+    UNIQUE (source_system, source_code, target_type)
+);
+
+-- 故意留空 D06(神经内科) 未做映射，用于触发“MDM 主数据质检”实时告警演示
+INSERT INTO public.mdm_code_mapping (source_system, source_code, source_name, target_type, target_code, status) VALUES
+('HIS',  '0101',     '心血管内科',       'DEPARTMENT', 'D01', 1),
+('LIS',  'CARDIO_1', '心内一病区',       'DEPARTMENT', 'D01', 1),
+('PACS', 'XNK',      '心内影像申请科',   'DEPARTMENT', 'D01', 1),
+('HIS',  '0102',     '呼吸与危重症医学', 'DEPARTMENT', 'D02', 1),
+('LIS',  'RESP_01',  '呼吸内科',         'DEPARTMENT', 'D02', 1),
+('HIS',  '0201',     '骨伤科',           'DEPARTMENT', 'D03', 1),
+('PACS', 'ORTHO_A',  '创伤骨科',         'DEPARTMENT', 'D03', 1),
+('HIS',  '0104',     '消化病中心',       'DEPARTMENT', 'D04', 1),
+('HIS',  '0301',     '小儿内科',         'DEPARTMENT', 'D05', 1),
+('PACS', 'RAD_01',   '医学影像放射科',   'DEPARTMENT', 'D07', 1),
+('PACS', 'US_01',    '彩超室',           'DEPARTMENT', 'D08', 1),
+('LIS',  'LAB_CORE', '临床检验中心',     'DEPARTMENT', 'D09', 1)
+ON CONFLICT (source_system, source_code, target_type) DO NOTHING;

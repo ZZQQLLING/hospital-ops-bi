@@ -312,7 +312,8 @@
       background: #334155;
     }
 
-    .filters button.primary {
+    .filters button.primary,
+    .add-box button.primary {
       background: #2563eb;
       border-color: #2563eb;
       font-weight: 600;
@@ -656,6 +657,8 @@
           <button id="tabEmp" class="tab-btn active" onclick="switchMdmTab('emp')">👨‍⚕️ 员工/医护主数据</button>
           <button id="tabDept" class="tab-btn" onclick="switchMdmTab('dept')">🏢 科室组织机构</button>
           <button id="tabDict" class="tab-btn" onclick="switchMdmTab('dict')">📖 标准值域字典 (MDM_ZYZ)</button>
+          <button id="tabMapping" class="tab-btn" onclick="switchMdmTab('mapping')">🔗 多系统编码映射</button>
+          <button id="tabQuality" class="tab-btn" onclick="switchMdmTab('quality')">🩺 主数据质检</button>
           <button id="tabAudit" class="tab-btn hidden" onclick="switchMdmTab('audit')">📜 变更审计日志</button>
         </div>
 
@@ -736,6 +739,53 @@
           </table>
         </div>
 
+        <div id="mdmMappingPane" class="panel hidden">
+          <div id="addMapBox" class="add-box hidden">
+            <select id="newMapSys">
+              <option value="HIS">HIS</option>
+              <option value="LIS">LIS</option>
+              <option value="PACS">PACS</option>
+              <option value="EMR">EMR</option>
+            </select>
+            <input id="newMapCode" placeholder="外系统编码 (如 0106)" style="width:150px;" />
+            <input id="newMapName" placeholder="外系统科室名 (如 神经医学中心)" style="width:190px;" />
+            <select id="newMapDept"></select>
+            <button class="primary" style="padding:6px 14px;border-radius:6px;border:none;color:#fff;cursor:pointer;"
+              onclick="addMapping()">+ 新增映射</button>
+            <span id="addMapMsg" style="font-size:12px;color:#fbbf24;"></span>
+          </div>
+          <table class="mdm-table">
+            <thead>
+              <tr>
+                <th>来源系统</th>
+                <th>外系统编码</th>
+                <th>外系统名称</th>
+                <th>标准科室 (MDM)</th>
+                <th>状态</th>
+                <th>更新时间</th>
+                <th id="thMapAction">操作</th>
+              </tr>
+            </thead>
+            <tbody id="mapTbody"></tbody>
+          </table>
+        </div>
+
+        <div id="mdmQualityPane" class="panel hidden">
+          <div id="mdmQualityKpi" class="kpi-grid"></div>
+          <table class="mdm-table">
+            <thead>
+              <tr>
+                <th>规则码</th>
+                <th>主数据质检规则</th>
+                <th>异常条数</th>
+                <th>详情说明</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody id="qualityTbody"></tbody>
+          </table>
+        </div>
+
         <div id="mdmAuditPane" class="panel hidden">
           <table class="mdm-table">
             <thead>
@@ -804,6 +854,14 @@
       });
     }
 
+    function switchMdmTab(tab) {
+      ['emp', 'dept', 'dict', 'mapping', 'quality', 'audit'].forEach(t => {
+        const cap = t[0].toUpperCase() + t.slice(1);
+        document.getElementById('tab' + cap).classList.toggle('active', t === tab);
+        document.getElementById('mdm' + cap + 'Pane').classList.toggle('hidden', t !== tab);
+      });
+    }
+
     function toggleAddBox() {
       document.getElementById('addEmpBox').classList.toggle('hidden');
       document.getElementById('addEmpMsg').textContent = '';
@@ -852,6 +910,32 @@
        </div>
      </div>
    `).join('') || '<div style="color:#94a3b8;font-size:13px;">暂无就诊记录</div>';
+    }
+
+    async function addMapping() {
+      const body = {
+        source_system: document.getElementById('newMapSys').value,
+        source_code: document.getElementById('newMapCode').value,
+        source_name: document.getElementById('newMapName').value,
+        target_code: document.getElementById('newMapDept').value
+      };
+      const res = await fetch('/api/mdm/mappings', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) { document.getElementById('addMapMsg').textContent = data.error || '新增失败'; return; }
+      document.getElementById('newMapCode').value = '';
+      document.getElementById('newMapName').value = '';
+      document.getElementById('addMapMsg').textContent = '已新增并写入审计日志！';
+      loadMdm();
+    }
+
+    async function toggleMapping(mapId) {
+      const res = await fetch('/api/mdm/mappings/toggle', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ map_id: mapId })
+      });
+      if (!res.ok) { const d = await res.json(); alert(d.error || '操作失败'); return; }
+      loadMdm();
     }
 
     async function checkAuth() {
@@ -1114,6 +1198,45 @@
           <td style="color:#94a3b8">${a.created_at}</td>
         </tr>
       `).join('') || '<tr><td colspan="7" style="text-align:center;color:#94a3b8;">暂无变更记录</td></tr>';
+
+      document.getElementById('addMapBox').classList.toggle('hidden', !canEdit);
+      document.getElementById('thMapAction').classList.toggle('hidden', !canEdit);
+      const mapDeptSel = document.getElementById('newMapDept');
+      if (canEdit && mapDeptSel.options.length === 0) {
+        data.departments.forEach(d => {
+          const opt = document.createElement('option');
+          opt.value = d.dept_code; opt.textContent = `${d.dept_code} ${d.dept_name}`;
+          mapDeptSel.appendChild(opt);
+        });
+      }
+
+      document.getElementById('mapTbody').innerHTML = (data.mappings || []).map(m => `
+        <tr>
+          <td><span class="tag on">${m.source_system}</span></td>
+          <td><code>${m.source_code}</code></td>
+          <td>${m.source_name}</td>
+          <td><strong>${m.target_code} ${m.target_name}</strong></td>
+          <td><span class="tag ${m.status === 1 ? 'on' : 'off'}">${m.status === 1 ? '生效' : '停用'}</span></td>
+          <td style="color:#94a3b8">${m.updated_at}</td>
+          ${canEdit ? `<td><button class="btn-sm" onclick="toggleMapping(${m.map_id})">${m.status === 1 ? '停用' : '启用'}</button></td>` : ''}
+        </tr>
+      `).join('') || '<tr><td colspan="7" style="text-align:center;color:#94a3b8;">暂无编码映射</td></tr>';
+
+      const qInfo = data.quality || { score: 0, passed_rules: 0, total_rules: 0, rules: [] };
+      const scoreColor = qInfo.score === 100 ? '#34d399' : (qInfo.score >= 75 ? '#fbbf24' : '#f87171');
+      document.getElementById('mdmQualityKpi').innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">MDM 主数据健康分</div><div class="kpi-value" style="color:${scoreColor}">${qInfo.score} 分</div><div class="kpi-sub">实时规则综合评分</div></div>
+        <div class="kpi-card"><div class="kpi-label">质检规则通过率</div><div class="kpi-value" style="color:#38bdf8">${qInfo.passed_rules} / ${qInfo.total_rules}</div><div class="kpi-sub">覆盖映射 / 格式 / 组织归属</div></div>
+      `;
+      document.getElementById('qualityTbody').innerHTML = qInfo.rules.map(r => `
+        <tr>
+          <td><code>${r.rule_code}</code></td>
+          <td><strong>${r.rule_name}</strong></td>
+          <td>${r.issue_cnt}</td>
+          <td style="color:#cbd5e1">${r.detail}</td>
+          <td><span class="tag ${r.issue_cnt === 0 ? 'on' : 'off'}">${r.issue_cnt === 0 ? '通过' : '待治理'}</span></td>
+        </tr>
+      `).join('');
     }
 
     async function addEmployee() {
