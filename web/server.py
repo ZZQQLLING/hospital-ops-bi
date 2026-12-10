@@ -71,6 +71,13 @@ def exec_pg(sql: str):
     ]
     subprocess.run(cmd, capture_output=True, encoding="utf-8", check=True)
 
+def write_audit(operator: str, action: str, entity_type: str, entity_id: str, old_val: str, new_val: str):
+    sql = (
+        "INSERT INTO public.mdm_audit_log (operator, action, entity_type, entity_id, old_value, new_value) "
+        f"VALUES ('{sql_escape(operator)}', '{sql_escape(action)}', '{sql_escape(entity_type)}', "
+        f"'{sql_escape(entity_id)}', '{sql_escape(old_val)}', '{sql_escape(new_val)}');"
+    )
+    exec_pg(sql)
 
 def build_overview(start_date: str, end_date: str, requested_dept: str, user: dict):
     if not DATE_RE.match(start_date):
@@ -280,16 +287,149 @@ def build_mdm_data(q: str, user: dict):
         SELECT dict_type, dict_type_cn, dict_code, dict_name, status
         FROM public.mdm_dict_values
         ORDER BY dict_type, dict_code
-    )
+    ),
+    audits AS (
+     SELECT log_id, operator, action, entity_type, entity_id,
+            COALESCE(old_value, '-') AS old_value,
+            COALESCE(new_value, '-') AS new_value,
+            to_char(created_at, 'YYYY-MM-DD HH24:MI:SS') AS created_at
+     FROM public.mdm_audit_log
+     ORDER BY log_id DESC
+     LIMIT 30
+ )
     SELECT json_build_object(
         'role', '{role}',
         'can_edit', {'true' if role == 'admin' else 'false'},
         'employees', COALESCE((SELECT json_agg(emps) FROM emps), '[]'::json),
         'departments', COALESCE((SELECT json_agg(depts) FROM depts), '[]'::json),
-        'dicts', COALESCE((SELECT json_agg(dicts) FROM dicts), '[]'::json)
+        'dicts', COALESCE((SELECT json_agg(dicts) FROM dicts), '[]'::json),
+        'audits', {("COALESCE((SELECT json_agg(audits) FROM audits), '[]'::json)" if role == "admin" else "'[]'::json")}
     );
     """
     return query_pg_json(sql)
+
+
+
+def build_cdr_assets(user: dict):
+    sql = """
+    WITH tbls AS (
+        SELECT
+            c.relname AS table_name,
+            CASE
+                WHEN c.relname LIKE 'ods_%' THEN 'ODS 临床明细'
+                WHEN c.relname LIKE 'mdm_audit%' THEN 'AUDIT 审计留痕'
+                WHEN c.relname LIKE 'mdm_%' THEN 'MDM 主数据'
+                ELSE 'OTHER'
+            END AS layer,
+            (xpath('/row/cnt/text()', query_to_xml(format('SELECT count(*) AS cnt FROM %I.%I', n.nspname, c.relname), false, true, '')))[1]::text::int AS row_count,
+            pg_size_pretty(pg_total_relation_size(c.oid)) AS total_size
+        FROM pg_class c
+        JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'public' AND c.relkind = 'r'
+        ORDER BY layer, c.relname
+    ),
+    qc AS (
+        SELECT 'QC-01' AS rule_code, '门诊费用勾稽校验 (总费=医保+自费)' AS rule_name, 'ods_mz_jsmxb' AS target_table,
+               (SELECT COUNT(*) FROM public.ods_mz_jsmxb WHERE zfy <> ybje + zfje) AS error_cnt
+        UNION ALL
+        SELECT 'QC-02', '住院费用勾稽校验 (总费=医保+自费)', 'ods_zy_jsmxb',
+               (SELECT COUNT(*) FROM public.ods_zy_jsmxb WHERE zfy <> ybje + zfje)
+        UNION ALL
+        SELECT 'QC-03', '门诊检查关联完整性校验 (无孤儿检查单)', 'ods_mz_jcmxb',
+               (SELECT COUNT(*) FROM public.ods_mz_jcmxb j WHERE NOT EXISTS (SELECT 1 FROM public.ods_mz_jsmxb m WHERE m.jzlsh = j.jzlsh))
+        UNION ALL
+        SELECT 'QC-04', '医护主数据手机号格式校验 (11位数字)', 'mdm_employees',
+               (SELECT COUNT(*) FROM public.mdm_employees WHERE phone !~ '^[0-9]{11}$')
+    )
+    SELECT json_build_object(
+        'summary', json_build_object(
+            'table_count', (SELECT COUNT(*) FROM tbls),
+            'total_rows', COALESCE((SELECT SUM(row_count) FROM tbls), 0),
+            'qc_total', (SELECT COUNT(*) FROM qc),
+            'qc_passed', (SELECT COUNT(*) FROM qc WHERE error_cnt = 0)
+        ),
+        'tables', COALESCE((SELECT json_agg(tbls) FROM tbls), '[]'::json),
+        'qc_rules', COALESCE((SELECT json_agg(qc) FROM qc), '[]'::json)
+    );
+    """
+    return query_pg_json(sql)
+
+
+def build_cdr_patients(q: str, selected_hzbh: str, user: dict):
+    role = user["role"]
+    q_clean = sql_escape(q.strip())
+    hz_clean = sql_escape(selected_hzbh.strip())
+
+    dept_where = f"AND m.ksdm = '{user['dept_code']}'" if role == "dept" else ""
+    search_where = f"AND (m.hzbh ILIKE '%{q_clean}%' OR m.ksmc ILIKE '%{q_clean}%')" if q_clean else ""
+    hz_display = (
+        "left(hzbh, 1) || '***' || right(hzbh, 2)"
+        if role == "guest" else "hzbh"
+    )
+    fee_display = "NULL::numeric" if role == "guest" else "SUM(m.zfy)"
+
+    sql_list = f"""
+    WITH pts AS (
+        SELECT
+            m.hzbh AS raw_hzbh,
+            {hz_display} AS hzbh_display,
+            COUNT(*) AS visit_cnt,
+            (SELECT COUNT(*) FROM public.ods_mz_jcmxb j WHERE j.jzlsh = ANY(ARRAY_AGG(m.jzlsh))) AS exam_cnt,
+            to_char(MAX(m.jsrq), 'YYYY-MM-DD') AS last_visit_date,
+            STRING_AGG(DISTINCT m.ksmc, '、') AS depts,
+            {fee_display} AS total_fee
+        FROM public.ods_mz_jsmxb m
+        WHERE 1=1 {dept_where} {search_where}
+        GROUP BY m.hzbh
+        ORDER BY visit_cnt DESC, last_visit_date DESC, m.hzbh
+        LIMIT 25
+    )
+    SELECT COALESCE(json_agg(pts), '[]'::json) FROM pts;
+    """
+    patients = query_pg_json(sql_list)
+
+    timeline = []
+    target_hz = hz_clean or (patients[0]["raw_hzbh"] if patients else "")
+    if target_hz:
+        zfy_col = "NULL::numeric" if role == "guest" else "m.zfy"
+        yb_col = "NULL::numeric" if role == "guest" else "m.ybje"
+        zf_col = "NULL::numeric" if role == "guest" else "m.zfje"
+        jcfy_col = "NULL::numeric" if role == "guest" else "j.jcfy"
+        sql_tl = f"""
+        WITH visits AS (
+            SELECT
+                m.jzlsh,
+                to_char(m.jsrq, 'YYYY-MM-DD') AS visit_date,
+                m.ksdm,
+                m.ksmc,
+                {zfy_col} AS zfy,
+                {yb_col} AS ybje,
+                {zf_col} AS zfje,
+                COALESCE((
+                    SELECT json_agg(json_build_object(
+                        'jcid', j.jcid,
+                        'jcxm', j.jcxm,
+                        'zxksmc', j.zxksmc,
+                        'jcfy', {jcfy_col}
+                    ) ORDER BY j.jcid)
+                    FROM public.ods_mz_jcmxb j
+                    WHERE j.jzlsh = m.jzlsh
+                ), '[]'::json) AS exams
+            FROM public.ods_mz_jsmxb m
+            WHERE m.hzbh = '{sql_escape(target_hz)}' {dept_where}
+            ORDER BY m.jsrq DESC, m.jzlsh DESC
+        )
+        SELECT COALESCE(json_agg(visits), '[]'::json) FROM visits;
+        """
+        timeline = query_pg_json(sql_tl)
+
+    return {
+        "role": role,
+        "masked": role == "guest",
+        "selected_hzbh": target_hz,
+        "patients": patients,
+        "timeline": timeline,
+    }
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -348,6 +488,27 @@ class Handler(BaseHTTPRequestHandler):
             dept = qs.get("dept", [""])[0]
             try:
                 self._send_json(build_overview(start_date, end_date, dept, user))
+            except Exception as e:
+                self._send_json({"error": str(e)}, 500)
+        elif parsed.path == "/api/cdr/assets":
+            user = self._current_user()
+            if not user:
+                self._send_json({"error": "请先登录"}, 401)
+                return
+            try:
+                self._send_json(build_cdr_assets(user))
+            except Exception as e:
+                self._send_json({"error": str(e)}, 500)
+        elif parsed.path == "/api/cdr/patients":
+            user = self._current_user()
+            if not user:
+                self._send_json({"error": "请先登录"}, 401)
+                return
+            qs = parse_qs(parsed.query)
+            q = qs.get("q", [""])[0]
+            hzbh = qs.get("hzbh", [""])[0]
+            try:
+                self._send_json(build_cdr_patients(q, hzbh, user))
             except Exception as e:
                 self._send_json({"error": str(e)}, 500)
         elif parsed.path == "/api/mdm/data":
@@ -428,6 +589,7 @@ class Handler(BaseHTTPRequestHandler):
                     f"'{sql_escape(title)}', '{sql_escape(dept_code)}', '{sql_escape(phone)}', 1);"
                 )
                 exec_pg(sql)
+                write_audit(user["username"],"CREATE","EMPLOYEE",emp_no,"-",f"{emp_name}({title},{dept_code})")
                 self._send_json({"ok": True})
             except Exception as e:
                 self._send_json({"error": "新增失败（工号可能已存在）：" + str(e)}, 400)
@@ -450,6 +612,7 @@ class Handler(BaseHTTPRequestHandler):
                     f"WHERE emp_no = '{sql_escape(emp_no)}';"
                 )
                 exec_pg(sql)
+                write_audit(user["username"], "TOGGLE", "EMPLOYEE", emp_no, "原状态", "切换在职/离职状态")
                 self._send_json({"ok": True})
             except Exception as e:
                 self._send_json({"error": str(e)}, 500)

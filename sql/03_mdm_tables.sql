@@ -72,3 +72,15 @@ INSERT INTO public.mdm_dict_values (dict_type, dict_type_cn, dict_code, dict_nam
 ('XGBZ',           '修改标志', '1', '已修改'),
 ('XGBZ',           '修改标志', '2', '已退费/撤销')
 ON CONFLICT (dict_type, dict_code) DO NOTHING;
+
+-- 4. 主数据变更审计日志表
+CREATE TABLE IF NOT EXISTS public.mdm_audit_log (
+    log_id      SERIAL PRIMARY KEY,
+    operator    VARCHAR(30) NOT NULL,
+    action      VARCHAR(20) NOT NULL,
+    entity_type VARCHAR(30) NOT NULL,
+    entity_id   VARCHAR(30) NOT NULL,
+    old_value   TEXT,
+    new_value   TEXT,
+    created_at  TIMESTAMP NOT NULL DEFAULT NOW()
+);

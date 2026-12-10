@@ -1,132 +1,492 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>医院综合运营与 MDM 主数据平台</title>
   <script src="https://cdn.staticfile.net/echarts/5.5.0/echarts.min.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
       background: #0f172a;
       color: #e2e8f0;
       min-height: 100vh;
     }
-    .hidden { display: none !important; }
+
+    .hidden {
+      display: none !important;
+    }
 
     /* Login */
-    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
     .login-card {
-      width: 100%; max-width: 430px; background: #1e293b; border: 1px solid #334155;
-      border-radius: 16px; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+      width: 100%;
+      max-width: 430px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
-    .login-card h1 { font-size: 20px; color: #f8fafc; margin-bottom: 6px; }
-    .login-card .sub { font-size: 12px; color: #94a3b8; margin-bottom: 20px; }
-    .field { margin-bottom: 14px; }
-    .field label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 6px; }
+
+    .login-card h1 {
+      font-size: 20px;
+      color: #f8fafc;
+      margin-bottom: 6px;
+    }
+
+    .login-card .sub {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 20px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
     .field input {
-      width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #334155;
-      border-radius: 8px; padding: 10px 12px; font-size: 14px;
+      width: 100%;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
     }
+
     .btn-login {
-      width: 100%; background: #2563eb; color: #fff; border: none; border-radius: 8px;
-      padding: 10px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 4px;
+      width: 100%;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
     }
-    .btn-login:hover { background: #1d4ed8; }
-    .err { color: #f87171; font-size: 13px; margin-top: 10px; min-height: 18px; }
-    .quick-roles { margin-top: 18px; padding-top: 16px; border-top: 1px solid #334155; }
-    .quick-roles p { font-size: 12px; color: #94a3b8; margin-bottom: 10px; }
+
+    .btn-login:hover {
+      background: #1d4ed8;
+    }
+
+    .err {
+      color: #f87171;
+      font-size: 13px;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    .quick-roles {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid #334155;
+    }
+
+    .quick-roles p {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 10px;
+    }
+
     .role-btn {
-      width: 100%; text-align: left; background: #0f172a; color: #e2e8f0; border: 1px solid #334155;
-      border-radius: 8px; padding: 9px 12px; margin-bottom: 8px; cursor: pointer; font-size: 13px;
+      width: 100%;
+      text-align: left;
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 13px;
     }
-    .role-btn:hover { border-color: #38bdf8; background: #16233a; }
-    .role-btn span { display: block; font-size: 11px; color: #94a3b8; margin-top: 2px; }
+
+    .role-btn:hover {
+      border-color: #38bdf8;
+      background: #16233a;
+    }
+
+    .role-btn span {
+      display: block;
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
 
     /* App Layout */
-    .layout { display: flex; min-height: 100vh; }
-    .sidebar {
-      width: 220px; flex-shrink: 0; background: #111c33; border-right: 1px solid #1e293b;
-      padding: 20px 14px; display: flex; flex-direction: column; gap: 8px;
+    .layout {
+      display: flex;
+      min-height: 100vh;
     }
-    .brand { font-size: 16px; font-weight: 700; color: #f8fafc; padding: 6px 10px 16px; border-bottom: 1px solid #1e293b; margin-bottom: 6px; }
-    .brand small { display: block; font-size: 11px; color: #64748b; font-weight: 400; margin-top: 4px; }
-    .nav-item {
-      background: transparent; color: #cbd5e1; border: 1px solid transparent; border-radius: 10px;
-      padding: 10px 12px; text-align: left; font-size: 14px; cursor: pointer; transition: all 0.15s;
-    }
-    .nav-item:hover { background: #1e293b; color: #fff; }
-    .nav-item.active { background: rgba(37,99,235,0.22); border-color: #3b82f6; color: #60a5fa; font-weight: 600; }
 
-    .main { flex: 1; padding: 20px 24px 36px; overflow-x: hidden; }
+    .sidebar {
+      width: 220px;
+      flex-shrink: 0;
+      background: #111c33;
+      border-right: 1px solid #1e293b;
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .brand {
+      font-size: 16px;
+      font-weight: 700;
+      color: #f8fafc;
+      padding: 6px 10px 16px;
+      border-bottom: 1px solid #1e293b;
+      margin-bottom: 6px;
+    }
+
+    .brand small {
+      display: block;
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 400;
+      margin-top: 4px;
+    }
+
+    .nav-item {
+      background: transparent;
+      color: #cbd5e1;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .nav-item:hover {
+      background: #1e293b;
+      color: #fff;
+    }
+
+    .nav-item.active {
+      background: rgba(37, 99, 235, 0.22);
+      border-color: #3b82f6;
+      color: #60a5fa;
+      font-weight: 600;
+    }
+
+    .main {
+      flex: 1;
+      padding: 20px 24px 36px;
+      overflow-x: hidden;
+    }
+
     .header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 12px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid #1e293b;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #1e293b;
     }
-    .title h1 { font-size: 20px; font-weight: 700; color: #f8fafc; }
-    .title p { font-size: 12px; color: #94a3b8; margin-top: 4px; }
-    .user-bar { display: flex; align-items: center; gap: 10px; }
-    .badge { padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid #334155; }
-    .badge.admin { background: rgba(56,189,248,0.15); color: #38bdf8; border-color: #38bdf8; }
-    .badge.dept  { background: rgba(167,139,250,0.15); color: #c4b5fd; border-color: #a78bfa; }
-    .badge.guest { background: rgba(52,211,153,0.15); color: #6ee7b7; border-color: #34d399; }
+
+    .title h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .title p {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid #334155;
+    }
+
+    .badge.admin {
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      border-color: #38bdf8;
+    }
+
+    .badge.dept {
+      background: rgba(167, 139, 250, 0.15);
+      color: #c4b5fd;
+      border-color: #a78bfa;
+    }
+
+    .badge.guest {
+      background: rgba(52, 211, 153, 0.15);
+      color: #6ee7b7;
+      border-color: #34d399;
+    }
+
     .btn-logout {
-      background: #334155; color: #f8fafc; border: none; border-radius: 8px;
-      padding: 6px 12px; font-size: 12px; cursor: pointer;
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
     }
-    .btn-logout:hover { background: #475569; }
+
+    .btn-logout:hover {
+      background: #475569;
+    }
+
     .notice {
-      background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.35);
-      color: #a7f3d0; border-radius: 10px; padding: 10px 14px; font-size: 13px; margin-bottom: 16px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #a7f3d0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 16px;
     }
-    .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
-    .filters input, .filters select, .filters button {
-      background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 8px; padding: 7px 10px; font-size: 13px;
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
     }
-    .filters select:disabled { opacity: 0.7; cursor: not-allowed; }
-    .filters button { cursor: pointer; }
-    .filters button:hover { background: #334155; }
-    .filters button.primary { background: #2563eb; border-color: #2563eb; font-weight: 600; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
-    .kpi-card { background: linear-gradient(145deg, #1e293b, #162033); border: 1px solid #293548; border-radius: 12px; padding: 16px 18px; }
-    .kpi-label { font-size: 13px; color: #94a3b8; }
-    .kpi-value { font-size: 25px; font-weight: 700; margin: 8px 0 6px; color: #38bdf8; }
-    .kpi-sub { font-size: 12px; color: #94a3b8; }
-    .chart-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-    @media (max-width: 1024px) { .chart-grid { grid-template-columns: 1fr; } .sidebar { width: 170px; } }
-    .panel { background: #1e293b; border: 1px solid #293548; border-radius: 12px; padding: 16px; }
-    .panel h2 { font-size: 15px; font-weight: 600; margin-bottom: 10px; color: #f1f5f9; }
-    .chart { width: 100%; height: 300px; }
+
+    .filters input,
+    .filters select,
+    .filters button {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+
+    .filters select:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .filters button {
+      cursor: pointer;
+    }
+
+    .filters button:hover {
+      background: #334155;
+    }
+
+    .filters button.primary {
+      background: #2563eb;
+      border-color: #2563eb;
+      font-weight: 600;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: linear-gradient(145deg, #1e293b, #162033);
+      border: 1px solid #293548;
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
+    .kpi-value {
+      font-size: 25px;
+      font-weight: 700;
+      margin: 8px 0 6px;
+      color: #38bdf8;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 1024px) {
+      .chart-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        width: 170px;
+      }
+    }
+
+    .panel {
+      background: #1e293b;
+      border: 1px solid #293548;
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .panel h2 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #f1f5f9;
+    }
+
+    .chart {
+      width: 100%;
+      height: 300px;
+    }
 
     /* MDM Tabs & Table */
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
     .tab-btn {
-      background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 8px;
-      padding: 8px 14px; font-size: 13px; cursor: pointer;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      cursor: pointer;
     }
-    .tab-btn.active { background: #2563eb; border-color: #2563eb; color: #fff; font-weight: 600; }
-    .mdm-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .mdm-table th, .mdm-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #293548; }
-    .mdm-table th { color: #94a3b8; font-weight: 600; background: #162033; }
-    .mdm-table tr:hover td { background: rgba(56,189,248,0.05); }
-    .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
-    .tag.on { background: rgba(52,211,153,0.16); color: #34d399; }
-    .tag.off { background: rgba(248,113,113,0.16); color: #f87171; }
+
+    .tab-btn.active {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .mdm-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .mdm-table th,
+    .mdm-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid #293548;
+    }
+
+    .mdm-table th {
+      color: #94a3b8;
+      font-weight: 600;
+      background: #162033;
+    }
+
+    .mdm-table tr:hover td {
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .tag.on {
+      background: rgba(52, 211, 153, 0.16);
+      color: #34d399;
+    }
+
+    .tag.off {
+      background: rgba(248, 113, 113, 0.16);
+      color: #f87171;
+    }
+
     .btn-sm {
-      background: #334155; color: #f8fafc; border: none; border-radius: 6px;
-      padding: 4px 10px; font-size: 12px; cursor: pointer;
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
     }
-    .btn-sm:hover { background: #475569; }
+
+    .btn-sm:hover {
+      background: #475569;
+    }
+
     .add-box {
-      background: #162033; border: 1px solid #334155; border-radius: 10px;
-      padding: 14px; margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      background: #162033;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
     }
-    .add-box input, .add-box select {
-      background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 6px; padding: 6px 10px; font-size: 13px;
+
+    .add-box input,
+    .add-box select {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13px;
     }
   </style>
 </head>
+
 <body>
 
   <!-- Login -->
@@ -164,6 +524,7 @@
         <small>BI + MDM Mini v1.1</small>
       </div>
       <button id="navBi" class="nav-item active" onclick="switchPage('bi')">📊 运营驾驶舱</button>
+      <button id="navCdr" class="nav-item" onclick="switchPage('cdr')">🧬 CDR 临床数据中心</button>
       <button id="navMdm" class="nav-item" onclick="switchPage('mdm')">🗂️ MDM 主数据管理</button>
     </aside>
 
@@ -190,53 +551,155 @@
           <input type="date" id="startDate" value="2026-11-10" />
           <span>至</span>
           <input type="date" id="endDate" value="2026-12-09" />
-          <select id="deptSelect"><option value="">全院科室</option></select>
+          <select id="deptSelect">
+            <option value="">全院科室</option>
+          </select>
           <button class="primary" onclick="loadData()">查询</button>
         </div>
 
         <div id="kpiGrid" class="kpi-grid"></div>
 
         <div class="chart-grid">
-          <div class="panel" id="panelDaily"><h2 id="titleDaily">每日趋势</h2><div id="chartDaily" class="chart"></div></div>
-          <div class="panel" id="panelDept"><h2>各临床科室收入排行（门诊 + 住院）</h2><div id="chartDept" class="chart"></div></div>
-          <div class="panel" id="panelExam"><h2 id="titleExam">门诊检查分布</h2><div id="chartExam" class="chart"></div></div>
-          <div class="panel" id="panelPay"><h2>全院费用支付结构（医保 vs 自费）</h2><div id="chartPay" class="chart"></div></div>
+          <div class="panel" id="panelDaily">
+            <h2 id="titleDaily">每日趋势</h2>
+            <div id="chartDaily" class="chart"></div>
+          </div>
+          <div class="panel" id="panelDept">
+            <h2>各临床科室收入排行（门诊 + 住院）</h2>
+            <div id="chartDept" class="chart"></div>
+          </div>
+          <div class="panel" id="panelExam">
+            <h2 id="titleExam">门诊检查分布</h2>
+            <div id="chartExam" class="chart"></div>
+          </div>
+          <div class="panel" id="panelPay">
+            <h2>全院费用支付结构（医保 vs 自费）</h2>
+            <div id="chartPay" class="chart"></div>
+          </div>
+        </div>
+      </section>
+      <!-- Page 2: CDR Clinical Data Repository -->
+      <section id="pageCdr" class="hidden">
+        <div class="tabs">
+          <button id="tabAssets" class="tab-btn active" onclick="switchCdrTab('assets')">📦 数据资产门户</button>
+          <button id="tabPatients" class="tab-btn" onclick="switchCdrTab('patients')">🩺 患者信息与就诊概要</button>
+        </div>
+
+        <div id="cdrAssetsPane">
+          <div id="cdrKpiGrid" class="kpi-grid"></div>
+          <div class="chart-grid">
+            <div class="panel">
+              <h2>数据库表资产清单（实时统计）</h2>
+              <table class="mdm-table">
+                <thead>
+                  <tr>
+                    <th>分层</th>
+                    <th>表名</th>
+                    <th>记录数</th>
+                    <th>占用空间</th>
+                  </tr>
+                </thead>
+                <tbody id="cdrTableTbody"></tbody>
+              </table>
+            </div>
+            <div class="panel">
+              <h2>数据质控规则核对（MDM_ZK）</h2>
+              <table class="mdm-table">
+                <thead>
+                  <tr>
+                    <th>规则码</th>
+                    <th>质控规则</th>
+                    <th>异常条数</th>
+                    <th>结果</th>
+                  </tr>
+                </thead>
+                <tbody id="cdrQcTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="cdrPatientsPane" class="hidden">
+          <div class="filters">
+            <input id="cdrSearch" placeholder="搜索患者编号(如 P6757)或科室..." style="min-width:240px;"
+              oninput="loadCdrPatients('')" />
+            <button class="primary" onclick="loadCdrPatients('')">检索</button>
+          </div>
+          <div class="chart-grid">
+            <div class="panel">
+              <h2>患者主索引列表（点击查看就诊概要）</h2>
+              <table class="mdm-table">
+                <thead>
+                  <tr>
+                    <th>患者编号</th>
+                    <th>就诊次数</th>
+                    <th>检查项</th>
+                    <th>最近就诊</th>
+                    <th>涉及科室</th>
+                    <th>累计费用</th>
+                  </tr>
+                </thead>
+                <tbody id="cdrPtTbody"></tbody>
+              </table>
+            </div>
+            <div class="panel">
+              <h2 id="cdrTlTitle">就诊概要时间轴</h2>
+              <div id="cdrTimeline" style="display:flex;flex-direction:column;gap:12px;"></div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- Page 2: MDM Master Data Management -->
+      <!-- Page 3: MDM Master Data Management -->
       <section id="pageMdm" class="hidden">
         <div class="tabs">
           <button id="tabEmp" class="tab-btn active" onclick="switchMdmTab('emp')">👨‍⚕️ 员工/医护主数据</button>
           <button id="tabDept" class="tab-btn" onclick="switchMdmTab('dept')">🏢 科室组织机构</button>
           <button id="tabDict" class="tab-btn" onclick="switchMdmTab('dict')">📖 标准值域字典 (MDM_ZYZ)</button>
+          <button id="tabAudit" class="tab-btn hidden" onclick="switchMdmTab('audit')">📜 变更审计日志</button>
         </div>
 
         <div id="mdmEmpPane" class="panel">
           <div class="filters" style="margin-bottom:12px;">
             <input id="mdmSearch" placeholder="搜索工号 / 姓名 / 科室 / 职称..." style="min-width:240px;" oninput="loadMdm()" />
             <button class="primary" onclick="loadMdm()">搜索</button>
-            <button id="btnShowAdd" class="hidden" onclick="toggleAddBox()" style="background:#059669;border-color:#059669;">+ 新增员工</button>
+            <button id="btnShowAdd" class="hidden" onclick="toggleAddBox()"
+              style="background:#059669;border-color:#059669;">+ 新增员工</button>
           </div>
 
           <div id="addEmpBox" class="add-box hidden">
             <input id="newEmpNo" placeholder="工号 (如 EMP1014)" style="width:130px;" />
             <input id="newEmpName" placeholder="姓名" style="width:100px;" />
-            <select id="newEmpGender"><option value="男">男</option><option value="女">女</option></select>
+            <select id="newEmpGender">
+              <option value="男">男</option>
+              <option value="女">女</option>
+            </select>
             <select id="newEmpTitle">
-              <option value="主任医师">主任医师</option><option value="副主任医师">副主任医师</option>
-              <option value="主治医师">主治医师</option><option value="主管护师">主管护师</option><option value="主管技师">主管技师</option>
+              <option value="主任医师">主任医师</option>
+              <option value="副主任医师">副主任医师</option>
+              <option value="主治医师">主治医师</option>
+              <option value="主管护师">主管护师</option>
+              <option value="主管技师">主管技师</option>
             </select>
             <select id="newEmpDept"></select>
             <input id="newEmpPhone" placeholder="模拟手机号 (如 13800131014)" style="width:180px;" />
-            <button class="primary" style="padding:6px 14px;border-radius:6px;border:none;color:#fff;cursor:pointer;" onclick="addEmployee()">保存入库</button>
+            <button class="primary" style="padding:6px 14px;border-radius:6px;border:none;color:#fff;cursor:pointer;"
+              onclick="addEmployee()">保存入库</button>
             <span id="addEmpMsg" style="font-size:12px;color:#fbbf24;"></span>
           </div>
 
           <table class="mdm-table">
             <thead>
               <tr>
-                <th>工号</th><th>姓名</th><th>性别</th><th>职称</th><th>所属科室</th><th>联系电话</th><th>状态</th><th>更新时间</th><th id="thAction">操作</th>
+                <th>工号</th>
+                <th>姓名</th>
+                <th>性别</th>
+                <th>职称</th>
+                <th>所属科室</th>
+                <th>联系电话</th>
+                <th>状态</th>
+                <th>更新时间</th>
+                <th id="thAction">操作</th>
               </tr>
             </thead>
             <tbody id="empTbody"></tbody>
@@ -245,15 +708,48 @@
 
         <div id="mdmDeptPane" class="panel hidden">
           <table class="mdm-table">
-            <thead><tr><th>科室编码</th><th>标准科室名称</th><th>科室分类</th><th>在职医护人数</th><th>状态</th></tr></thead>
+            <thead>
+              <tr>
+                <th>科室编码</th>
+                <th>标准科室名称</th>
+                <th>科室分类</th>
+                <th>在职医护人数</th>
+                <th>状态</th>
+              </tr>
+            </thead>
             <tbody id="deptTbody"></tbody>
           </table>
         </div>
 
         <div id="mdmDictPane" class="panel hidden">
           <table class="mdm-table">
-            <thead><tr><th>值域代码</th><th>值域名称</th><th>编码值</th><th>标准含义</th><th>状态</th></tr></thead>
+            <thead>
+              <tr>
+                <th>值域代码</th>
+                <th>值域名称</th>
+                <th>编码值</th>
+                <th>标准含义</th>
+                <th>状态</th>
+              </tr>
+            </thead>
             <tbody id="dictTbody"></tbody>
+          </table>
+        </div>
+
+        <div id="mdmAuditPane" class="panel hidden">
+          <table class="mdm-table">
+            <thead>
+              <tr>
+                <th>日志ID</th>
+                <th>操作人</th>
+                <th>动作</th>
+                <th>对象</th>
+                <th>旧值</th>
+                <th>新值</th>
+                <th>操作时间</th>
+              </tr>
+            </thead>
+            <tbody id="auditTbody"></tbody>
           </table>
         </div>
       </section>
@@ -280,13 +776,20 @@
     function switchPage(page) {
       currentPage = page;
       document.getElementById('navBi').classList.toggle('active', page === 'bi');
+      document.getElementById('navCdr').classList.toggle('active', page === 'cdr');
       document.getElementById('navMdm').classList.toggle('active', page === 'mdm');
       document.getElementById('pageBi').classList.toggle('hidden', page !== 'bi');
+      document.getElementById('pageCdr').classList.toggle('hidden', page !== 'cdr');
       document.getElementById('pageMdm').classList.toggle('hidden', page !== 'mdm');
       if (page === 'bi') {
         document.getElementById('pageTitle').textContent = '医院综合运营管理驾驶舱';
         document.getElementById('pageSub').textContent = 'Oracle 11g → SeaTunnel ETL → PostgreSQL 17 → Python RBAC API + ECharts';
         setTimeout(() => [cDaily, cDept, cExam, cPay].forEach(c => c && c.resize()), 50);
+      } else if (page === 'cdr') {
+        document.getElementById('pageTitle').textContent = 'CDR 临床数据中心';
+        document.getElementById('pageSub').textContent = '数据资产盘点 · 自动数据质控 · 患者 360 就诊概要时间轴';
+        loadCdrAssets();
+        loadCdrPatients('');
       } else {
         document.getElementById('pageTitle').textContent = 'MDM 主数据管理系统';
         document.getElementById('pageSub').textContent = '全院统一权威字典：员工医护主数据 · 科室组织机构 · 标准值域（软停用不硬删）';
@@ -294,16 +797,61 @@
       }
     }
 
-    function switchMdmTab(tab) {
-      ['emp', 'dept', 'dict'].forEach(t => {
+    function switchCdrTab(tab) {
+      ['assets', 'patients'].forEach(t => {
         document.getElementById('tab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
-        document.getElementById('mdm' + t[0].toUpperCase() + t.slice(1) + 'Pane').classList.toggle('hidden', t !== tab);
+        document.getElementById('cdr' + t[0].toUpperCase() + t.slice(1) + 'Pane').classList.toggle('hidden', t !== tab);
       });
     }
 
     function toggleAddBox() {
       document.getElementById('addEmpBox').classList.toggle('hidden');
       document.getElementById('addEmpMsg').textContent = '';
+    }
+    async function loadCdrAssets() {
+      const res = await fetch('/api/cdr/assets');
+      if (!res.ok) return;
+      const d = await res.json();
+      const s = d.summary;
+      document.getElementById('cdrKpiGrid').innerHTML = `
+     <div class="kpi-card"><div class="kpi-label">已汇聚数据表</div><div class="kpi-value" style="color:#38bdf8">${s.table_count} 张</div><div class="kpi-sub">ODS + MDM + 审计表</div></div>
+     <div class="kpi-card"><div class="kpi-label">全库汇聚总记录</div><div class="kpi-value" style="color:#a78bfa">${fmtInt(s.total_rows)} 条</div><div class="kpi-sub">PostgreSQL 17 实时统计</div></div>
+     <div class="kpi-card"><div class="kpi-label">数据质控通过率</div><div class="kpi-value" style="color:#34d399">${s.qc_passed} / ${s.qc_total}</div><div class="kpi-sub">费用勾稽 / 孤儿单 / 格式校验</div></div>
+   `;
+      document.getElementById('cdrTableTbody').innerHTML = d.tables.map(t => `
+     <tr><td><span class="tag on">${t.layer}</span></td><td><code>${t.table_name}</code></td><td><strong>${fmtInt(t.row_count)}</strong></td><td style="color:#94a3b8">${t.total_size}</td></tr>
+   `).join('');
+      document.getElementById('cdrQcTbody').innerHTML = d.qc_rules.map(r => `
+     <tr><td><code>${r.rule_code}</code></td><td>${r.rule_name}</td><td>${r.error_cnt}</td><td><span class="tag ${r.error_cnt === 0 ? 'on' : 'off'}">${r.error_cnt === 0 ? '通过' : '异常'}</span></td></tr>
+   `).join('');
+    }
+
+    async function loadCdrPatients(selectedHzbh) {
+      const q = encodeURIComponent(document.getElementById('cdrSearch').value || '');
+      const res = await fetch(`/api/cdr/patients?q=${q}&hzbh=${encodeURIComponent(selectedHzbh || '')}`);
+      if (!res.ok) return;
+      const d = await res.json();
+      document.getElementById('cdrPtTbody').innerHTML = d.patients.map(p => `
+     <tr style="cursor:pointer;${p.raw_hzbh === d.selected_hzbh ? 'background:rgba(56,189,248,0.14);' : ''}" onclick="loadCdrPatients('${p.raw_hzbh}')">
+       <td><strong>${p.hzbh_display}</strong></td><td>${p.visit_cnt}</td><td>${p.exam_cnt}</td>
+       <td style="color:#94a3b8">${p.last_visit_date}</td><td>${p.depts}</td>
+       <td>${d.masked ? '***' : '¥ ' + fmt(p.total_fee)}</td>
+     </tr>
+   `).join('') || '<tr><td colspan="6" style="text-align:center;color:#94a3b8;">暂无匹配患者</td></tr>';
+
+      const cur = d.patients.find(x => x.raw_hzbh === d.selected_hzbh);
+      document.getElementById('cdrTlTitle').textContent = cur ? `就诊概要时间轴 — 患者 ${cur.hzbh_display}` : '就诊概要时间轴';
+      document.getElementById('cdrTimeline').innerHTML = d.timeline.map(v => `
+     <div style="background:#162033;border:1px solid #334155;border-left:4px solid #38bdf8;border-radius:8px;padding:12px 14px;">
+       <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+         <strong>📅 ${v.visit_date} · ${v.ksmc}（${v.jzlsh}）</strong>
+         <span style="color:#34d399;font-weight:600;">${d.masked ? '费用已脱敏' : '总费 ¥' + fmt(v.zfy) + '（医保 ¥' + fmt(v.ybje) + '）'}</span>
+       </div>
+       <div style="font-size:12px;color:#94a3b8;">
+         ${v.exams.length ? '🔬 关联检查：' + v.exams.map(e => `${e.jcxm}[${e.zxksmc}${d.masked ? '' : ' ¥' + fmt(e.jcfy)}]`).join('、') : '无门诊检查记录'}
+       </div>
+     </div>
+   `).join('') || '<div style="color:#94a3b8;font-size:13px;">暂无就诊记录</div>';
     }
 
     async function checkAuth() {
@@ -436,7 +984,7 @@
           grid: { left: 115, right: 35, top: 15, bottom: 25 },
           xAxis: { type: 'value', axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: '#334155' } } },
           yAxis: { type: 'category', data: data.exam_items.map(r => r.exam_item).reverse(), axisLabel: { color: '#cbd5e1' } },
-          series: [{ name: '检查项次', type: 'bar', data: data.exam_items.map(r => r.exam_items).reverse(), itemStyle: { color: '#34d399', borderRadius: [0,4,4,0] }, label: { show: true, position: 'right', color: '#e2e8f0', formatter: '{c} 项' } }]
+          series: [{ name: '检查项次', type: 'bar', data: data.exam_items.map(r => r.exam_items).reverse(), itemStyle: { color: '#34d399', borderRadius: [0, 4, 4, 0] }, label: { show: true, position: 'right', color: '#e2e8f0', formatter: '{c} 项' } }]
         });
         [cDaily, cExam].forEach(c => c.resize());
         return;
@@ -478,7 +1026,7 @@
         yAxis: { type: 'value', axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: '#334155' } } },
         series: [
           { name: '门诊收入', type: 'bar', stack: 'rev', data: data.dept_rank.map(r => r.mz_revenue), itemStyle: { color: '#38bdf8' } },
-          { name: '住院收入', type: 'bar', stack: 'rev', data: data.dept_rank.map(r => r.zy_revenue), itemStyle: { color: '#a78bfa', borderRadius: [4,4,0,0] } }
+          { name: '住院收入', type: 'bar', stack: 'rev', data: data.dept_rank.map(r => r.zy_revenue), itemStyle: { color: '#a78bfa', borderRadius: [4, 4, 0, 0] } }
         ]
       });
       cExam.clear();
@@ -487,7 +1035,7 @@
         grid: { left: 115, right: 45, top: 15, bottom: 25 },
         xAxis: { type: 'value', axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: '#334155' } } },
         yAxis: { type: 'category', data: data.exam_items.map(r => r.exam_item).reverse(), axisLabel: { color: '#cbd5e1' } },
-        series: [{ name: '检查费用(元)', type: 'bar', data: data.exam_items.map(r => r.exam_fee).reverse(), itemStyle: { color: '#f472b6', borderRadius: [0,4,4,0] }, label: { show: true, position: 'right', color: '#e2e8f0', formatter: '¥{c}' } }]
+        series: [{ name: '检查费用(元)', type: 'bar', data: data.exam_items.map(r => r.exam_fee).reverse(), itemStyle: { color: '#f472b6', borderRadius: [0, 4, 4, 0] }, label: { show: true, position: 'right', color: '#e2e8f0', formatter: '¥{c}' } }]
       });
       cPay.clear();
       cPay.setOption({
@@ -514,6 +1062,7 @@
       const canEdit = data.can_edit;
       document.getElementById('btnShowAdd').classList.toggle('hidden', !canEdit);
       document.getElementById('thAction').classList.toggle('hidden', !canEdit);
+      document.getElementById('tabAudit').classList.toggle('hidden', !canEdit);
       if (!canEdit) document.getElementById('addEmpBox').classList.add('hidden');
 
       const deptSel = document.getElementById('newEmpDept');
@@ -554,6 +1103,17 @@
           <td><span class="tag ${x.status === 1 ? 'on' : 'off'}">${x.status === 1 ? '标准有效' : '停用'}</span></td>
         </tr>
       `).join('');
+
+      document.getElementById('auditTbody').innerHTML = (data.audits || []).map(a => `
+        <tr>
+          <td>#${a.log_id}</td><td><strong>${a.operator}</strong></td>
+          <td><span class="tag on">${a.action}</span></td>
+          <td>${a.entity_type} / ${a.entity_id}</td>
+          <td style="color:#94a3b8">${a.old_value}</td>
+          <td style="color:#38bdf8">${a.new_value}</td>
+          <td style="color:#94a3b8">${a.created_at}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="7" style="text-align:center;color:#94a3b8;">暂无变更记录</td></tr>';
     }
 
     async function addEmployee() {
@@ -588,4 +1148,5 @@
     checkAuth();
   </script>
 </body>
+
 </html>
