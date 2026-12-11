@@ -319,6 +319,10 @@
       font-weight: 600;
     }
 
+    .filters button.btn-export {
+      margin-left: auto;
+    }
+
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -556,6 +560,7 @@
             <option value="">全院科室</option>
           </select>
           <button class="primary" onclick="loadData()">查询</button>
+          <button class="btn-export" onclick="exportCsv('bi_daily')">📥 导出日报 CSV</button>
         </div>
 
         <div id="kpiGrid" class="kpi-grid"></div>
@@ -566,7 +571,7 @@
             <div id="chartDaily" class="chart"></div>
           </div>
           <div class="panel" id="panelDept">
-            <h2>各临床科室收入排行（门诊 + 住院）</h2>
+            <h2>各临床科室收入排行（门诊 + 住院 · 点击柱子可下钻筛选）</h2>
             <div id="chartDept" class="chart"></div>
           </div>
           <div class="panel" id="panelExam">
@@ -625,6 +630,7 @@
             <input id="cdrSearch" placeholder="搜索患者编号(如 P6757)或科室..." style="min-width:240px;"
               oninput="loadCdrPatients('')" />
             <button class="primary" onclick="loadCdrPatients('')">检索</button>
+            <button class="btn-export" onclick="exportCsv('cdr_patients')">📥 导出患者 CSV</button>
           </div>
           <div class="chart-grid">
             <div class="panel">
@@ -668,6 +674,7 @@
             <button class="primary" onclick="loadMdm()">搜索</button>
             <button id="btnShowAdd" class="hidden" onclick="toggleAddBox()"
               style="background:#059669;border-color:#059669;">+ 新增员工</button>
+            <button class="btn-export" onclick="exportCsv('mdm_employees')">📥 导出员工 CSV</button>
           </div>
 
           <div id="addEmpBox" class="add-box hidden">
@@ -740,6 +747,11 @@
         </div>
 
         <div id="mdmMappingPane" class="panel hidden">
+          <div class="filters" style="margin-bottom:12px;">
+            <button id="btnShowAddMap" class="hidden" onclick="toggleAddMapBox()"
+              style="background:#059669;border-color:#059669;">+ 新增映射</button>
+            <button class="btn-export" onclick="exportCsv('mdm_mappings')">📥 导出映射 CSV</button>
+          </div>
           <div id="addMapBox" class="add-box hidden">
             <select id="newMapSys">
               <option value="HIS">HIS</option>
@@ -819,6 +831,14 @@
         cDept = echarts.init(document.getElementById('chartDept'));
         cExam = echarts.init(document.getElementById('chartExam'));
         cPay = echarts.init(document.getElementById('chartPay'));
+        cDept.on('click', params => {
+          if (!currentUser || currentUser.role !== 'admin') return;
+          const sel = document.getElementById('deptSelect');
+          const opt = Array.from(sel.options).find(o => o.textContent === params.name);
+          if (!opt) return;
+          sel.value = (sel.value === opt.value) ? '' : opt.value;
+          loadData(false);
+        });
         window.addEventListener('resize', () => [cDaily, cDept, cExam, cPay].forEach(c => c && c.resize()));
       }
     }
@@ -865,6 +885,11 @@
     function toggleAddBox() {
       document.getElementById('addEmpBox').classList.toggle('hidden');
       document.getElementById('addEmpMsg').textContent = '';
+    }
+
+    function toggleAddMapBox() {
+      document.getElementById('addMapBox').classList.toggle('hidden');
+      document.getElementById('addMapMsg').textContent = '';
     }
     async function loadCdrAssets() {
       const res = await fetch('/api/cdr/assets');
@@ -1012,6 +1037,7 @@
     async function doLogout() {
       await fetch('/api/logout', { method: 'POST' });
       currentUser = null;
+      [cDaily, cDept, cExam, cPay].forEach(c => c && c.clear());
       document.getElementById('addEmpBox').classList.add('hidden');
       showLogin();
     }
@@ -1051,8 +1077,8 @@
         `;
         document.getElementById('titleDaily').textContent = '每日门诊与检查服务人次趋势（公开指标）';
         document.getElementById('titleExam').textContent = '热门检查项目服务量排行（按项次）';
-        cDaily.clear();
         cDaily.setOption({
+          animationDurationUpdate: 500,
           tooltip: { trigger: 'axis' }, legend: { textStyle: { color: '#cbd5e1' }, top: 0 },
           grid: { left: 50, right: 20, top: 36, bottom: 28 },
           xAxis: { type: 'category', data: data.daily.map(r => r.biz_date.slice(5)), axisLabel: { color: '#94a3b8' } },
@@ -1061,15 +1087,15 @@
             { name: '门诊人次', type: 'line', smooth: true, data: data.daily.map(r => r.mz_visits), itemStyle: { color: '#38bdf8' } },
             { name: '检查人次', type: 'line', smooth: true, data: data.daily.map(r => r.exam_visits), itemStyle: { color: '#34d399' } }
           ]
-        });
-        cExam.clear();
+        }, true);
         cExam.setOption({
+          animationDurationUpdate: 500,
           tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
           grid: { left: 115, right: 35, top: 15, bottom: 25 },
           xAxis: { type: 'value', axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: '#334155' } } },
           yAxis: { type: 'category', data: data.exam_items.map(r => r.exam_item).reverse(), axisLabel: { color: '#cbd5e1' } },
           series: [{ name: '检查项次', type: 'bar', data: data.exam_items.map(r => r.exam_items).reverse(), itemStyle: { color: '#34d399', borderRadius: [0, 4, 4, 0] }, label: { show: true, position: 'right', color: '#e2e8f0', formatter: '{c} 项' } }]
-        });
+        }, true);
         [cDaily, cExam].forEach(c => c.resize());
         return;
       }
@@ -1090,8 +1116,8 @@
       document.getElementById('titleDaily').textContent = '每日收入与医保趋势';
       document.getElementById('titleExam').textContent = '门诊检查费用分布（按检查项目）';
       const dates = data.daily.map(r => r.biz_date.slice(5));
-      cDaily.clear();
       cDaily.setOption({
+        animationDurationUpdate: 500,
         tooltip: { trigger: 'axis' }, legend: { textStyle: { color: '#cbd5e1' }, top: 0 },
         grid: { left: 60, right: 20, top: 36, bottom: 28 },
         xAxis: { type: 'category', data: dates, axisLabel: { color: '#94a3b8' } },
@@ -1101,28 +1127,28 @@
           { name: '医保总额', type: 'line', smooth: true, data: data.daily.map(r => r.total_insurance), itemStyle: { color: '#34d399' } },
           { name: '门诊收入', type: 'line', smooth: true, data: data.daily.map(r => r.mz_revenue), itemStyle: { color: '#38bdf8' } }
         ]
-      });
-      cDept.clear();
+      }, true);
       cDept.setOption({
+        animationDurationUpdate: 500,
         tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { textStyle: { color: '#cbd5e1' }, top: 0 },
         grid: { left: 65, right: 20, top: 36, bottom: 28 },
         xAxis: { type: 'category', data: data.dept_rank.map(r => r.dept_name), axisLabel: { color: '#cbd5e1' } },
         yAxis: { type: 'value', axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: '#334155' } } },
         series: [
-          { name: '门诊收入', type: 'bar', stack: 'rev', data: data.dept_rank.map(r => r.mz_revenue), itemStyle: { color: '#38bdf8' } },
-          { name: '住院收入', type: 'bar', stack: 'rev', data: data.dept_rank.map(r => r.zy_revenue), itemStyle: { color: '#a78bfa', borderRadius: [4, 4, 0, 0] } }
+          { name: '门诊收入', type: 'bar', stack: 'rev', cursor: 'pointer', data: data.dept_rank.map(r => r.mz_revenue), itemStyle: { color: '#38bdf8' } },
+          { name: '住院收入', type: 'bar', stack: 'rev', cursor: 'pointer', data: data.dept_rank.map(r => r.zy_revenue), itemStyle: { color: '#a78bfa', borderRadius: [4, 4, 0, 0] } }
         ]
-      });
-      cExam.clear();
+      }, true);
       cExam.setOption({
+        animationDurationUpdate: 500,
         tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
         grid: { left: 115, right: 45, top: 15, bottom: 25 },
         xAxis: { type: 'value', axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: '#334155' } } },
         yAxis: { type: 'category', data: data.exam_items.map(r => r.exam_item).reverse(), axisLabel: { color: '#cbd5e1' } },
         series: [{ name: '检查费用(元)', type: 'bar', data: data.exam_items.map(r => r.exam_fee).reverse(), itemStyle: { color: '#f472b6', borderRadius: [0, 4, 4, 0] }, label: { show: true, position: 'right', color: '#e2e8f0', formatter: '¥{c}' } }]
-      });
-      cPay.clear();
+      }, true);
       cPay.setOption({
+        animationDurationUpdate: 500,
         tooltip: { trigger: 'item', formatter: '{b}: ¥{c} ({d}%)' },
         legend: { bottom: 4, textStyle: { color: '#cbd5e1' } },
         series: [{
@@ -1132,7 +1158,7 @@
             { value: Number(totalSelf.toFixed(2)), name: '个人自费', itemStyle: { color: '#fbbf24' } }
           ]
         }]
-      });
+      }, true);
       [cDaily, cDept, cExam, cPay].forEach(c => c.resize());
     }
 
@@ -1199,7 +1225,8 @@
         </tr>
       `).join('') || '<tr><td colspan="7" style="text-align:center;color:#94a3b8;">暂无变更记录</td></tr>';
 
-      document.getElementById('addMapBox').classList.toggle('hidden', !canEdit);
+      document.getElementById('btnShowAddMap').classList.toggle('hidden', !canEdit);
+      if (!canEdit) document.getElementById('addMapBox').classList.add('hidden');
       document.getElementById('thMapAction').classList.toggle('hidden', !canEdit);
       const mapDeptSel = document.getElementById('newMapDept');
       if (canEdit && mapDeptSel.options.length === 0) {
@@ -1266,6 +1293,20 @@
       });
       if (!res.ok) { const d = await res.json(); alert(d.error || '操作失败'); return; }
       loadMdm();
+    }
+
+    function exportCsv(type) {
+      const params = new URLSearchParams({ type });
+      if (type === 'bi_daily') {
+        params.set('start', document.getElementById('startDate').value);
+        params.set('end', document.getElementById('endDate').value);
+        params.set('dept', document.getElementById('deptSelect').value || '');
+      } else if (type === 'cdr_patients') {
+        params.set('q', document.getElementById('cdrSearch').value || '');
+      } else if (type === 'mdm_employees') {
+        params.set('q', document.getElementById('mdmSearch').value || '');
+      }
+      window.location.href = '/api/export?' + params.toString();
     }
 
     checkAuth();

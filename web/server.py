@@ -6,6 +6,8 @@ Roles:
   - cardio (cardio / 123456):   Locked to D01 (心内科) in both BI & MDM (read-only)
   - guest  (guest / 123456):    Public non-financial BI + masked active staff directory (read-only)
 """
+import csv
+import io
 import json
 import os
 import re
@@ -510,6 +512,59 @@ def build_cdr_patients(q: str, selected_hzbh: str, user: dict):
     }
 
 
+def excel_text(val) -> str:
+    return f"\t{val}" if val is not None and str(val) != "" else ""
+
+
+def build_export_csv(export_type: str, qs: dict, user: dict):
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    role = user["role"]
+
+    if export_type == "bi_daily":
+        start_date = qs.get("start", ["2026-11-10"])[0]
+        end_date = qs.get("end", ["2026-12-09"])[0]
+        dept = qs.get("dept", [""])[0]
+        data = build_overview(start_date, end_date, dept, user)
+        if role == "guest":
+            w.writerow(["日期", "门诊服务人次", "门诊检查人次"])
+            for r in data.get("daily", []):
+                w.writerow([excel_text(r["biz_date"]), r["mz_visits"], r["exam_visits"]])
+        else:
+            w.writerow(["日期", "门诊收入(元)", "住院收入(元)", "医保总额(元)", "检查费用(元)"])
+            for r in data.get("daily", []):
+                w.writerow([excel_text(r["biz_date"]), r["mz_revenue"], r["zy_revenue"], r["total_insurance"], r["exam_fee"]])
+        filename = f"bi_daily_{role}.csv"
+    elif export_type == "cdr_patients":
+        q = qs.get("q", [""])[0]
+        data = build_cdr_patients(q, "", user)
+        w.writerow(["患者编号", "就诊次数", "检查项次", "最近就诊日期", "涉及科室", "累计费用(元)"])
+        for p in data.get("patients", []):
+            fee = "已脱敏" if data["masked"] else p["total_fee"]
+            w.writerow([p["hzbh_display"], p["visit_cnt"], p["exam_cnt"], excel_text(p["last_visit_date"]), p["depts"], fee])
+        filename = f"cdr_patients_{role}.csv"
+    elif export_type == "mdm_employees":
+        q = qs.get("q", [""])[0]
+        data = build_mdm_data(q, user)
+        w.writerow(["工号", "姓名", "性别", "职称", "科室编码", "所属科室", "联系电话", "状态", "更新时间"])
+        for e in data.get("employees", []):
+            st = "在职" if e["status"] == 1 else "离职/停用"
+            w.writerow([e["emp_no"], e["emp_name"], e["gender"], e["title"], e["dept_code"], e["dept_name"], excel_text(e["phone"]), st, excel_text(e["updated_at"])])
+        filename = f"mdm_employees_{role}.csv"
+    elif export_type == "mdm_mappings":
+        data = build_mdm_data("", user)
+        w.writerow(["映射ID", "来源系统", "外系统编码", "外系统名称", "目标科室编码", "标准科室名称", "状态", "更新时间"])
+        for m in data.get("mappings", []):
+            st = "生效" if m["status"] == 1 else "停用"
+            w.writerow([m["map_id"], m["source_system"], excel_text(m["source_code"]), m["source_name"], m["target_code"], m["target_name"], st, excel_text(m["updated_at"])])
+        filename = f"mdm_mappings_{role}.csv"
+    else:
+        return None, None
+
+    # Prepend UTF-8 BOM so Excel on Windows opens Chinese characters without mojibake
+    return filename, ("\ufeff" + buf.getvalue()).encode("utf-8")
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
@@ -598,6 +653,26 @@ class Handler(BaseHTTPRequestHandler):
             q = qs.get("q", [""])[0]
             try:
                 self._send_json(build_mdm_data(q, user))
+            except Exception as e:
+                self._send_json({"error": str(e)}, 500)
+        elif parsed.path == "/api/export":
+            user = self._current_user()
+            if not user:
+                self._send_json({"error": "请先登录"}, 401)
+                return
+            qs = parse_qs(parsed.query)
+            export_type = qs.get("type", [""])[0]
+            try:
+                filename, content = build_export_csv(export_type, qs, user)
+                if not filename:
+                    self._send_json({"error": "不支持的导出类型"}, 400)
+                    return
+                self.send_response(200)
+                self.send_header("Content-Type", "text/csv; charset=utf-8")
+                self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+                self.send_header("Content-Length", str(len(content)))
+                self.end_headers()
+                self.wfile.write(content)
             except Exception as e:
                 self._send_json({"error": str(e)}, 500)
         else:
