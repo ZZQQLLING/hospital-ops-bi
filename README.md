@@ -41,12 +41,16 @@ Oracle 11g / SeaTunnel 2.3.9  ──►  PostgreSQL 17 (ODS / ADS / MDM / HIS)
 │   ├── test_his_and_rbac.py   # HIS 业务校验与三级 RBAC 自动化单元测试
 │   ├── test_his_billing_and_discharge.py # 发票分票退费与出院锁定结算测试
 │   ├── test_his_security_and_tx.py       # Loopback、RBAC、脱敏与事务审计测试
-│   └── test_his_clinical_ext.py          # 临床扩展、规模种子与并发安全回归测试
+│   ├── test_his_clinical_ext.py          # 临床扩展、规模种子与并发安全回归测试
+│   ├── test_ops_and_explore.py           # 运维、探索与助手服务回归测试
+│   └── test_platform_e2e_contract.py    # HTTP 契约、角色范围与页面入口
 └── web/
     ├── server.py              # HTTP 路由入口与后端 RBAC 守卫（默认绑定 127.0.0.1:8000）
     ├── db.py                  # PostgreSQL 执行封装（强制 UTF-8）与审计留痕
     ├── auth.py                # Session Cookie 鉴权与角色会话管理
-    ├── bi_service.py          # BI 驾驶舱与 RBAC CSV 导出服务
+    ├── bi_service.py          # BI 经营信号、指标探索与 RBAC CSV 导出
+    ├── ops_service.py         # PostgreSQL 健康、HIS 事件与近 24 小时请求统计
+    ├── assistant_service.py   # 基于授权数据的只读运营问答
     ├── cdr_service.py         # CDR 数据资产盘点、QC-01~04 质控与患者 360 时间轴
     ├── mdm_service.py         # MDM 员工/科室/编码映射/质检服务
     ├── his_service.py         # 一体化 HIS 6 大工作站事务与实时 ODS 同步引擎
@@ -72,6 +76,13 @@ Oracle 11g / SeaTunnel 2.3.9  ──►  PostgreSQL 17 (ODS / ADS / MDM / HIS)
    - **公开访客（`guest`）**：列级脱敏（屏蔽金额/发票/押金流水，脱敏患者号与手机号），所有写接口返回 `403`。
 
 ---
+
+## BI 探索、运维总览与智能助手
+
+- **BI 经营驾驶舱**按紧邻且等长的上一周期绘制对照线。门诊服务量或医疗总收入下降至少 5% 时显示信号，科室收入下降至少 8% 时可下钻。比较基期为零时不生成降幅信号。低库存和危急值按角色展示。
+- **BI 自助探索**（`GET /api/bi/explore`）按日、自然周或科室聚合指标，检查项次和检查人次还可按检查项目分组。检查人次在统计范围内按就诊号去重，平均住院日按住院记录计算。访客只能探索非财务服务量，科室账号由后端锁定本科室。
+- **运维总览**（`GET /api/ops/overview`）显示数据库状态、质控、近 24 小时范围内的 HIS 事件和请求脉搏。数据库容量、连接明细和 401/403 计数向管理员开放。请求统计在当前服务进程内按整点小时累计，服务重启后重新计数。
+- **智能运营助手**（`POST /api/assistant/ask`）根据问题读取经营波动、运维风险、临床待办或质控与主数据，并附证据和页面跳转。问答使用本地规则与数据库，沿用当前账号权限，不写库，也不调用外部模型服务。
 
 ## HIS 临床扩展与部门能力矩阵
 

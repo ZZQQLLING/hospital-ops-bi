@@ -12,14 +12,16 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 import sys
+import time
 from urllib.parse import parse_qs, urlparse
 
 WEB_DIR = os.path.dirname(os.path.abspath(__file__))
 if WEB_DIR not in sys.path:
     sys.path.insert(0, WEB_DIR)
 
+from assistant_service import ask_assistant
 from auth import authenticate, clear_session, get_session_user
-from bi_service import build_export_csv, build_overview, default_end_date
+from bi_service import build_bi_explore, build_export_csv, build_overview, default_end_date
 from cdr_service import build_cdr_assets, build_cdr_patients
 from his_clinical_ext import (
     create_ward_order,
@@ -52,6 +54,7 @@ from mdm_service import (
     toggle_employee,
     toggle_mapping,
 )
+from ops_service import build_ops_overview, record_request
 
 ADMIN_POST_ROUTES = {
     "/api/mdm/employees": create_employee,
@@ -87,7 +90,26 @@ class Handler(BaseHTTPRequestHandler):
     def _current_user(self):
         return get_session_user(self.headers.get("Cookie", ""))
 
+    def _record_api_telemetry(self, status):
+        if getattr(self, "_telemetry_recorded", False):
+            return
+        req_path = getattr(self, "_req_path", "")
+        if req_path.startswith("/api/"):
+            self._telemetry_recorded = True
+            start_ts = getattr(self, "_req_start", None)
+            latency_ms = round((time.perf_counter() - start_ts) * 1000.0, 2) if start_ts is not None else 0.0
+            role = getattr(self, "_req_role", "")
+            try:
+                record_request(req_path, status, latency_ms, role)
+            except Exception:
+                pass
+
+    def send_error(self, code, message=None, explain=None):
+        self._record_api_telemetry(code)
+        super().send_error(code, message, explain)
+
     def _send_json(self, data, status=200, extra_headers=None):
+        self._record_api_telemetry(status)
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -103,10 +125,15 @@ class Handler(BaseHTTPRequestHandler):
         if not user:
             self._send_json({"error": "请先登录"}, 401)
             return None
+        self._req_role = user.get("role", "")
         return user
 
     def do_GET(self):
+        self._req_start = time.perf_counter()
+        self._req_role = ""
+        self._telemetry_recorded = False
         parsed = urlparse(self.path)
+        self._req_path = parsed.path
         if parsed.path in ("/", "/index.html"):
             with open(os.path.join(WEB_DIR, "index.html"), "rb") as f:
                 body = f.read()
@@ -138,6 +165,30 @@ class Handler(BaseHTTPRequestHandler):
             dept = qs.get("dept", [""])[0]
             try:
                 self._send_json(build_overview(start_date, end_date, dept, user))
+            except Exception as e:
+                self._send_json({"error": str(e)}, 500)
+        elif parsed.path == "/api/bi/explore":
+            user = self._require_user()
+            if not user:
+                return
+            qs = parse_qs(parsed.query)
+            metric = qs.get("metric", ["mz_visits"])[0]
+            dim = qs.get("dim", ["day"])[0]
+            start_date = qs.get("start", ["2026-11-15"])[0]
+            end_date = qs.get("end", [default_end_date()])[0]
+            dept = qs.get("dept", [""])[0]
+            try:
+                self._send_json(build_bi_explore(metric, dim, start_date, end_date, dept, user))
+            except ValueError as e:
+                self._send_json({"error": str(e)}, 400)
+            except Exception as e:
+                self._send_json({"error": str(e)}, 500)
+        elif parsed.path == "/api/ops/overview":
+            user = self._require_user()
+            if not user:
+                return
+            try:
+                self._send_json(build_ops_overview(user))
             except Exception as e:
                 self._send_json({"error": str(e)}, 500)
         elif parsed.path == "/api/cdr/assets":
@@ -188,6 +239,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not filename:
                     self._send_json({"error": "不支持的导出类型"}, 400)
                     return
+                self._record_api_telemetry(200)
                 self.send_response(200)
                 self.send_header("Content-Type", "text/csv; charset=utf-8")
                 self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
@@ -200,7 +252,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
 
     def do_POST(self):
+        self._req_start = time.perf_counter()
+        self._req_role = ""
+        self._telemetry_recorded = False
         parsed = urlparse(self.path)
+        self._req_path = parsed.path
         length = int(self.headers.get("Content-Length", "0") or "0")
         raw = self.rfile.read(length) if length > 0 else b"{}"
         try:
@@ -215,6 +271,7 @@ class Handler(BaseHTTPRequestHandler):
             if not sid:
                 self._send_json({"error": "账号或密码错误"}, 401)
                 return
+            self._req_role = session.get("role", "")
             self._send_json(
                 {"ok": True, "user": session},
                 200,
@@ -229,6 +286,20 @@ class Handler(BaseHTTPRequestHandler):
                 200,
                 [("Set-Cookie", "session_id=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax")],
             )
+            return
+
+        if parsed.path == "/api/assistant/ask":
+            user = self._require_user()
+            if not user:
+                return
+            question = str(payload.get("question", "")).strip()
+            context = payload.get("context") if isinstance(payload.get("context"), dict) else {}
+            try:
+                self._send_json(ask_assistant(question, context, user))
+            except ValueError as e:
+                self._send_json({"error": str(e)}, 400)
+            except Exception as e:
+                self._send_json({"error": str(e)}, 500)
             return
 
         handler_fn = ADMIN_POST_ROUTES.get(parsed.path)

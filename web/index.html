@@ -592,7 +592,7 @@
       outline-offset: 2px;
     }
 
-    .layout[data-page="bi"] {
+    .layout:is([data-page="bi"], [data-page="ops"]) {
       --view-accent: #63e8d7;
       --bi-muted: #a4b6cf;
       --bi-line: #2b3d5a;
@@ -603,18 +603,18 @@
       color-scheme: dark;
     }
 
-    [data-page="bi"] .sidebar { background: #0d1629; border-color: #23324b; }
-    [data-page="bi"] .brand small { color: var(--bi-muted); }
-    [data-page="bi"] .nav-item.active {
+    :is([data-page="bi"], [data-page="ops"]) .sidebar { background: #0d1629; border-color: #23324b; }
+    :is([data-page="bi"], [data-page="ops"]) .brand small { color: var(--bi-muted); }
+    :is([data-page="bi"], [data-page="ops"]) .nav-item.active {
       color: var(--view-accent);
       background: #173740;
       border-color: #36636b;
     }
 
-    [data-page="bi"] .header {
-      min-height: 126px;
+    :is([data-page="bi"], [data-page="ops"]) .header {
+      min-height: 118px;
       margin-bottom: 12px;
-      padding: 21px clamp(16px, 3vw, 28px);
+      padding: 20px clamp(16px, 3vw, 28px);
       border: 1px solid #36506b;
       border-radius: 15px;
       background:
@@ -622,16 +622,16 @@
         linear-gradient(115deg, #172a43, #161b33);
     }
 
-    [data-page="bi"] .title h1 {
+    :is([data-page="bi"], [data-page="ops"]) .title h1 {
       color: #edf5ff;
       font-size: clamp(25px, 3vw, 39px);
       line-height: 1.2;
       letter-spacing: -.045em;
     }
 
-    [data-page="bi"] .title p { color: var(--bi-muted); margin-top: 8px; }
-    [data-page="bi"] .btn-logout { background: #24344e; }
-    #pageBi { color: #edf5ff; }
+    :is([data-page="bi"], [data-page="ops"]) .title p { color: var(--bi-muted); margin-top: 8px; }
+    :is([data-page="bi"], [data-page="ops"]) .btn-logout { background: #24344e; }
+    #pageBi, #pageOps { color: #edf5ff; }
     .bi-status {
       display: grid;
       grid-template-columns: minmax(170px, 1.18fr) repeat(3, minmax(0, 1fr));
@@ -1035,10 +1035,133 @@
     }
 
     #pageCdr .mdm-table tr:hover td, #pageMdm .mdm-table tr:hover td { background: #f4edf8; }
+    .cdr-split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+    .cdr-split-panel {
+      display: flex;
+      flex-direction: column;
+      height: clamp(460px, calc(100vh - 255px), 760px);
+      overflow: hidden;
+    }
+    .cdr-split-panel h2 {
+      flex: 0 0 auto;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--his-line);
+    }
+    .cdr-pane-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: auto;
+      padding-right: 4px;
+    }
+    .cdr-pane-scroll thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      box-shadow: 0 1px 0 var(--his-line);
+    }
+    @media (max-width: 1030px) {
+      .cdr-split-grid { grid-template-columns: minmax(0, 1fr); }
+      .cdr-split-panel { height: 480px; }
+    }
     #pageCdr .tag.on, #pageMdm .tag.on { color: #31684e; background: #e3efe5; }
     #pageCdr .tag.off, #pageMdm .tag.off { color: #913949; background: #f5e5e8; }
     #pageCdr .btn-sm, #pageMdm .btn-sm { color: #fff; background: var(--view-accent); }
     #pageCdr .btn-sm:hover, #pageMdm .btn-sm:hover { filter: brightness(.89); }
+
+    /* BI Signals, Subtabs, Dept Drilldown, Ops Dashboard & Floating AI Assistant */
+    .bi-subtabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .bi-subtab {
+      padding: 7px 14px; border-radius: 9px; border: 1px solid var(--bi-line);
+      background: var(--bi-surface); color: var(--bi-muted); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .bi-subtab.active, .bi-subtab:hover { color: var(--view-accent); background: #173740; border-color: #36636b; }
+    .bi-signals-bar {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px; margin-bottom: 12px;
+    }
+    .bi-signals-bar:empty { display: none; }
+    .bi-signal-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 13px; border-radius: 11px; border: 1px solid #3b4f70;
+      background: linear-gradient(135deg, #182742, #121c30); cursor: pointer; text-align: left; color: #edf5ff;
+    }
+    .bi-signal-card:hover { border-color: var(--view-accent); }
+    .bi-signal-card.lvl-high { border-left: 4px solid #f87171; }
+    .bi-signal-card.lvl-warn { border-left: 4px solid #fbbf24; }
+    .bi-signal-card.lvl-info { border-left: 4px solid #63e8d7; }
+    .bi-dept-drill { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
+    .bi-dept-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 8px;
+      border: 1px solid #324766; background: #101b30; color: #cbd5e1; font-size: 12px; cursor: pointer;
+    }
+    .bi-dept-pill:hover, .bi-dept-pill.active { border-color: var(--view-accent); background: #173740; color: var(--view-accent); }
+    .bi-dept-pill .rank { font-size: 10px; font-weight: 700; color: var(--view-accent); font-variant-numeric: tabular-nums; }
+    #pageOps .ops-hero {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 14px 16px; border: 1px solid #36506b; border-radius: 13px; margin-bottom: 12px;
+      background: linear-gradient(130deg, #162640, #121b30);
+    }
+    .ops-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 13px; }
+    .ops-card {
+      padding: 14px 15px; border-radius: 13px; border: 1px solid var(--bi-line);
+      background: var(--bi-panel); color: #edf5ff; text-align: left; cursor: pointer;
+    }
+    .ops-card:hover { border-color: var(--view-accent); }
+    .ops-card .tag-k { font-size: 10px; letter-spacing: .08em; color: var(--bi-muted); }
+    .ops-card .big-v { font-size: 28px; font-weight: 750; color: var(--view-accent); margin: 4px 0; font-variant-numeric: tabular-nums; }
+    .ops-card .sub-v { font-size: 12px; color: var(--bi-muted); }
+    #pageOps .panel {
+      min-width: 0; padding: 15px; background: var(--bi-panel);
+      border: 1px solid var(--bi-line); border-radius: 14px;
+    }
+    .ops-meter { margin-bottom: 12px; }
+    .ops-meter-head { display: flex; justify-content: space-between; font-size: 12px; color: #cbd5e1; margin-bottom: 5px; }
+    .ops-meter-bar { height: 7px; border-radius: 999px; background: #1e2d47; overflow: hidden; }
+    .ops-meter-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #63e8d7, #77b1fc); }
+    .ops-signal-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px; border: 1px solid #2b3d5a; background: #10192b; margin-bottom: 8px;
+    }
+    .ai-fab {
+      position: fixed; right: 22px; bottom: 22px; z-index: 900;
+      display: inline-flex; align-items: center; gap: 7px; padding: 11px 16px;
+      border-radius: 999px; border: 1px solid #59d9c888;
+      background: linear-gradient(135deg, #163b47, #1b2848); color: #e8fffc;
+      font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 10px 28px #0006;
+    }
+    .ai-fab:hover { filter: brightness(1.12); transform: translateY(-1px); }
+    .ai-drawer {
+      position: fixed; right: 20px; bottom: 74px; z-index: 910;
+      width: min(420px, calc(100vw - 28px)); max-height: min(620px, calc(100vh - 110px));
+      display: flex; flex-direction: column; border-radius: 15px;
+      border: 1px solid #395574; background: #0f1a2f; color: #edf5ff;
+      box-shadow: 0 18px 46px #0009; overflow: hidden;
+    }
+    .ai-drawer-head {
+      display: flex; justify-content: space-between; align-items: center; padding: 12px 15px;
+      background: linear-gradient(120deg, #163147, #171f3b); border-bottom: 1px solid #2b3d5a;
+    }
+    .ai-drawer-body { flex: 1; overflow-y: auto; padding: 13px 15px; display: flex; flex-direction: column; gap: 10px; }
+    .ai-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ai-chip {
+      padding: 5px 10px; border-radius: 8px; border: 1px solid #355070; background: #162540;
+      color: #b9e8e2; font-size: 12px; cursor: pointer;
+    }
+    .ai-chip:hover { border-color: #63e8d7; background: #1c3a4c; }
+    .ai-reply-card {
+      padding: 12px; border-radius: 11px; border: 1px solid #2e4366; background: #13213a; font-size: 13px; line-height: 1.55;
+    }
+    .ai-evidence-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 9px; }
+    .ai-ev-item { padding: 7px 9px; border-radius: 8px; background: #0d1629; border: 1px solid #263957; }
+    .ai-drawer-foot { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid #2b3d5a; background: #0c1425; }
+    .ai-drawer-foot input { flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid #354c6e; background: #14223b; color: #edf5ff; }
 
     @media (min-width: 1330px) {
       .his-reg-layout:has(#hisRegAdminBar:not(.hidden)) { grid-template-columns: minmax(245px, .7fr) minmax(0, 1.3fr); }
@@ -1046,14 +1169,14 @@
     }
 
     @media (max-width: 1030px) {
-      #pageBi .chart-grid, #pageHis .his-grid-2, #pageCdr .chart-grid { grid-template-columns: minmax(0, 1fr); }
+      #pageBi .chart-grid, #pageOps .chart-grid, #pageHis .his-grid-2, #pageCdr .chart-grid { grid-template-columns: minmax(0, 1fr); }
       #pageHis { grid-template-columns: 142px minmax(0, 1fr); }
       :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .sidebar { width: 153px; }
     }
 
     @media (max-width: 780px) {
-      .layout:is([data-page="bi"], [data-page="his"], [data-page="cdr"], [data-page="mdm"]) { display: block; }
-      :is([data-page="bi"], [data-page="his"], [data-page="cdr"], [data-page="mdm"]) .sidebar {
+      .layout:is([data-page="bi"], [data-page="ops"], [data-page="his"], [data-page="cdr"], [data-page="mdm"]) { display: block; }
+      :is([data-page="bi"], [data-page="ops"], [data-page="his"], [data-page="cdr"], [data-page="mdm"]) .sidebar {
         width: 100%;
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1117,12 +1240,13 @@
     <aside class="sidebar">
       <div class="brand">
         医院一体化平台
-        <small>Mini HIS + BI + CDR + MDM</small>
+        <small>Mini HIS + BI + CDR + MDM + Ops</small>
       </div>
       <button id="navBi" class="nav-item active" aria-current="page" onclick="switchPage('bi')">BI 运营驾驶舱</button>
       <button id="navHis" class="nav-item" onclick="switchPage('his')">HIS 业务工作站</button>
       <button id="navCdr" class="nav-item" onclick="switchPage('cdr')">CDR 数据中心</button>
       <button id="navMdm" class="nav-item" onclick="switchPage('mdm')">MDM 主数据</button>
+      <button id="navOps" class="nav-item" onclick="switchPage('ops')">Ops 运维总览</button>
     </aside>
 
     <main class="main">
@@ -1132,6 +1256,7 @@
           <p id="pageSub">门诊、住院与检查运营</p>
         </div>
         <div class="user-bar">
+          <button class="btn-logout" style="padding:6px 11px" onclick="refreshCurrentPage()" title="刷新当前页面">↻ 刷新</button>
           <span id="roleBadge" class="badge">--</span>
           <button class="btn-logout" onclick="doLogout()">切换账号 / 退出</button>
         </div>
@@ -1162,25 +1287,66 @@
           <button class="btn-export" onclick="exportCsv('bi_daily')">📥 导出日报 CSV</button>
         </div>
 
-        <div id="kpiGrid" class="kpi-grid"></div>
+        <div class="bi-subtabs" role="tablist" aria-label="BI 分析视图">
+          <button id="biSubOverview" class="bi-subtab active" onclick="switchBiSubTab('overview')">📊 经营全景驾驶舱</button>
+          <button id="biSubExplore" class="bi-subtab" onclick="switchBiSubTab('explore')">🔎 指标自助探索</button>
+        </div>
 
-        <div class="chart-grid">
-          <div class="panel" id="panelDaily">
-            <h2 id="titleDaily">每日趋势</h2>
-            <div id="chartDaily" class="chart"></div>
+        <div id="biOverviewPane">
+          <div id="biSignalsBar" class="bi-signals-bar" aria-label="自动经营信号"></div>
+          <div id="kpiGrid" class="kpi-grid"></div>
+
+          <div class="chart-grid">
+            <div class="panel" id="panelDaily">
+              <h2 id="titleDaily">每日趋势</h2>
+              <div id="chartDaily" class="chart"></div>
+            </div>
+            <div class="panel" id="panelDept">
+              <h2>临床科室收入排行与一键下钻</h2>
+              <p id="deptDrilldownHint" class="kpi-sub hidden">点击下方编号科室或条形图即可整页下钻，再点一次清除筛选</p>
+              <div id="biDeptDrill" class="bi-dept-drill"></div>
+              <div id="chartDept" class="chart"></div>
+            </div>
+            <div class="panel" id="panelExam">
+              <h2 id="titleExam">门诊检查分布</h2>
+              <div id="chartExam" class="chart"></div>
+            </div>
+            <div class="panel" id="panelPay">
+              <h2>全院费用支付结构（医保 vs 自费）</h2>
+              <div id="chartPay" class="chart"></div>
+            </div>
           </div>
-          <div class="panel" id="panelDept">
-            <h2>临床科室收入排行</h2>
-            <p id="deptDrilldownHint" class="kpi-sub hidden">点击条形图查看科室，再点一次清除筛选</p>
-            <div id="chartDept" class="chart"></div>
+        </div>
+
+        <div id="biExplorePane" class="hidden">
+          <div class="filters" style="margin-bottom:12px">
+            <label style="font-size:12px">分析指标：</label>
+            <select id="expMetric" onchange="syncExploreDims();loadBiExplore()"></select>
+            <label style="font-size:12px">分组维度：</label>
+            <select id="expDim" onchange="loadBiExplore()">
+              <option value="day">按日趋势</option>
+              <option value="week">按周汇总</option>
+              <option value="dept">按临床科室</option>
+              <option value="exam">按检查项目</option>
+            </select>
+            <button class="primary" onclick="loadBiExplore()">立即探索</button>
+            <button class="btn-export" onclick="exportExploreCsv()">📥 导出探索结果 CSV</button>
+            <span id="expMeta" style="font-size:12px;margin-left:auto"></span>
           </div>
-          <div class="panel" id="panelExam">
-            <h2 id="titleExam">门诊检查分布</h2>
-            <div id="chartExam" class="chart"></div>
-          </div>
-          <div class="panel" id="panelPay">
-            <h2>全院费用支付结构（医保 vs 自费）</h2>
-            <div id="chartPay" class="chart"></div>
+          <div class="chart-grid">
+            <div class="panel">
+              <h2 id="expChartTitle">自助多维探索图表</h2>
+              <div id="chartExplore" class="chart" style="height:360px"></div>
+            </div>
+            <div class="panel">
+              <h2>明细排行表</h2>
+              <div class="his-table-scroll" style="max-height:360px;overflow-y:auto">
+                <table class="mdm-table" style="margin-top:8px">
+                  <thead><tr><th>#</th><th>维度项</th><th>统计值</th><th>补充说明</th></tr></thead>
+                  <tbody id="exploreTbody"></tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -1232,26 +1398,30 @@
             <button class="primary" onclick="loadCdrPatients('')">检索</button>
             <button class="btn-export" onclick="exportCsv('cdr_patients')">📥 导出患者 CSV</button>
           </div>
-          <div class="chart-grid">
-            <div class="panel">
+          <div class="cdr-split-grid">
+            <div class="panel cdr-split-panel">
               <h2>患者主索引列表（点击查看就诊概要）</h2>
-              <table class="mdm-table">
-                <thead>
-                  <tr>
-                    <th>患者编号</th>
-                    <th>就诊次数</th>
-                    <th>检查项</th>
-                    <th>最近就诊</th>
-                    <th>涉及科室</th>
-                    <th>累计费用</th>
-                  </tr>
-                </thead>
-                <tbody id="cdrPtTbody"></tbody>
-              </table>
+              <div class="cdr-pane-scroll" tabindex="0" role="region" aria-label="患者主索引列表">
+                <table class="mdm-table">
+                  <thead>
+                    <tr>
+                      <th>患者编号</th>
+                      <th>就诊次数</th>
+                      <th>检查项</th>
+                      <th>最近就诊</th>
+                      <th>涉及科室</th>
+                      <th>累计费用</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cdrPtTbody"></tbody>
+                </table>
+              </div>
             </div>
-            <div class="panel">
+            <div class="panel cdr-split-panel">
               <h2 id="cdrTlTitle">就诊概要时间轴</h2>
-              <div id="cdrTimeline" style="display:flex;flex-direction:column;gap:12px;"></div>
+              <div id="cdrTimelineScroll" class="cdr-pane-scroll" tabindex="0" role="region" aria-label="患者就诊概要时间轴">
+                <div id="cdrTimeline" style="display:flex;flex-direction:column;gap:10px;"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -1817,8 +1987,78 @@
         </div>
         </div>
       </section>
+
+      <!-- Page 5: Ops Platform Continuity & Health Overview -->
+      <section id="pageOps" class="hidden">
+        <div class="ops-hero">
+          <div>
+            <div style="font-size:11px;letter-spacing:.08em;color:var(--view-accent);font-weight:700">OPERATIONS / CONTINUITY</div>
+            <h2 style="margin:4px 0 3px;font-size:20px;color:#edf5ff">看清系统的每一次运行</h2>
+            <div style="font-size:12px;color:var(--bi-muted)">数据库连接水位、24 小时服务脉搏、权限拦截与全院治理信号汇聚一处，能定位也能追踪。</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <span id="opsDbBadge" class="tag on" style="background:#173d38;color:#78ddb3;border:1px solid #2b6b5d">● 数据库就绪</span>
+            <span id="opsServerTime" style="font-size:12px;color:var(--bi-muted)">—</span>
+            <button class="btn-sm" style="background:var(--view-accent);color:#0a282a;font-weight:700" onclick="loadOpsOverview()">刷新状态</button>
+          </div>
+        </div>
+
+        <div id="opsKpiGrid" class="ops-kpi-grid"></div>
+
+        <div class="chart-grid" style="margin-bottom:13px">
+          <div class="panel">
+            <h2>服务脉搏（近 24 小时 API 请求 &amp; 异常/拦截）</h2>
+            <div id="chartOpsPulse" class="chart" style="height:290px"></div>
+          </div>
+          <div class="panel">
+            <h2>资源水位与数据质控健康</h2>
+            <div id="opsResourceMeters" style="margin-top:12px"></div>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+              <h2 style="margin:0">待核对治理信号</h2>
+              <button class="btn-sm" style="background:#1c3a4c;color:#63e8d7;border:1px solid #36636b" onclick="openAiWithPrompt('梳理全院运维与风险告警')">✦ 请助手梳理运维状态</button>
+            </div>
+            <div id="opsSignalsList"></div>
+          </div>
+          <div class="panel">
+            <h2>近期跨部门临床与系统事件</h2>
+            <div id="opsEventsList" style="margin-top:10px"></div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
+
+  <!-- Floating Evidence-Backed AI Assistant -->
+  <button id="aiFab" class="ai-fab hidden" onclick="toggleAiDrawer()" aria-expanded="false">✦ 智能运营助手</button>
+  <aside id="aiDrawer" class="ai-drawer hidden" aria-label="智能运营助手">
+    <div class="ai-drawer-head">
+      <div>
+        <strong style="font-size:14px;color:#edf5ff">✦ 医院智能运营助手</strong>
+        <div id="aiScopeLabel" style="font-size:11px;color:#8cc8c0">仅查当前角色授权范围内的实时数据</div>
+      </div>
+      <button class="btn-sm" style="background:#24344e;color:#cbd5e1" onclick="toggleAiDrawer(false)">关闭</button>
+    </div>
+    <div id="aiDrawerBody" class="ai-drawer-body">
+      <div class="ai-chips">
+        <button class="ai-chip" onclick="askAi('解释本期营收与服务量波动')">解释本期波动</button>
+        <button class="ai-chip" onclick="askAi('梳理全院运维与风险告警')">梳理运维状态</button>
+        <button class="ai-chip" onclick="askAi('汇总院内药房库存、床位与临床待办')">临床待办与库存</button>
+        <button class="ai-chip" onclick="askAi('检查数据质控与 MDM 主数据健康度')">质控与 MDM 体检</button>
+      </div>
+      <div id="aiMessages">
+        <div class="ai-reply-card" style="color:#a4b6cf">你好！点击上方快捷问题或输入关键词，我会直接查询你当前权限范围内的真实数据库记录，给出带数据证据和一键跳转入口的分析结论。</div>
+      </div>
+    </div>
+    <div class="ai-drawer-foot">
+      <input id="aiInput" placeholder="输入问题（如：最近营收为什么波动？库存有哪些预警？）" onkeydown="if(event.key==='Enter')askAi()" />
+      <button class="btn-sm" style="background:#63e8d7;color:#0a282a;font-weight:700" onclick="askAi()">提问</button>
+    </div>
+  </aside>
 
   <script>
     const fmt = n => Number(n || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1849,6 +2089,8 @@
           loadCdrAssets();
         } else if (currentPage === 'mdm') {
           loadMdm();
+        } else if (currentPage === 'ops') {
+          loadOpsOverview();
         }
       };
     } catch { liveChannel = null; }
@@ -1861,9 +2103,12 @@
         if (!currentUser || document.hidden) return;
         if (currentPage === 'his') loadHis(true);
         else if (currentPage === 'bi') loadBiStatus();
+        else if (currentPage === 'ops') loadOpsOverview();
       }, 10000);
     }
-    let cDaily, cDept, cExam, cPay;
+    let cDaily, cDept, cExam, cPay, cExplore, cOpsPulse;
+    let biSubTab = 'overview';
+    let exploreCache = null;
     let biRequest = 0;
     const biColors = { teal: '#63e8d7', mint: '#78ddb3', violet: '#a5aaff', blue: '#77b1fc', text: '#b3c4df', grid: '#293b57' };
 
@@ -1876,7 +2121,7 @@
         });
         cDaily = echarts.init(document.getElementById('chartDaily'), 'bi-command');
         cExam = echarts.init(document.getElementById('chartExam'), 'bi-command');
-        window.addEventListener('resize', () => [cDaily, cDept, cExam, cPay].forEach(c => c && c.resize()));
+        window.addEventListener('resize', () => [cDaily, cDept, cExam, cPay, cExplore, cOpsPulse].forEach(c => c && c.resize()));
       }
       if (currentUser.role !== 'guest' && !cDept) {
         cDept = echarts.init(document.getElementById('chartDept'), 'bi-command');
@@ -1892,11 +2137,36 @@
       }
     }
 
+    function refreshCurrentPage() {
+      if (!currentUser) return;
+      if (currentPage === 'bi') {
+        if (biSubTab === 'explore') loadBiExplore();
+        else { loadData(false); loadBiStatus(); }
+      } else if (currentPage === 'his') loadHis();
+      else if (currentPage === 'cdr') { loadCdrAssets(); loadCdrPatients(''); }
+      else if (currentPage === 'mdm') loadMdm();
+      else if (currentPage === 'ops') loadOpsOverview();
+    }
+
+    function switchBiSubTab(sub) {
+      biSubTab = sub;
+      document.getElementById('biSubOverview').classList.toggle('active', sub === 'overview');
+      document.getElementById('biSubExplore').classList.toggle('active', sub === 'explore');
+      document.getElementById('biOverviewPane').classList.toggle('hidden', sub !== 'overview');
+      document.getElementById('biExplorePane').classList.toggle('hidden', sub !== 'explore');
+      if (sub === 'explore') {
+        loadBiExplore();
+      } else {
+        setTimeout(() => [cDaily, cDept, cExam, cPay].forEach(c => c && c.resize()), 40);
+      }
+    }
+
     function switchPage(page, refreshDepts = false) {
       currentPage = page;
       document.getElementById('appView').dataset.page = page;
-      for (const name of ['bi', 'his', 'cdr', 'mdm']) {
+      for (const name of ['bi', 'his', 'cdr', 'mdm', 'ops']) {
         const nav = document.getElementById('nav' + name[0].toUpperCase() + name.slice(1));
+        if (!nav) continue;
         nav.classList.toggle('active', page === name);
         if (page === name) nav.setAttribute('aria-current', 'page');
         else nav.removeAttribute('aria-current');
@@ -1905,12 +2175,14 @@
       document.getElementById('pageHis').classList.toggle('hidden', page !== 'his');
       document.getElementById('pageCdr').classList.toggle('hidden', page !== 'cdr');
       document.getElementById('pageMdm').classList.toggle('hidden', page !== 'mdm');
+      document.getElementById('pageOps').classList.toggle('hidden', page !== 'ops');
       if (page === 'bi') {
         document.getElementById('pageTitle').textContent = '运营驾驶舱';
-        document.getElementById('pageSub').textContent = '门诊、住院与检查运营';
+        document.getElementById('pageSub').textContent = '门诊、住院与检查运营 · 自动经营信号 · 指标自助探索';
         loadData(refreshDepts);
         loadBiStatus();
-        setTimeout(() => [cDaily, cDept, cExam, cPay].forEach(c => c && c.resize()), 50);
+        if (biSubTab === 'explore') loadBiExplore();
+        setTimeout(() => [cDaily, cDept, cExam, cPay, cExplore].forEach(c => c && c.resize()), 50);
       } else if (page === 'his') {
         document.getElementById('pageTitle').textContent = 'HIS 业务工作站';
         document.getElementById('pageSub').textContent = currentUser.dept_name || '全院业务';
@@ -1920,6 +2192,10 @@
         document.getElementById('pageSub').textContent = '数据资产盘点 · 自动数据质控 · 患者 360 就诊概要时间轴';
         loadCdrAssets();
         loadCdrPatients('');
+      } else if (page === 'ops') {
+        document.getElementById('pageTitle').textContent = 'Ops 运维总览';
+        document.getElementById('pageSub').textContent = '数据库连接水位 · 24h 服务脉搏 · 权限安全拦截与待核对治理信号';
+        loadOpsOverview();
       } else {
         document.getElementById('pageTitle').textContent = 'MDM 主数据管理系统';
         document.getElementById('pageSub').textContent = '全院统一权威字典：员工医护主数据 · 科室组织机构 · 标准值域（软停用不硬删）';
@@ -1998,7 +2274,11 @@
       }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--his-muted);">暂无匹配患者</td></tr>';
 
       const cur = d.patients.find(x => (x.patient_key || x.raw_hzbh || '') === activeKey);
-      document.getElementById('cdrTlTitle').textContent = cur ? `就诊概要时间轴 — 患者 ${cur.hzbh_display}` : '就诊概要时间轴';
+      document.getElementById('cdrTlTitle').textContent = cur
+        ? `就诊概要时间轴 — 患者 ${cur.hzbh_display}（共 ${fmtInt(d.timeline.length)} 次就诊）`
+        : '就诊概要时间轴';
+      const tlScroll = document.getElementById('cdrTimelineScroll');
+      if (tlScroll) tlScroll.scrollTop = 0;
       document.getElementById('cdrTimeline').innerHTML = d.timeline.map(v => `
      <div style="background:var(--his-field);border:1px solid var(--his-line);border-left:4px solid var(--view-accent);border-radius:8px;padding:12px 14px;">
        <div style="display:flex;justify-content:space-between;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
@@ -2055,7 +2335,9 @@
       document.getElementById('kpiGrid').replaceChildren();
       document.getElementById('hisInvoicePreview').classList.add('hidden');
       document.querySelector('.his-work').classList.add('hidden');
-      [cDaily, cDept, cExam, cPay].forEach(chart => chart && chart.clear());
+      [cDaily, cDept, cExam, cPay, cExplore, cOpsPulse].forEach(chart => chart && chart.clear());
+      document.getElementById('aiFab').classList.add('hidden');
+      document.getElementById('aiDrawer').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
       document.getElementById('appView').classList.add('hidden');
     }
@@ -2063,10 +2345,32 @@
     function showApp() {
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('appView').classList.remove('hidden');
+      document.getElementById('aiFab').classList.remove('hidden');
 
       const badge = document.getElementById('roleBadge');
       badge.className = 'badge ' + currentUser.role;
       badge.textContent = `${currentUser.display_name} (${currentUser.username})`;
+      document.getElementById('aiScopeLabel').textContent = `当前视角：${currentUser.display_name} · 仅查授权范围内实时数据`;
+
+      const expMetric = document.getElementById('expMetric');
+      if (currentUser.role === 'guest') {
+        expMetric.innerHTML = [
+          ['mz_visits', '门诊服务人次'],
+          ['exam_items', '检查项目项次'],
+          ['exam_visits', '检查去重人次'],
+        ].map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+      } else {
+        expMetric.innerHTML = [
+          ['total_revenue', '医疗总收入 (元)'],
+          ['mz_revenue', '门诊收入 (元)'],
+          ['zy_revenue', '住院收入 (元)'],
+          ['total_insurance', '医保统筹总额 (元)'],
+          ['mz_visits', '门诊服务人次'],
+          ['exam_items', '检查项目项次'],
+          ['avg_stay_days', '平均住院日 (天)'],
+        ].map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+      }
+      syncExploreDims();
 
       const notice = document.getElementById('roleNotice');
       const deptSel = document.getElementById('deptSelect');
@@ -2128,7 +2432,8 @@
     function setRange(s, e) {
       document.getElementById('startDate').value = s;
       document.getElementById('endDate').value = e;
-      loadData(false);
+      if (biSubTab === 'explore') loadBiExplore();
+      else loadData(false);
     }
 
     async function loadBiStatus() {
@@ -2198,25 +2503,6 @@
       }).join('');
     }
 
-    async function loadBiComparison(start, end, dept, data, isCurrent) {
-      const from = Date.parse(start + 'T00:00:00Z');
-      const to = Date.parse(end + 'T00:00:00Z');
-      const day = 86400000;
-      if (!Number.isFinite(from) || !Number.isFinite(to) || to < from) return;
-      const dateKey = ms => new Date(ms).toISOString().slice(0, 10);
-      const startPrevious = dateKey(from - (to - from + day));
-      const endPrevious = dateKey(from - day);
-      try {
-        const params = new URLSearchParams({ start: startPrevious, end: endPrevious, dept });
-        const response = await fetch('/api/overview?' + params);
-        if (!response.ok) return;
-        const previous = await response.json();
-        if (isCurrent() && previous.role === data.role && previous.kpi) biMetricCards(data, previous.kpi);
-      } catch {
-        // The selected period is still usable when its comparison period is unavailable.
-      }
-    }
-
     function biTrend(name, values, color, area = false) {
       return {
         name, type: 'line', smooth: true, data: values, showSymbol: false,
@@ -2253,32 +2539,117 @@
       }
 
       const k = data.kpi;
-      biMetricCards(data);
-      loadBiComparison(s, e, dept, data, isCurrent);
+      biMetricCards(data, data.prev_kpi);
+      renderBiSignals(data.signals || []);
       if (currentPage !== 'bi' || typeof echarts === 'undefined') return;
       initCharts();
+      const escHtml = val => String(val == null ? '' : val)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      const prevDaily = data.prev_daily || [];
+      const dayMs = 86400000;
+      const fromMs = Date.parse(s + 'T00:00:00Z');
+      const toMs = Date.parse(e + 'T00:00:00Z');
+      const spanDays = (Number.isFinite(fromMs) && Number.isFinite(toMs) && toMs >= fromMs)
+        ? Math.round((toMs - fromMs) / dayMs) + 1
+        : 0;
+      const curMap = Object.create(null);
+      (data.daily || []).forEach(r => { curMap[r.biz_date] = r; });
+      const prevMap = Object.create(null);
+      prevDaily.forEach(r => { prevMap[r.biz_date] = r; });
+      const calendarIsos = (spanDays > 0 && spanDays <= 400)
+        ? Array.from({ length: spanDays }, (_, i) => new Date(fromMs + i * dayMs).toISOString().slice(0, 10))
+        : (data.daily || []).map(r => r.biz_date);
+      const shiftIso = (iso, deltaDays) => {
+        const ms = Date.parse(iso + 'T00:00:00Z');
+        return Number.isFinite(ms) ? new Date(ms + deltaDays * dayMs).toISOString().slice(0, 10) : '';
+      };
+      const readCur = getter => calendarIsos.map(iso => curMap[iso] ? Number(getter(curMap[iso]) || 0) : 0);
+      const alignPrev = getter => {
+        if (!prevDaily.length || !spanDays) return [];
+        return calendarIsos.map(iso => {
+          const prevIso = shiftIso(iso, -spanDays);
+          return prevMap[prevIso] ? Number(getter(prevMap[prevIso]) || 0) : 0;
+        });
+      };
+      const buildExamOption = (items, isGuest) => {
+        const list = items || [];
+        const hasMore = list.length > 10;
+        const axisFmt = v => v >= 10000 ? (v / 10000).toFixed(v % 10000 === 0 ? 0 : 1) + '万' : fmtInt(v);
+        return {
+          animationDurationUpdate: 500,
+          tooltip: {
+            trigger: 'axis',
+            axisPointer: { type: 'shadow' },
+            formatter: params => {
+              const p = Array.isArray(params) ? params[0] : params;
+              const row = list[p.dataIndex] || {};
+              const deptTxt = row.exec_dept ? `<div style="color:#94a3b8;font-size:11px">执行科室：${escHtml(row.exec_dept)}</div>` : '';
+              const metric = isGuest
+                ? `检查项次：<strong>${fmtInt(row.exam_items)} 项</strong>`
+                : `检查费用：<strong>¥${fmt(row.exam_fee)}</strong><br/>检查项次：${fmtInt(row.exam_items)} 项（${fmtInt(row.exam_visits)} 人次）`;
+              return `<div style="font-weight:600;margin-bottom:4px">${escHtml(row.exam_item || p.name)}</div>${deptTxt}<div style="margin-top:4px">${metric}</div>`;
+            }
+          },
+          grid: { left: 12, right: hasMore ? 104 : 86, top: 10, bottom: 24, containLabel: true },
+          xAxis: { type: 'value', axisLabel: { color: '#94a3b8', formatter: axisFmt }, splitLine: { lineStyle: { color: biColors.grid, type: 'dashed' } } },
+          yAxis: {
+            type: 'category',
+            inverse: true,
+            data: list.map(r => r.exam_item),
+            axisLabel: { color: '#cbd5e1', width: 148, overflow: 'truncate', ellipsis: '…', fontSize: 12 }
+          },
+          dataZoom: hasMore ? [
+            { type: 'inside', yAxisIndex: 0, startValue: 0, endValue: 9, zoomOnMouseWheel: false, moveOnMouseWheel: true },
+            {
+              type: 'slider', yAxisIndex: 0, startValue: 0, endValue: 9, right: 4, width: 10,
+              brushSelect: false, showDetail: false, borderColor: '#293b57',
+              backgroundColor: '#121c30', fillerColor: '#4f6d9a', handleSize: 0
+            }
+          ] : [],
+          series: [{
+            name: isGuest ? '检查项次' : '检查费用(元)',
+            type: 'bar',
+            barMaxWidth: 15,
+            data: list.map(r => isGuest ? r.exam_items : r.exam_fee),
+            itemStyle: { color: isGuest ? '#34d399' : biColors.blue, borderRadius: [0, 4, 4, 0] },
+            label: {
+              show: true,
+              position: 'right',
+              color: '#e2e8f0',
+              fontSize: 11,
+              formatter: p => isGuest ? fmtInt(p.value) + ' 项' : '¥' + fmtInt(Math.round(Number(p.value || 0)))
+            }
+          }]
+        };
+      };
+
       if (data.role === 'guest') {
-        document.getElementById('titleDaily').textContent = '每日门诊与检查服务人次趋势（公开指标）';
-        document.getElementById('titleExam').textContent = '热门检查项目服务量排行（按项次）';
+        document.getElementById('titleDaily').textContent = '每日门诊与检查服务人次趋势（含上期对照虚线）';
+        document.getElementById('titleExam').textContent = data.exam_items.length > 10
+          ? `热门检查项目服务量排行（TOP 10 · 滚轮查看全部 ${data.exam_items.length} 项）`
+          : '热门检查项目服务量排行（按项次）';
+        const guestSeries = [
+          biTrend('门诊人次', readCur(r => r.mz_visits), biColors.teal, true),
+          biTrend('检查人次', readCur(r => r.exam_visits), biColors.violet)
+        ];
+        if (prevDaily.length && spanDays) {
+          guestSeries.push({
+            name: '上期门诊对照', type: 'line', smooth: true, showSymbol: false,
+            data: alignPrev(r => r.mz_visits),
+            lineStyle: { width: 1.5, type: 'dashed', color: '#94a3b8aa' },
+            itemStyle: { color: '#94a3b8' }
+          });
+        }
         cDaily.setOption({
           animationDurationUpdate: 500,
           tooltip: { trigger: 'axis' }, legend: { textStyle: { color: '#cbd5e1' }, top: 0 },
-          grid: { left: 50, right: 20, top: 36, bottom: 28 },
-          xAxis: { type: 'category', data: data.daily.map(r => r.biz_date.slice(5)), axisLabel: { color: '#94a3b8' } },
+          grid: { left: 16, right: 20, top: 36, bottom: 28, containLabel: true },
+          xAxis: { type: 'category', data: calendarIsos.map(iso => iso.slice(5)), axisLabel: { color: '#94a3b8' } },
           yAxis: { type: 'value', axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: '#334155' } } },
-          series: [
-            biTrend('门诊人次', data.daily.map(r => r.mz_visits), biColors.teal, true),
-            biTrend('检查人次', data.daily.map(r => r.exam_visits), biColors.violet)
-          ]
+          series: guestSeries
         }, true);
-        cExam.setOption({
-          animationDurationUpdate: 500,
-          tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-          grid: { left: 115, right: 35, top: 15, bottom: 25 },
-          xAxis: { type: 'value', axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: '#334155' } } },
-          yAxis: { type: 'category', data: data.exam_items.map(r => r.exam_item).reverse(), axisLabel: { color: '#cbd5e1' } },
-          series: [{ name: '检查项次', type: 'bar', data: data.exam_items.map(r => r.exam_items).reverse(), itemStyle: { color: '#34d399', borderRadius: [0, 4, 4, 0] }, label: { show: true, position: 'right', color: '#e2e8f0', formatter: '{c} 项' } }]
-        }, true);
+        cExam.setOption(buildExamOption(data.exam_items, true), true);
         [cDaily, cExam].forEach(c => c.resize());
         return;
       }
@@ -2286,21 +2657,57 @@
       const totalRev = Number(k.mz_revenue) + Number(k.zy_revenue);
       const totalYb = Number(k.mz_insurance) + Number(k.zy_insurance);
       const totalSelf = Math.max(0, totalRev - totalYb);
-      document.getElementById('titleDaily').textContent = '每日收入与医保趋势';
-      document.getElementById('titleExam').textContent = '门诊检查费用分布（按检查项目）';
-      const dates = data.daily.map(r => r.biz_date.slice(5));
+      document.getElementById('titleDaily').textContent = '每日收入与医保趋势（含上期对照虚线）';
+      document.getElementById('titleExam').textContent = data.exam_items.length > 10
+        ? `门诊检查费用分布（TOP 10 · 滚轮查看全部 ${data.exam_items.length} 项）`
+        : '门诊检查费用分布（按检查项目）';
+      const dates = calendarIsos.map(iso => iso.slice(5));
+      const dailySeries = [
+        biTrend('门诊收入', readCur(r => r.mz_revenue), biColors.teal, true),
+        biTrend('住院收入', readCur(r => r.zy_revenue), biColors.violet),
+        biTrend('医保总额', readCur(r => r.total_insurance), biColors.mint)
+      ];
+      if (prevDaily.length && spanDays) {
+        dailySeries.push({
+          name: '上期总收对照', type: 'line', smooth: true, showSymbol: false,
+          data: alignPrev(r => Number(r.mz_revenue || 0) + Number(r.zy_revenue || 0)),
+          lineStyle: { width: 1.5, type: 'dashed', color: '#94a3b8aa' },
+          itemStyle: { color: '#94a3b8' }
+        });
+      }
       cDaily.setOption({
         animationDurationUpdate: 500,
         tooltip: { trigger: 'axis' }, legend: { textStyle: { color: '#cbd5e1' }, top: 0 },
-        grid: { left: 60, right: 20, top: 36, bottom: 28 },
+        grid: { left: 16, right: 20, top: 36, bottom: 28, containLabel: true },
         xAxis: { type: 'category', data: dates, axisLabel: { color: '#94a3b8' } },
         yAxis: { type: 'value', axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: '#334155' } } },
-        series: [
-          biTrend('门诊收入', data.daily.map(r => r.mz_revenue), biColors.teal, true),
-          biTrend('住院收入', data.daily.map(r => r.zy_revenue), biColors.violet),
-          biTrend('医保总额', data.daily.map(r => r.total_insurance), biColors.mint)
-        ]
+        series: dailySeries
       }, true);
+
+      // Render numbered department drill-down pills safely via DOM textContent
+      const drillBox = document.getElementById('biDeptDrill');
+      drillBox.replaceChildren();
+      const selDeptVal = document.getElementById('deptSelect').value || '';
+      const deptMap = {};
+      (data.depts || []).forEach(x => { deptMap[x.dept_name] = x.dept_code; });
+      (data.dept_rank || []).forEach((r, idx) => {
+        const dc = r.dept_code || deptMap[r.dept_name] || '';
+        const isAct = selDeptVal && selDeptVal === dc;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bi-dept-pill' + (isAct ? ' active' : '');
+        if (currentUser.role === 'admin' && dc) btn.addEventListener('click', () => drillBiDept(dc));
+        const rankSpan = document.createElement('span');
+        rankSpan.className = 'rank';
+        rankSpan.textContent = String(idx + 1).padStart(2, '0');
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = r.dept_name || '';
+        const valStrong = document.createElement('strong');
+        valStrong.textContent = '¥' + fmtInt(Math.round(Number(r.total_revenue || 0)));
+        btn.append(rankSpan, nameSpan, valStrong);
+        drillBox.appendChild(btn);
+      });
+
       cDept.setOption({
         animationDurationUpdate: 500,
         tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { textStyle: { color: '#cbd5e1' }, top: 0 },
@@ -2312,14 +2719,7 @@
           { name: '住院收入', type: 'bar', stack: 'rev', barMaxWidth: 16, cursor: 'pointer', data: data.dept_rank.map(r => r.zy_revenue), itemStyle: { color: biColors.violet, borderRadius: [0, 4, 4, 0] } }
         ]
       }, true);
-      cExam.setOption({
-        animationDurationUpdate: 500,
-        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-        grid: { left: 115, right: 45, top: 15, bottom: 25 },
-        xAxis: { type: 'value', axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: '#334155' } } },
-        yAxis: { type: 'category', data: data.exam_items.map(r => r.exam_item).reverse(), axisLabel: { color: '#cbd5e1' } },
-        series: [{ name: '检查费用(元)', type: 'bar', barMaxWidth: 16, data: data.exam_items.map(r => r.exam_fee).reverse(), itemStyle: { color: biColors.blue, borderRadius: [0, 4, 4, 0] }, label: { show: true, position: 'right', color: '#e2e8f0', formatter: '¥{c}' } }]
-      }, true);
+      cExam.setOption(buildExamOption(data.exam_items, false), true);
       cPay.setOption({
         animationDurationUpdate: 500,
         tooltip: { trigger: 'item', formatter: '{b}: ¥{c} ({d}%)' },
@@ -2333,6 +2733,450 @@
         }]
       }, true);
       [cDaily, cDept, cExam, cPay].forEach(c => c.resize());
+    }
+
+    function drillBiDept(deptCode) {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      const sel = document.getElementById('deptSelect');
+      sel.value = sel.value === deptCode ? '' : deptCode;
+      loadData(false);
+    }
+
+    function renderBiSignals(signals) {
+      const box = document.getElementById('biSignalsBar');
+      box.replaceChildren();
+      if (!signals || !signals.length) return;
+      signals.slice(0, 4).forEach(sg => {
+        const lvl = sg.level === 'high' ? 'lvl-high' : (sg.level === 'warn' ? 'lvl-warn' : 'lvl-info');
+        const badgeTxt = sg.level === 'high' ? '需优先跟进' : (sg.level === 'warn' ? '待关注' : '动态提示');
+        const act = {
+          target_page: sg.target_page || 'bi',
+          target_tab: sg.target_tab || '',
+          dept_code: sg.dept_code || ''
+        };
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bi-signal-card ' + lvl;
+        btn.addEventListener('click', () => jumpFromAction(act));
+        const info = document.createElement('div');
+        const titleDiv = document.createElement('div');
+        titleDiv.style.fontSize = '13px';
+        titleDiv.style.fontWeight = '700';
+        titleDiv.textContent = sg.title || '';
+        const detDiv = document.createElement('div');
+        detDiv.style.fontSize = '11px';
+        detDiv.style.color = 'var(--bi-muted)';
+        detDiv.style.marginTop = '3px';
+        detDiv.textContent = sg.detail || '';
+        info.append(titleDiv, detDiv);
+        const tag = document.createElement('span');
+        tag.className = 'tag ' + (sg.level === 'high' ? 'off' : 'warn');
+        tag.style.whiteSpace = 'nowrap';
+        tag.textContent = badgeTxt + ' →';
+        btn.append(info, tag);
+        box.appendChild(btn);
+      });
+    }
+
+    function syncExploreDims() {
+      const metric = document.getElementById('expMetric').value;
+      const dimSel = document.getElementById('expDim');
+      const examOpt = Array.from(dimSel.options).find(o => o.value === 'exam');
+      const allowExam = metric === 'exam_items' || metric === 'exam_visits';
+      if (examOpt) {
+        examOpt.disabled = !allowExam;
+        examOpt.textContent = allowExam ? '按检查项目' : '按检查项目（仅适用检查指标）';
+      }
+      if (!allowExam && dimSel.value === 'exam') {
+        dimSel.value = 'dept';
+      }
+    }
+
+    async function loadBiExplore() {
+      if (!currentUser) return;
+      syncExploreDims();
+      const metric = document.getElementById('expMetric').value;
+      const dim = document.getElementById('expDim').value;
+      const start = document.getElementById('startDate').value;
+      const end = document.getElementById('endDate').value;
+      const dept = document.getElementById('deptSelect').value || '';
+      const res = await fetch('/api/bi/explore?' + new URLSearchParams({ metric, dim, start, end, dept }));
+      if (res.status === 401) { showLogin(); return; }
+      const d = await res.json();
+      if (!res.ok) { alert(d.error || '自助探索查询失败'); return; }
+      exploreCache = d;
+      document.getElementById('expChartTitle').textContent = `${d.metric_label} · ${d.dim_label}`;
+      document.getElementById('expMeta').textContent = `共 ${d.rows.length} 项 · 汇总 ${d.is_currency ? '¥' + fmt(d.total) : fmtInt(d.total)}`;
+      const rows = d.rows || [];
+      const expTbody = document.getElementById('exploreTbody');
+      expTbody.replaceChildren();
+      if (!rows.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 4;
+        td.style.color = 'var(--bi-muted)';
+        td.textContent = '暂无数据';
+        tr.appendChild(td);
+        expTbody.appendChild(tr);
+      } else {
+        rows.forEach((r, i) => {
+          const tr = document.createElement('tr');
+          const tdIdx = document.createElement('td');
+          tdIdx.textContent = String(i + 1);
+          const tdLbl = document.createElement('td');
+          const strongLbl = document.createElement('strong');
+          strongLbl.textContent = r.label == null ? '' : String(r.label);
+          tdLbl.appendChild(strongLbl);
+          const tdVal = document.createElement('td');
+          tdVal.style.color = 'var(--view-accent)';
+          tdVal.style.fontWeight = '700';
+          tdVal.textContent = d.is_currency
+            ? '¥' + fmt(r.value)
+            : (d.metric === 'avg_stay_days' ? Number(r.value).toFixed(1) + ' 天' : fmtInt(r.value));
+          const tdSec = document.createElement('td');
+          tdSec.style.color = 'var(--bi-muted)';
+          tdSec.textContent = r.secondary || '-';
+          tr.append(tdIdx, tdLbl, tdVal, tdSec);
+          expTbody.appendChild(tr);
+        });
+      }
+
+      if (typeof echarts !== 'undefined') {
+        initCharts();
+        if (!cExplore) cExplore = echarts.init(document.getElementById('chartExplore'), 'bi-command');
+        const isLine = dim === 'day' || dim === 'week';
+        const showRows = isLine ? rows : rows.slice(0, 12);
+        cExplore.setOption({
+          animationDurationUpdate: 450,
+          tooltip: { trigger: 'axis', axisPointer: { type: isLine ? 'line' : 'shadow' } },
+          grid: { left: 16, right: 28, top: 20, bottom: 26, containLabel: true },
+          xAxis: isLine
+            ? { type: 'category', data: showRows.map(r => r.label), axisLabel: { color: '#94a3b8' } }
+            : { type: 'value', axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: biColors.grid, type: 'dashed' } } },
+          yAxis: isLine
+            ? { type: 'value', axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: biColors.grid, type: 'dashed' } } }
+            : { type: 'category', inverse: true, data: showRows.map(r => r.label), axisLabel: { color: '#cbd5e1', width: 120, overflow: 'truncate' } },
+          series: [{
+            name: d.metric_label,
+            type: isLine ? 'line' : 'bar',
+            smooth: isLine,
+            barMaxWidth: 16,
+            data: showRows.map(r => Number(r.value || 0)),
+            itemStyle: { color: isLine ? biColors.teal : biColors.blue, borderRadius: isLine ? 0 : [0, 4, 4, 0] },
+            areaStyle: isLine ? { color: '#63e8d722' } : undefined
+          }]
+        }, true);
+        cExplore.resize();
+      }
+    }
+
+    function exportExploreCsv() {
+      if (!exploreCache || !exploreCache.rows) return;
+      const head = ['序号', exploreCache.dim_label, exploreCache.metric_label, '补充说明'];
+      const lines = [head.join(',')].concat(
+        exploreCache.rows.map((r, i) => [i + 1, `"${String(r.label).replace(/"/g, '""')}"`, r.value, `"${String(r.secondary || '').replace(/"/g, '""')}"`].join(','))
+      );
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `bi_explore_${exploreCache.metric}_${exploreCache.dim}.csv`;
+      a.click();
+    }
+
+    async function loadOpsOverview() {
+      if (!currentUser) return;
+      const res = await fetch('/api/ops/overview');
+      if (res.status === 401) { showLogin(); return; }
+      const d = await res.json();
+      if (!res.ok) return;
+      document.getElementById('opsDbBadge').textContent = d.db_ready ? '● 数据库就绪' : '● 数据库异常';
+      document.getElementById('opsServerTime').textContent = '采集时间 ' + (d.server_time || '—');
+      const c = d.cards || {};
+      const r = d.resources || {};
+      const isOpsAdmin = d.role === 'admin';
+      const connCardVal = !isOpsAdmin ? '已脱敏' : `${c.active_connections || 0} / ${c.max_connections || 100}`;
+      const connCardSub = !isOpsAdmin
+        ? `仅管理员查看连接池 · 平均耗时 ${c.avg_latency_ms || 0} ms`
+        : `库占用 ${r.db_size_pretty || '—'} · 平均耗时 ${c.avg_latency_ms || 0} ms`;
+      const guardSub = !isOpsAdmin
+        ? '仅展示授权范围风险信号（拦截明细已脱敏）'
+        : `近 24h 权限/认证拦截 ${fmtInt(c.auth_denies_24h)} 次`;
+      document.getElementById('opsKpiGrid').innerHTML = `
+        <button type="button" class="ops-card" onclick="switchPage('cdr')">
+          <div class="tag-k">WAREHOUSE · 数据资产</div>
+          <div class="big-v">${fmtInt(c.table_count)} 张表</div>
+          <div class="sub-v">累计 ${fmtInt(c.total_rows)} 行 · 查看 CDR 资产 →</div>
+        </button>
+        <button type="button" class="ops-card" onclick="loadOpsOverview()">
+          <div class="tag-k">CAPACITY · 连接水位</div>
+          <div class="big-v">${connCardVal}</div>
+          <div class="sub-v">${connCardSub}</div>
+        </button>
+        <button type="button" class="ops-card" onclick="switchPage('his')">
+          <div class="tag-k">AUTOMATION · 业务联动</div>
+          <div class="big-v">${fmtInt(c.recent_events_24h)} 条</div>
+          <div class="sub-v">跨部门实时事件流 · 前往 HIS →</div>
+        </button>
+        <button type="button" class="ops-card" onclick="openAiWithPrompt('梳理全院运维与风险告警')">
+          <div class="tag-k">GUARDRAIL · 风险与守卫</div>
+          <div class="big-v" style="color:${(c.risk_signals_count || 0) > 0 ? '#fbbf24' : '#78ddb3'}">${fmtInt(c.risk_signals_count)} 项</div>
+          <div class="sub-v">${guardSub}</div>
+        </button>
+      `;
+
+      const connPct = (isOpsAdmin && r.max_connections) ? Math.min(100, Math.round((Number(r.total_connections || r.active_connections || 0) / Number(r.max_connections)) * 100)) : 0;
+      const qcPct = r.qc_total ? Math.round((Number(r.qc_passed || 0) / Number(r.qc_total)) * 100) : 100;
+      document.getElementById('opsResourceMeters').innerHTML = `
+        <div class="ops-meter">
+          <div class="ops-meter-head"><span>PostgreSQL 17 质控通过率 (QC-01 ~ QC-04)</span><strong>${r.qc_passed || 0} / ${r.qc_total || 4} (${qcPct}%)</strong></div>
+          <div class="ops-meter-bar"><div class="ops-meter-fill" style="width:${qcPct}%"></div></div>
+        </div>
+        <div class="ops-meter">
+          <div class="ops-meter-head"><span>数据库连接占用水位</span><strong>${isOpsAdmin ? (r.total_connections + ' / ' + (r.max_connections || 100)) : '已脱敏（仅管理员可见）'}</strong></div>
+          <div class="ops-meter-bar"><div class="ops-meter-fill" style="width:${isOpsAdmin ? Math.max(4, connPct) : 0}%"></div></div>
+        </div>
+        <div class="ops-meter">
+          <div class="ops-meter-head"><span>数据库磁盘体积</span><strong>${isOpsAdmin ? (r.db_size_pretty || '—') : '已脱敏'}</strong></div>
+          <div class="ops-meter-bar"><div class="ops-meter-fill" style="width:${isOpsAdmin ? 24 : 0}%"></div></div>
+        </div>
+        <div style="font-size:12px;color:var(--bi-muted);margin-top:8px">说明：仅统计当前服务进程内存遥测与 PostgreSQL 实时视图，所有敏感运维细节均按当前角色 RBAC 自动裁剪。</div>
+      `;
+
+      const sigs = d.signals || [];
+      const sigList = document.getElementById('opsSignalsList');
+      sigList.replaceChildren();
+      if (!sigs.length) {
+        const empty = document.createElement('div');
+        empty.style.fontSize = '13px';
+        empty.style.color = 'var(--bi-muted)';
+        empty.textContent = '当前授权范围内暂无待处理风险信号。';
+        sigList.appendChild(empty);
+      } else {
+        sigs.forEach(s => {
+          const item = document.createElement('div');
+          item.className = 'ops-signal-item';
+          const left = document.createElement('div');
+          const titleDiv = document.createElement('div');
+          titleDiv.style.fontSize = '13px';
+          titleDiv.style.fontWeight = '700';
+          titleDiv.style.color = '#edf5ff';
+          titleDiv.textContent = s.title || '';
+          const detDiv = document.createElement('div');
+          detDiv.style.fontSize = '11px';
+          detDiv.style.color = 'var(--bi-muted)';
+          detDiv.style.marginTop = '2px';
+          detDiv.textContent = s.detail || '';
+          left.append(titleDiv, detDiv);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-sm';
+          btn.style.background = '#1c3a4c';
+          btn.style.color = '#63e8d7';
+          btn.style.whiteSpace = 'nowrap';
+          btn.textContent = '查看 →';
+          btn.addEventListener('click', () => jumpFromAction({
+            target_page: s.target_page || 'ops',
+            target_tab: s.target_tab || '',
+            dept_code: s.dept_code || ''
+          }));
+          item.append(left, btn);
+          sigList.appendChild(item);
+        });
+      }
+
+      const evts = d.recent_his_events || [];
+      const evtList = document.getElementById('opsEventsList');
+      evtList.replaceChildren();
+      if (!evts.length) {
+        const empty = document.createElement('div');
+        empty.style.fontSize = '13px';
+        empty.style.color = 'var(--bi-muted)';
+        empty.textContent = '暂无近期跨部门事件。';
+        evtList.appendChild(empty);
+      } else {
+        evts.slice(0, 8).forEach(e => {
+          const item = document.createElement('div');
+          item.className = 'ops-signal-item';
+          const left = document.createElement('div');
+          const tag = document.createElement('span');
+          tag.className = 'tag ' + (e.is_alert ? 'off' : 'info');
+          tag.style.fontSize = '10px';
+          tag.textContent = e.event_type || '';
+          const sum = document.createElement('span');
+          sum.style.fontSize = '12px';
+          sum.style.marginLeft = '6px';
+          sum.textContent = e.summary || '';
+          left.append(tag, sum);
+          const ts = document.createElement('span');
+          ts.style.fontSize = '11px';
+          ts.style.color = 'var(--bi-muted)';
+          ts.style.whiteSpace = 'nowrap';
+          ts.textContent = e.created_at || '';
+          item.append(left, ts);
+          evtList.appendChild(item);
+        });
+      }
+
+      if (typeof echarts !== 'undefined') {
+        initCharts();
+        if (!cOpsPulse) cOpsPulse = echarts.init(document.getElementById('chartOpsPulse'), 'bi-command');
+        const pulse = d.pulse_24h || [];
+        cOpsPulse.setOption({
+          animationDurationUpdate: 400,
+          tooltip: { trigger: 'axis' },
+          legend: { top: 0, textStyle: { color: '#cbd5e1' } },
+          grid: { left: 16, right: 16, top: 34, bottom: 24, containLabel: true },
+          xAxis: { type: 'category', data: pulse.map(x => x.hour), axisLabel: { color: '#94a3b8' } },
+          yAxis: { type: 'value', minInterval: 1, axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: biColors.grid, type: 'dashed' } } },
+          series: [
+            { name: 'API 请求', type: 'bar', barMaxWidth: 14, data: pulse.map(x => x.requests), itemStyle: { color: biColors.teal, borderRadius: [3, 3, 0, 0] } },
+            { name: '异常/拦截', type: 'line', smooth: true, data: pulse.map(x => x.errors), lineStyle: { color: '#f87171', width: 2 }, itemStyle: { color: '#f87171' } }
+          ]
+        }, true);
+        cOpsPulse.resize();
+      }
+    }
+
+    function toggleAiDrawer(force) {
+      const dr = document.getElementById('aiDrawer');
+      const fab = document.getElementById('aiFab');
+      const nextOpen = typeof force === 'boolean' ? force : dr.classList.contains('hidden');
+      dr.classList.toggle('hidden', !nextOpen);
+      fab.setAttribute('aria-expanded', String(nextOpen));
+      if (nextOpen) document.getElementById('aiInput').focus();
+    }
+
+    function openAiWithPrompt(q) {
+      toggleAiDrawer(true);
+      askAi(q);
+    }
+
+    function jumpFromAction(act) {
+      if (!act) return;
+      const page = act.target_page || 'bi';
+      if (page === 'bi') {
+        if (act.dept_code && currentUser && currentUser.role === 'admin') {
+          document.getElementById('deptSelect').value = act.dept_code;
+        }
+        switchPage('bi', false);
+        if (act.target_tab === 'explore') switchBiSubTab('explore');
+        else switchBiSubTab('overview');
+      } else if (page === 'his') {
+        switchPage('his');
+        if (['reg', 'doc', 'lab', 'pay', 'pharm', 'ward'].includes(act.target_tab)) switchHisTab(act.target_tab);
+      } else if (page === 'cdr') {
+        switchPage('cdr');
+        if (['assets', 'patients'].includes(act.target_tab)) switchCdrTab(act.target_tab);
+      } else if (page === 'mdm') {
+        switchPage('mdm');
+        if (['emp', 'dept', 'dict', 'mapping', 'quality', 'audit'].includes(act.target_tab)) switchMdmTab(act.target_tab);
+      } else if (page === 'ops') {
+        switchPage('ops');
+      }
+    }
+
+    async function askAi(preset) {
+      if (!currentUser) return;
+      const input = document.getElementById('aiInput');
+      const q = (preset || input.value || '').trim();
+      if (!q) return;
+      input.value = '';
+      const box = document.getElementById('aiMessages');
+
+      const userCard = document.createElement('div');
+      userCard.className = 'ai-reply-card';
+      userCard.style.background = '#173740';
+      userCard.style.borderColor = '#36636b';
+      const strongMe = document.createElement('strong');
+      strongMe.textContent = '我：';
+      userCard.appendChild(strongMe);
+      userCard.appendChild(document.createTextNode(q));
+      box.appendChild(userCard);
+
+      const replyCard = document.createElement('div');
+      replyCard.className = 'ai-reply-card';
+      replyCard.style.color = '#a4b6cf';
+      replyCard.textContent = '正在查询当前权限范围内的实时证据…';
+      box.appendChild(replyCard);
+      box.parentElement.scrollTop = box.parentElement.scrollHeight;
+
+      try {
+        const res = await fetch('/api/assistant/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            question: q,
+            context: {
+              start: document.getElementById('startDate').value,
+              end: document.getElementById('endDate').value,
+              dept: document.getElementById('deptSelect').value || '',
+              page: currentPage
+            }
+          })
+        });
+        const d = await res.json();
+        replyCard.replaceChildren();
+        replyCard.style.color = '';
+        if (!res.ok) {
+          const errSpan = document.createElement('span');
+          errSpan.style.color = '#f87171';
+          errSpan.textContent = '查询失败：' + (d.error || '服务暂不可用');
+          replyCard.appendChild(errSpan);
+          return;
+        }
+        const scopeDiv = document.createElement('div');
+        scopeDiv.style.fontSize = '11px';
+        scopeDiv.style.color = '#78ddb3';
+        scopeDiv.style.marginBottom = '5px';
+        scopeDiv.textContent = d.scope_notice || '已按当前角色权限核验';
+        replyCard.appendChild(scopeDiv);
+
+        const sumDiv = document.createElement('div');
+        sumDiv.textContent = d.summary || '';
+        replyCard.appendChild(sumDiv);
+
+        if ((d.evidence || []).length) {
+          const evGrid = document.createElement('div');
+          evGrid.className = 'ai-evidence-grid';
+          d.evidence.forEach(ev => {
+            const item = document.createElement('div');
+            item.className = 'ai-ev-item';
+            const l = document.createElement('div');
+            l.style.fontSize = '10px'; l.style.color = '#8ea6c7'; l.textContent = ev.label || '';
+            const v = document.createElement('div');
+            v.style.fontSize = '14px'; v.style.fontWeight = '700'; v.style.color = '#63e8d7'; v.textContent = ev.value == null ? '' : String(ev.value);
+            const n = document.createElement('div');
+            n.style.fontSize = '10px'; n.style.color = '#94a3b8'; n.textContent = ev.note || '';
+            item.append(l, v, n);
+            evGrid.appendChild(item);
+          });
+          replyCard.appendChild(evGrid);
+        }
+
+        if ((d.actions || []).length) {
+          const actWrap = document.createElement('div');
+          actWrap.style.display = 'flex';
+          actWrap.style.flexWrap = 'wrap';
+          actWrap.style.gap = '6px';
+          actWrap.style.marginTop = '9px';
+          d.actions.forEach(a => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ai-chip';
+            btn.textContent = (a.label || '查看') + ' →';
+            btn.addEventListener('click', () => jumpFromAction(a));
+            actWrap.appendChild(btn);
+          });
+          replyCard.appendChild(actWrap);
+        }
+      } catch {
+        replyCard.replaceChildren();
+        const errSpan = document.createElement('span');
+        errSpan.style.color = '#f87171';
+        errSpan.textContent = '网络异常，请稍后重试。';
+        replyCard.appendChild(errSpan);
+      }
+      box.parentElement.scrollTop = box.parentElement.scrollHeight;
     }
 
     async function loadMdm() {
