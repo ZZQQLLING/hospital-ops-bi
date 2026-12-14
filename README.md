@@ -30,11 +30,20 @@ PostgreSQL 17 (ODS 明细表 → ADS 汇总指标视图)
 │   ├── 03_zy_jsmxb.conf       # Oracle 住院结算明细 → PG ods_zy_jsmxb
 │   └── run_all_etl.sh         # 一键执行全部 SeaTunnel 抽取任务
 ├── sql/
-│   ├── 01_ods_tables.sql      # PostgreSQL ODS 原始明细表 DDL
-│   └── 02_ads_views.sql       # ADS 核心运营指标视图（日报 / 科室排行 / 检查汇总）
+│   ├── 01_ods_tables.sql            # PostgreSQL ODS 原始明细表 DDL
+│   ├── 02_ads_views.sql             # ADS 核心运营指标视图（日报 / 科室排行 / 检查汇总）
+│   ├── 03_mdm_tables.sql            # MDM 科室/员工/字典/多系统编码映射/审计日志表
+│   ├── 04_ops_and_traceops_schema.sql # 平滑扩展 ODS 列 + 日历/排班/设备/对账/ETL日志表
+│   └── 05_ads_advanced_views.sql    # 药占比/耗材比/DRG盈亏/医生工作量/患者360/可信度巡检视图
+├── scripts/
+│   ├── generate_hospital_data.py    # 90 天 100% 合成医院数据生成器（含 7 类确定性故障/业务剧情）
+│   └── scenarios_manifest.json      # 7 类剧情基准核对清单
+├── tests/
+│   ├── test_data_generator.py       # 数据生成器确定性、财务勾稽、质控与剧情回归单测
+│   └── test_sql_views.py            # SQL Schema 与可信度视图契约校验测试
 └── web/
-    ├── server.py              # Python 后端服务（Session Cookie 鉴权 + 后端防越权）
-    └── index.html             # ECharts 医院运营驾驶舱前端页面
+    ├── server.py                    # Python 后端服务（Session Cookie 鉴权 + 后端防越权）
+    └── index.html                   # ECharts 医院运营驾驶舱前端页面
 ```
 
 ---
@@ -57,9 +66,24 @@ PostgreSQL 17 (ODS 明细表 → ADS 汇总指标视图)
 
 ## 快速启动
 
-1. 在 PostgreSQL 中创建 `hospital_ops` 数据库并依次执行 `sql/01_ods_tables.sql` 和 `sql/02_ads_views.sql`。
-2. 配置环境变量 `ORACLE_PWD` / `PG_PWD` 后运行 `etl/run_all_etl.sh 2026-11-10` 执行数据抽取。
-3. 启动 Web 驾驶舱：
+1. **初始化数仓表与视图（按顺序幂等执行）**：在 PostgreSQL `hospital_ops` 数据库中依次执行：
+   - `sql/01_ods_tables.sql`
+   - `sql/02_ads_views.sql`
+   - `sql/03_mdm_tables.sql`
+   - `sql/04_ops_and_traceops_schema.sql`
+   - `sql/05_ads_advanced_views.sql`
+2. **生成 90 天合成演示数据（纯本地、零外部依赖、不连接生产或虚拟机）**：
+   ```bash
+   python -X utf8 scripts/generate_hospital_data.py --summary
+   ```
+   - 默认将幂等事务 SQL 写入 `data/seed_90d_hospital.sql`（已在 `.gitignore` 中忽略，严禁将生成的大体积 seed 文件提交至 Git），并同步校验清单 `scripts/scenarios_manifest.json`；
+   - 如需自定义输出路径或范围，可传 `--output-sql`、`--manifest`、`--seed`、`--start-date`、`--days`；
+   - 需要跑真实 ETL 时，再通过环境变量注入 `DB_PASSWORD`（严禁提交任何真实密码）执行 `etl/run_all_etl.sh 2026-11-10`。
+3. **运行本地自动化校验**：
+   ```bash
+   python -X utf8 -m unittest discover -s tests -v
+   ```
+4. **启动 Web 驾驶舱（端口仅限 `127.0.0.1` 访问）**：
    ```bash
    python3 web/server.py
    ```
