@@ -60,7 +60,8 @@ def build_overview(start_date: str, end_date: str, requested_dept: str, user: di
             SELECT
                 to_char(dd.d, 'YYYY-MM-DD') AS biz_date,
                 (SELECT COUNT(*) FROM mz WHERE jsrq = dd.d) AS mz_visits,
-                (SELECT COUNT(DISTINCT jzlsh) FROM jc WHERE jcrq = dd.d) AS exam_visits
+                (SELECT COUNT(DISTINCT jzlsh) FROM jc WHERE jcrq = dd.d) AS exam_visits,
+                (SELECT COUNT(*) FROM jc WHERE jcrq = dd.d) AS exam_items
             FROM daily_dates dd
             ORDER BY dd.d
         ),
@@ -127,7 +128,8 @@ def build_overview(start_date: str, end_date: str, requested_dept: str, user: di
             COALESCE((SELECT SUM(zfy) FROM zy WHERE cyrq = dd.d), 0) AS zy_revenue,
             COALESCE((SELECT SUM(ybje) FROM mz WHERE jsrq = dd.d), 0)
               + COALESCE((SELECT SUM(ybje) FROM zy WHERE cyrq = dd.d), 0) AS total_insurance,
-            COALESCE((SELECT SUM(jcfy) FROM jc WHERE jcrq = dd.d), 0) AS exam_fee
+            COALESCE((SELECT SUM(jcfy) FROM jc WHERE jcrq = dd.d), 0) AS exam_fee,
+            (SELECT COUNT(DISTINCT jzlsh) FROM jc WHERE jcrq = dd.d) AS exam_visits
         FROM daily_dates dd
         ORDER BY dd.d
     ),

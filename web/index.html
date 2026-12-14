@@ -580,6 +580,422 @@
       padding: 16px;
       margin-bottom: 14px;
     }
+
+    /* BI command center and light HIS workstation */
+    .main { min-width: 0; }
+    .sidebar button:focus-visible,
+    .main button:focus-visible,
+    .main input:focus-visible,
+    .main select:focus-visible,
+    .his-table-scroll:focus-visible {
+      outline: 2px solid var(--view-accent, #38bdf8);
+      outline-offset: 2px;
+    }
+
+    .layout[data-page="bi"] {
+      --view-accent: #63e8d7;
+      --bi-muted: #a4b6cf;
+      --bi-line: #2b3d5a;
+      --bi-surface: #131e33;
+      --bi-panel: linear-gradient(145deg, #1a294299, transparent 75%), var(--bi-surface);
+      background: radial-gradient(ellipse at 76% 0%, #1d2344 0%, transparent 51%), #0a1020;
+      color: #edf5ff;
+      color-scheme: dark;
+    }
+
+    [data-page="bi"] .sidebar { background: #0d1629; border-color: #23324b; }
+    [data-page="bi"] .brand small { color: var(--bi-muted); }
+    [data-page="bi"] .nav-item.active {
+      color: var(--view-accent);
+      background: #173740;
+      border-color: #36636b;
+    }
+
+    [data-page="bi"] .header {
+      min-height: 126px;
+      margin-bottom: 12px;
+      padding: 21px clamp(16px, 3vw, 28px);
+      border: 1px solid #36506b;
+      border-radius: 15px;
+      background:
+        radial-gradient(ellipse at 95% 120%, #265764 0%, transparent 57%),
+        linear-gradient(115deg, #172a43, #161b33);
+    }
+
+    [data-page="bi"] .title h1 {
+      color: #edf5ff;
+      font-size: clamp(25px, 3vw, 39px);
+      line-height: 1.2;
+      letter-spacing: -.045em;
+    }
+
+    [data-page="bi"] .title p { color: var(--bi-muted); margin-top: 8px; }
+    [data-page="bi"] .btn-logout { background: #24344e; }
+    #pageBi { color: #edf5ff; }
+    .bi-status {
+      display: grid;
+      grid-template-columns: minmax(170px, 1.18fr) repeat(3, minmax(0, 1fr));
+      border: 1px solid #36516f;
+      border-radius: 11px;
+      margin-bottom: 12px;
+      background: var(--bi-panel);
+    }
+
+    .bi-status > div {
+      min-width: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px 9px;
+      padding: 10px 12px;
+    }
+
+    .bi-status > div + div { border-left: 1px solid var(--bi-line); }
+    .bi-status span { font-size: 12px; color: var(--bi-muted); }
+    .bi-status strong { font-size: 14px; font-variant-numeric: tabular-nums; }
+    .bi-status .bi-live { color: var(--view-accent); font-size: 12px; }
+    .bi-live::before {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 9px #63e8d780;
+    }
+
+    #pageBi .filters {
+      margin-bottom: 13px;
+      padding: 9px;
+      border: 1px solid var(--bi-line);
+      border-radius: 11px;
+      background: var(--bi-surface);
+      color: var(--bi-muted);
+    }
+
+    #pageBi .filters input,
+    #pageBi .filters select,
+    #pageBi .filters button { max-width: 100%; background: #141f36; border-color: #374b6a; }
+    #pageBi .filters button:hover { background: #203653; }
+    #pageBi .filters button.primary {
+      background: var(--view-accent);
+      border-color: var(--view-accent);
+      color: #0a282a;
+    }
+
+    #pageBi .filters button.primary:hover { background: #a0f5eb; }
+    #pageBi .filters .btn-export { color: var(--view-accent); border-color: #36636b; }
+    #pageBi .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); gap: 12px; margin-bottom: 13px; }
+    #pageBi .kpi-card, #pageBi .panel {
+      min-width: 0;
+      background: var(--bi-panel);
+      border: 1px solid var(--bi-line);
+      border-radius: 14px;
+      box-shadow: 0 11px 28px #0003, inset 0 1px #e0eeff0b;
+    }
+
+    #pageBi .kpi-card { padding: 13px 14px; }
+    #pageBi .kpi-card:first-child { background: linear-gradient(125deg, #14253b, #173d47); border-color: #36636b; }
+    #pageBi .kpi-label, #pageBi .kpi-sub { color: var(--bi-muted); }
+    #pageBi .kpi-value {
+      color: var(--view-accent);
+      font-size: clamp(20px, 2vw, 32px);
+      line-height: 1.18;
+      letter-spacing: -.05em;
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 20px #63e8d73d;
+    }
+
+    .bi-kpi-detail { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; margin-top: 8px; min-height: 20px; }
+    .bi-change {
+      border-radius: 5px;
+      background: #23354e;
+      color: #c5d4ea;
+      padding: 2px 5px;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .bi-change.up { color: #9aebd2; background: #193a3c; }
+    .bi-change.down { color: #ffdc9e; background: #473b2c; }
+    .bi-sparkline { width: 48px; height: 18px; color: var(--view-accent); flex: 0 0 auto; }
+    #pageBi .chart-grid { grid-template-columns: minmax(0, 1.46fr) minmax(0, 1fr); gap: 13px; }
+    #pageBi .panel { padding: 14px 15px 8px; }
+    #pageBi .panel h2 { margin-bottom: 8px; line-height: 1.45; color: #edf5ff; }
+    #pageBi .chart { height: 270px; }
+
+    .layout:is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) {
+      --view-accent: #5a488d;
+      --his-ink: #2d263d;
+      --his-muted: #665d73;
+      --his-line: #e8dfd6;
+      --his-surface: #fffdfa;
+      --his-field: #f7f3ee;
+      --his-selection: #ede7f6;
+      background: #f5f1ec;
+      color: var(--his-ink);
+      color-scheme: light;
+    }
+
+    :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .sidebar { width: 183px; background: #fcf9f4; border-color: var(--his-line); }
+    :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .brand { color: var(--his-ink); border-color: var(--his-line); font-size: 14px; }
+    :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .brand small,
+    :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .nav-item { color: var(--his-muted); }
+    :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .nav-item:hover,
+    :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .nav-item.active {
+      color: var(--view-accent);
+      background: var(--his-selection);
+      border-color: #e3d8ee;
+    }
+
+    :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .header {
+      min-height: 88px;
+      padding: 14px 17px;
+      border: 1px solid var(--his-line);
+      border-left: 4px solid var(--view-accent);
+      border-radius: 11px;
+      background: linear-gradient(105deg, var(--his-surface), #f2e9e4);
+    }
+
+    :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .title h1 { color: var(--his-ink); font-size: clamp(23px, 2.5vw, 32px); }
+    :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .title p { color: var(--his-muted); }
+    :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .badge,
+    :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .btn-logout {
+      color: var(--view-accent);
+      border: 1px solid #ddd0eb;
+      background: #f3edf9;
+    }
+
+    :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .notice { color: #51416d; background: #f1e9f7; border-color: #e1d3ec; }
+    #pageHis { display: grid; grid-template-columns: minmax(156px, 184px) minmax(0, 1fr); gap: 12px; align-items: start; }
+    .his-work { min-width: 0; }
+    #pageHis .his-flow {
+      display: grid;
+      margin: 0;
+      padding: 10px;
+      gap: 5px;
+      background: var(--his-surface);
+      border: 1px solid var(--his-line);
+      border-radius: 11px;
+    }
+
+    #pageHis .his-step {
+      padding: 7px;
+      min-height: 38px;
+      border-radius: 7px;
+      color: var(--his-ink);
+      background: var(--his-field);
+      border-color: var(--his-line);
+      text-align: left;
+      font-size: 12px;
+      line-height: 1.2;
+    }
+
+    #pageHis .his-step:hover, #pageHis .his-step.active {
+      color: var(--view-accent);
+      background: var(--his-selection);
+      border-color: #8f7db2;
+    }
+
+    .his-step-index { color: var(--view-accent); font-size: 11px; font-variant-numeric: tabular-nums; flex: 0 0 auto; }
+    #pageHis .his-step .cnt { margin-left: auto; background: #e8e0f2; color: #544080; padding: 2px 4px; font-size: 10px; white-space: nowrap; }
+    #pageHis .his-refresh { margin-top: 4px; min-height: 29px; text-align: center; }
+    #hisLoadStatus { font-size: 12px; }
+    #hisLoadStatus:empty { display: none; }
+    #pageHis .his-msg { color: #316f53; font-weight: 600; margin: 0 0 8px; }
+    #pageHis .his-msg:empty { display: none; }
+    #pageHis .his-msg.is-error { color: #9e3546; }
+    #pageHis .panel, #pageHis .invoice-modal {
+      min-width: 0;
+      padding: 13px;
+      border: 1px solid var(--his-line);
+      border-radius: 11px;
+      background: var(--his-surface);
+      box-shadow: 0 2px 8px #30234708;
+    }
+
+    #pageHis h3 { font-size: 15px; line-height: 1.45; }
+    #pageHis .his-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .his-reg-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px; align-items: start; }
+    #pageHis #hisRegAdminBar { gap: 11px; margin: 0; }
+    #pageHis .add-box {
+      padding: 9px;
+      border: 1px solid var(--his-line);
+      border-radius: 8px;
+      background: var(--his-field);
+    }
+
+    #pageHis .add-box input, #pageHis .add-box select {
+      max-width: 100%;
+      min-width: 0 !important;
+      min-height: 32px;
+      color: var(--his-ink);
+      background: var(--his-surface);
+      border-color: #d9cfc4;
+    }
+
+    #pageHis .add-box input::placeholder { color: var(--his-muted); }
+    #pageHis .btn-sm { color: #fff; background: var(--view-accent); padding: 5px 9px; }
+    #pageHis .btn-sm:hover { filter: brightness(.89); }
+    #pageHis .his-refresh, #pageHis .invoice-close { color: var(--view-accent); background: #eee6f5; }
+    .his-table-scroll { width: 100%; overflow-x: auto; }
+    #pageHis .mdm-table th, #pageHis .mdm-table td { padding: 8px 9px; border-color: var(--his-line); }
+    #pageHis .mdm-table th { background: var(--his-field); color: var(--his-muted); white-space: nowrap; }
+    #pageHis .mdm-table td { min-width: 68px; }
+    #pageHis .mdm-table tr:hover td { background: #f4edf8; }
+    #pageHis .tag.on { color: #31684e; background: #e3efe5; }
+    #pageHis .tag.off { color: #913949; background: #f5e5e8; }
+    #pageHis .tag.warn { color: #805313; background: #f7edd9; }
+    #pageHis .tag.info { color: #554086; background: #ece5f5; }
+    #pageHis .bed-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 137px), 1fr)); gap: 7px; margin-bottom: 0; }
+    #pageHis .bed-card { background: #eeeaf4; border-color: #ded7e8; padding: 8px; }
+    #pageHis .bed-card.empty { background: #e8f1e6; border-color: #d1e3d2; }
+    #pageHis .bed-card.maintenance { background: #f7eee0; border-color: #e7d8be; }
+    .bed-meta { color: var(--his-muted); margin-top: 4px; }
+    .bed-heading, .invoice-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 5px 11px; }
+    #pageHis .invoice-modal { border-top: 3px solid var(--view-accent); }
+    .invoice-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr)); gap: 10px; margin: 10px 0 0; }
+    .invoice-fields div { padding: 8px; background: var(--his-field); border-radius: 6px; min-width: 0; }
+    .invoice-fields dt { font-size: 11px; color: var(--his-muted); margin-bottom: 3px; }
+    .invoice-fields dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+    .invoice-total { color: var(--view-accent); font-size: 20px; font-weight: 750; }
+
+    #pageCdr .panel, #pageMdm .panel, #pageCdr .kpi-card, #pageMdm .kpi-card {
+      min-width: 0;
+      background: var(--his-surface);
+      border: 1px solid var(--his-line);
+      border-radius: 11px;
+      box-shadow: 0 2px 8px #30234708;
+      color: var(--his-ink);
+    }
+
+    #pageCdr .panel h2, #pageMdm .panel h2 { color: var(--his-ink); font-size: 15px; }
+    #pageCdr .kpi-label, #pageMdm .kpi-label, #pageCdr .kpi-sub, #pageMdm .kpi-sub { color: var(--his-muted); }
+    #pageCdr .kpi-value, #pageMdm .kpi-value { font-variant-numeric: tabular-nums; }
+    #pageCdr .tabs, #pageMdm .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    #pageCdr .tab-btn, #pageMdm .tab-btn {
+      background: var(--his-surface);
+      color: var(--his-ink);
+      border: 1px solid var(--his-line);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    #pageCdr .tab-btn:hover, #pageMdm .tab-btn:hover,
+    #pageCdr .tab-btn.active, #pageMdm .tab-btn.active {
+      color: var(--view-accent);
+      background: var(--his-selection);
+      border-color: #8f7db2;
+    }
+
+    #pageCdr .filters, #pageMdm .filters {
+      padding: 9px 11px;
+      background: var(--his-field);
+      border: 1px solid var(--his-line);
+      border-radius: 9px;
+      margin-bottom: 12px;
+    }
+
+    #pageCdr .filters input, #pageMdm .filters input,
+    #pageCdr .filters select, #pageMdm .filters select,
+    #pageCdr .add-box input, #pageMdm .add-box input,
+    #pageCdr .add-box select, #pageMdm .add-box select {
+      background: var(--his-surface);
+      color: var(--his-ink);
+      border: 1px solid #d9cfc4;
+    }
+
+    #pageCdr .filters input::placeholder, #pageMdm .filters input::placeholder,
+    #pageMdm .add-box input::placeholder { color: var(--his-muted); }
+
+    #pageCdr .filters button, #pageMdm .filters button {
+      background: var(--his-surface);
+      color: var(--his-ink);
+      border: 1px solid #d9cfc4;
+    }
+
+    #pageCdr .filters button.primary, #pageMdm .filters button.primary,
+    #pageMdm .add-box button.primary {
+      background: var(--view-accent);
+      border-color: var(--view-accent);
+      color: #fff;
+    }
+
+    #pageCdr .filters .btn-export, #pageMdm .filters .btn-export {
+      color: var(--view-accent);
+      border-color: #c8b8df;
+      background: #f5f0fa;
+    }
+
+    #pageMdm .add-box {
+      background: var(--his-field);
+      border: 1px solid var(--his-line);
+      border-radius: 9px;
+    }
+
+    #pageCdr .mdm-table th, #pageMdm .mdm-table th,
+    #pageCdr .mdm-table td, #pageMdm .mdm-table td {
+      border-color: var(--his-line);
+      color: var(--his-ink);
+    }
+
+    #pageCdr .mdm-table th, #pageMdm .mdm-table th {
+      background: var(--his-field);
+      color: var(--his-muted);
+    }
+
+    #pageCdr .mdm-table tr:hover td, #pageMdm .mdm-table tr:hover td { background: #f4edf8; }
+    #pageCdr .tag.on, #pageMdm .tag.on { color: #31684e; background: #e3efe5; }
+    #pageCdr .tag.off, #pageMdm .tag.off { color: #913949; background: #f5e5e8; }
+    #pageCdr .btn-sm, #pageMdm .btn-sm { color: #fff; background: var(--view-accent); }
+    #pageCdr .btn-sm:hover, #pageMdm .btn-sm:hover { filter: brightness(.89); }
+
+    @media (min-width: 1330px) {
+      .his-reg-layout:has(#hisRegAdminBar:not(.hidden)) { grid-template-columns: minmax(245px, .7fr) minmax(0, 1.3fr); }
+      #pageHis #hisRegAdminBar { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 1030px) {
+      #pageBi .chart-grid, #pageHis .his-grid-2, #pageCdr .chart-grid { grid-template-columns: minmax(0, 1fr); }
+      #pageHis { grid-template-columns: 142px minmax(0, 1fr); }
+      :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .sidebar { width: 153px; }
+    }
+
+    @media (max-width: 780px) {
+      .layout:is([data-page="bi"], [data-page="his"], [data-page="cdr"], [data-page="mdm"]) { display: block; }
+      :is([data-page="bi"], [data-page="his"], [data-page="cdr"], [data-page="mdm"]) .sidebar {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 5px;
+        padding: 8px 11px;
+        border-right: 0;
+        border-bottom-width: 1px;
+        border-bottom-style: solid;
+      }
+      :is([data-page="bi"], [data-page="his"], [data-page="cdr"], [data-page="mdm"]) .brand {
+        grid-column: 1 / -1;
+        margin: 0;
+        padding: 3px 5px 5px;
+      }
+      :is([data-page="bi"], [data-page="his"], [data-page="cdr"], [data-page="mdm"]) .main { padding: 12px 11px 24px; }
+      [data-page="bi"] .header { min-height: 102px; }
+      .bi-status { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bi-status > div:nth-child(3) { border-left: 0; }
+      .bi-status > div:nth-child(n+3) { border-top: 1px solid var(--bi-line); }
+      #pageBi .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      #pageBi .kpi-card { padding: 10px; }
+      .bi-sparkline { width: 36px; }
+      #pageHis { grid-template-columns: minmax(0, 1fr); }
+      #pageHis .his-flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      #pageHis .his-refresh { grid-column: 1 / -1; }
+    }
   </style>
 </head>
 
@@ -588,8 +1004,8 @@
   <!-- Login -->
   <div id="loginView" class="login-wrap">
     <div class="login-card">
-      <h1>医院综合运营与 MDM 平台</h1>
-      <p class="sub">RBAC 三级权限演示（BI 驾驶舱 + MDM 主数据 · 后端严格鉴权）</p>
+      <h1>医院一体化信息管理平台</h1>
+      <p class="sub">Mini HIS + BI 驾驶舱 + CDR + MDM · RBAC 后端严格鉴权</p>
       <div class="field"><label>账号</label><input id="loginUser" placeholder="admin / cardio / guest" /></div>
       <div class="field"><label>密码</label><input id="loginPass" type="password" placeholder="请输入密码" /></div>
       <button class="btn-login" onclick="doLogin()">登录系统</button>
@@ -613,23 +1029,23 @@
   </div>
 
   <!-- Main App -->
-  <div id="appView" class="layout hidden">
+  <div id="appView" class="layout hidden" data-page="bi">
     <aside class="sidebar">
       <div class="brand">
-        🏥 医院一体化平台
+        医院一体化平台
         <small>Mini HIS + BI + CDR + MDM</small>
       </div>
-      <button id="navBi" class="nav-item active" onclick="switchPage('bi')">📊 运营驾驶舱 (BI)</button>
-      <button id="navHis" class="nav-item" onclick="switchPage('his')">🩺 HIS 业务工作站</button>
-      <button id="navCdr" class="nav-item" onclick="switchPage('cdr')">🧬 CDR 临床数据中心</button>
-      <button id="navMdm" class="nav-item" onclick="switchPage('mdm')">🗂️ MDM 主数据管理</button>
+      <button id="navBi" class="nav-item active" aria-current="page" onclick="switchPage('bi')">BI 运营驾驶舱</button>
+      <button id="navHis" class="nav-item" onclick="switchPage('his')">HIS 业务工作站</button>
+      <button id="navCdr" class="nav-item" onclick="switchPage('cdr')">CDR 数据中心</button>
+      <button id="navMdm" class="nav-item" onclick="switchPage('mdm')">MDM 主数据</button>
     </aside>
 
     <main class="main">
       <div class="header">
         <div class="title">
-          <h1 id="pageTitle">医院综合运营管理驾驶舱</h1>
-          <p id="pageSub">Oracle 11g → SeaTunnel ETL → PostgreSQL 17 → Python RBAC API + ECharts</p>
+          <h1 id="pageTitle">运营驾驶舱</h1>
+          <p id="pageSub">门诊、住院与检查运营</p>
         </div>
         <div class="user-bar">
           <span id="roleBadge" class="badge">--</span>
@@ -641,14 +1057,20 @@
 
       <!-- Page 1: BI Dashboard -->
       <section id="pageBi">
+        <div class="bi-status" aria-label="HIS 工作站状态">
+          <div><strong class="bi-live" id="biStatusScope">工作站快照</strong><span id="biStatusTime">—</span></div>
+          <div><span>门诊待接诊</span><strong id="biStatusWaiting">—</strong></div>
+          <div><span>待回传检验</span><strong id="biStatusLab">—</strong></div>
+          <div><span>可用床位</span><strong id="biStatusBeds">—</strong></div>
+        </div>
         <div class="filters">
           <button onclick="setRange('2026-12-03','2026-12-09')">近7天</button>
           <button onclick="setRange('2026-11-25','2026-12-09')">近15天</button>
           <button onclick="setRange('2026-11-10', todayIso())">全部(含今日HIS)</button>
-          <input type="date" id="startDate" value="2026-11-10" />
+          <input type="date" id="startDate" aria-label="统计开始日期" value="2026-11-10" />
           <span>至</span>
-          <input type="date" id="endDate" value="2026-12-14" />
-          <select id="deptSelect">
+          <input type="date" id="endDate" aria-label="统计结束日期" value="2026-12-14" />
+          <select id="deptSelect" aria-label="统计科室">
             <option value="">全院科室</option>
           </select>
           <button class="primary" onclick="loadData()">查询</button>
@@ -663,7 +1085,8 @@
             <div id="chartDaily" class="chart"></div>
           </div>
           <div class="panel" id="panelDept">
-            <h2>各临床科室收入排行（门诊 + 住院 · 点击柱子可下钻筛选）</h2>
+            <h2>临床科室收入排行</h2>
+            <p id="deptDrilldownHint" class="kpi-sub hidden">点击条形图查看科室，再点一次清除筛选</p>
             <div id="chartDept" class="chart"></div>
           </div>
           <div class="panel" id="panelExam">
@@ -765,7 +1188,7 @@
             <input id="mdmSearch" placeholder="搜索工号 / 姓名 / 科室 / 职称..." style="min-width:240px;" oninput="loadMdm()" />
             <button class="primary" onclick="loadMdm()">搜索</button>
             <button id="btnShowAdd" class="hidden" onclick="toggleAddBox()"
-              style="background:#059669;border-color:#059669;">+ 新增员工</button>
+              style="background:#31684e;border-color:#31684e;color:#fff;">+ 新增员工</button>
             <button class="btn-export" onclick="exportCsv('mdm_employees')">📥 导出员工 CSV</button>
           </div>
 
@@ -787,7 +1210,7 @@
             <input id="newEmpPhone" placeholder="模拟手机号 (如 13800131014)" style="width:180px;" />
             <button class="primary" style="padding:6px 14px;border-radius:6px;border:none;color:#fff;cursor:pointer;"
               onclick="addEmployee()">保存入库</button>
-            <span id="addEmpMsg" style="font-size:12px;color:#fbbf24;"></span>
+            <span id="addEmpMsg" style="font-size:12px;color:#805313;"></span>
           </div>
 
           <table class="mdm-table">
@@ -841,7 +1264,7 @@
         <div id="mdmMappingPane" class="panel hidden">
           <div class="filters" style="margin-bottom:12px;">
             <button id="btnShowAddMap" class="hidden" onclick="toggleAddMapBox()"
-              style="background:#059669;border-color:#059669;">+ 新增映射</button>
+              style="background:#31684e;border-color:#31684e;color:#fff;">+ 新增映射</button>
             <button class="btn-export" onclick="exportCsv('mdm_mappings')">📥 导出映射 CSV</button>
           </div>
           <div id="addMapBox" class="add-box hidden">
@@ -856,7 +1279,7 @@
             <select id="newMapDept"></select>
             <button class="primary" style="padding:6px 14px;border-radius:6px;border:none;color:#fff;cursor:pointer;"
               onclick="addMapping()">+ 新增映射</button>
-            <span id="addMapMsg" style="font-size:12px;color:#fbbf24;"></span>
+            <span id="addMapMsg" style="font-size:12px;color:#805313;"></span>
           </div>
           <table class="mdm-table">
             <thead>
@@ -910,56 +1333,60 @@
 
       <!-- Page 4: Integrated Mini HIS Workstation -->
       <section id="pageHis" class="hidden">
-        <div class="his-flow">
-          <button id="hisTabReg" class="his-step active" onclick="switchHisTab('reg')">① 门诊挂号 <span id="hisCntReg" class="cnt">0</span></button>
-          <button id="hisTabDoc" class="his-step" onclick="switchHisTab('doc')">② 医生工作站/处方</button>
-          <button id="hisTabLab" class="his-step" onclick="switchHisTab('lab')">③ 检验科 (LIS) <span id="hisCntLab" class="cnt">0</span></button>
-          <button id="hisTabPay" class="his-step" onclick="switchHisTab('pay')">④ 门诊收费/发票 <span id="hisCntPay" class="cnt">0</span></button>
-          <button id="hisTabPharm" class="his-step" onclick="switchHisTab('pharm')">⑤ 药房发药 &amp; 药库 <span id="hisCntPharm" class="cnt">0</span></button>
-          <button id="hisTabWard" class="his-step" onclick="switchHisTab('ward')">⑥ 住院押金 &amp; 床位 <span id="hisCntWard" class="cnt">0/0</span></button>
-          <button class="btn-sm" onclick="loadHis()">🔄 刷新HIS</button>
-        </div>
+        <nav class="his-flow" aria-label="六步就诊流程">
+          <button id="hisTabReg" class="his-step active" aria-pressed="true" aria-controls="hisRegPane" onclick="switchHisTab('reg')"><span class="his-step-index" aria-hidden="true">01</span>门诊挂号 <span id="hisCntReg" class="cnt">—</span></button>
+          <button id="hisTabDoc" class="his-step" aria-pressed="false" aria-controls="hisDocPane" onclick="switchHisTab('doc')"><span class="his-step-index" aria-hidden="true">02</span>接诊与处方</button>
+          <button id="hisTabLab" class="his-step" aria-pressed="false" aria-controls="hisLabPane" onclick="switchHisTab('lab')"><span class="his-step-index" aria-hidden="true">03</span>检验回传 <span id="hisCntLab" class="cnt">—</span></button>
+          <button id="hisTabPay" class="his-step" aria-pressed="false" aria-controls="hisPayPane" onclick="switchHisTab('pay')"><span class="his-step-index" aria-hidden="true">04</span>收费与发票 <span id="hisCntPay" class="cnt">—</span></button>
+          <button id="hisTabPharm" class="his-step" aria-pressed="false" aria-controls="hisPharmPane" onclick="switchHisTab('pharm')"><span class="his-step-index" aria-hidden="true">05</span>药房与药库 <span id="hisCntPharm" class="cnt">—</span></button>
+          <button id="hisTabWard" class="his-step" aria-pressed="false" aria-controls="hisWardPane" onclick="switchHisTab('ward')"><span class="his-step-index" aria-hidden="true">06</span>住院与床位 <span id="hisCntWard" class="cnt">—</span></button>
+          <button class="btn-sm his-refresh" onclick="loadHis()">刷新工作站</button>
+          <p id="hisLoadStatus" class="bed-meta" role="status"></p>
+        </nav>
 
-        <div id="hisMsg" class="his-msg"></div>
+        <div class="his-work hidden">
+        <p id="hisMsg" class="his-msg" role="status"></p>
 
         <!-- 1. Outpatient Registration -->
-        <div id="hisRegPane">
+        <div id="hisRegPane" class="his-reg-layout">
           <div id="hisRegAdminBar" class="his-grid-2 hidden">
             <div class="panel">
-              <h3>👤 快速患者建档 (EMPI)</h3>
+              <h3>患者建档</h3>
               <div class="add-box" style="margin-top:10px;margin-bottom:0">
                 <input id="ptName" placeholder="患者姓名(模拟)" style="width:110px" />
                 <select id="ptGender"><option value="男">男</option><option value="女">女</option></select>
                 <input id="ptAge" type="number" value="42" min="0" max="120" style="width:68px" />
                 <input id="ptPhone" placeholder="11位模拟手机号" style="width:130px" />
                 <select id="ptIns"><option value="01">职工医保(70%)</option><option value="02">居民医保(55%)</option><option value="03">全自费</option></select>
-                <button class="btn-sm" style="background:#0284c7" onclick="hisCreatePatient()">新增档案</button>
+                <button class="btn-sm" onclick="hisCreatePatient()">新增档案</button>
               </div>
             </div>
             <div class="panel">
-              <h3>🎫 门诊挂号登记</h3>
+              <h3>门诊挂号登记</h3>
               <div class="add-box" style="margin-top:10px;margin-bottom:0">
                 <select id="regPtSel" style="min-width:150px"></select>
                 <select id="regDeptSel" onchange="syncRegDoctors()"></select>
                 <select id="regDocSel"></select>
                 <input id="regFee" type="number" value="25" min="0" step="5" style="width:74px" title="挂号费" />
                 <input id="regChief" placeholder="主诉(如: 胸闷3天)" style="width:140px" />
-                <button class="btn-sm" style="background:#059669" onclick="hisCreateReg()">确认挂号</button>
+                <button class="btn-sm" style="background:#31684e" onclick="hisCreateReg()">确认挂号</button>
               </div>
             </div>
           </div>
 
           <div class="panel">
-            <h3>今日门诊挂号与就诊流转队列</h3>
-            <table class="mdm-table" style="margin-top:10px">
-              <thead>
-                <tr>
-                  <th>挂号单号</th><th>患者</th><th>科室 / 接诊医生</th><th>主诉 / 诊断</th>
-                  <th>挂号费</th><th>流转状态</th><th>操作</th>
-                </tr>
-              </thead>
-              <tbody id="hisRegTbody"></tbody>
-            </table>
+            <h3>门诊工作队列</h3>
+            <div class="his-table-scroll" tabindex="0" role="region" aria-label="门诊工作队列">
+  <table class="mdm-table" style="margin-top:10px">
+                <thead>
+                  <tr>
+                    <th>挂号单号</th><th>患者</th><th>科室 / 接诊医生</th><th>主诉 / 诊断</th>
+                    <th>挂号费</th><th>流转状态</th><th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="hisRegTbody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
 
@@ -968,20 +1395,20 @@
           <div id="hisDocAdminBar" class="panel hidden" style="margin-bottom:14px">
             <h3>🩺 门诊医生接诊台（写诊断 · 查化验回传 · 开电子处方 · 开住院证）</h3>
             <div class="add-box" style="margin-top:10px">
-              <label style="color:#94a3b8;font-size:12px">选择接诊患者：</label>
+              <label style="color:var(--his-muted);font-size:12px">选择接诊患者：</label>
               <select id="docRegSel" onchange="renderDocContext()" style="min-width:260px"></select>
               <input id="docChief" placeholder="主诉" style="width:180px" />
               <input id="docDiag" placeholder="临床诊断(必填)" style="width:190px" />
-              <label style="color:#fbbf24;font-size:12px;display:inline-flex;align-items:center;gap:4px">
+              <label style="color:#805313;font-size:12px;display:inline-flex;align-items:center;gap:4px">
                 <input type="checkbox" id="docNeedAdm" /> 开具住院证
               </label>
-              <button class="btn-sm" style="background:#0284c7" onclick="hisSaveConsult()">保存接诊诊断</button>
+              <button class="btn-sm" onclick="hisSaveConsult()">保存接诊诊断</button>
             </div>
-            <div id="docLabFeedback" style="font-size:12px;color:#94a3b8;margin-bottom:10px"></div>
+            <div id="docLabFeedback" style="font-size:12px;color:var(--his-muted);margin-bottom:10px"></div>
 
             <div class="his-grid-2" style="margin-bottom:0">
               <div class="add-box" style="margin-bottom:0">
-                <strong style="color:#38bdf8;width:100%">🧪 开具检验/检查申请（发往检验科）</strong>
+                <strong style="color:var(--view-accent);width:100%">🧪 开具检验/检查申请（发往检验科）</strong>
                 <input id="labItemName" value="血常规 + 生化全套" style="width:170px" />
                 <select id="labExecDept">
                   <option value="D09">D09 检验科</option>
@@ -989,31 +1416,33 @@
                   <option value="D08">D08 超声科</option>
                 </select>
                 <input id="labFee" type="number" value="120" min="0" style="width:76px" />
-                <button class="btn-sm" style="background:#7c3aed" onclick="hisOrderLab()">下达检验单</button>
+                <button class="btn-sm" onclick="hisOrderLab()">下达检验单</button>
               </div>
               <div class="add-box" style="margin-bottom:0">
-                <strong style="color:#34d399;width:100%">💊 开具电子处方（发往收费处 &amp; 药房）</strong>
+                <strong style="color:#31684e;width:100%">💊 开具电子处方（发往收费处 &amp; 药房）</strong>
                 <select id="rxDrugSel" style="min-width:180px"></select>
                 <input id="rxQty" type="number" value="1" min="1" max="20" style="width:60px" />
                 <input id="rxDosage" value="每日1次，每次1片" style="width:140px" />
-                <button class="btn-sm" style="background:#334155" onclick="addRxDraftItem()">+ 加入药品</button>
-                <button class="btn-sm" style="background:#059669" onclick="hisSubmitRx()">签发电子处方</button>
-                <div id="rxDraftList" style="width:100%;font-size:12px;color:#cbd5e1"></div>
+                <button class="btn-sm" style="background:#51466b" onclick="addRxDraftItem()">+ 加入药品</button>
+                <button class="btn-sm" style="background:#31684e" onclick="hisSubmitRx()">签发电子处方</button>
+                <div id="rxDraftList" style="width:100%;font-size:12px;color:var(--his-ink)"></div>
               </div>
             </div>
           </div>
 
           <div class="panel">
             <h3>电子处方记录</h3>
-            <table class="mdm-table" style="margin-top:10px">
-              <thead>
-                <tr>
-                  <th>处方号</th><th>挂号单</th><th>患者 / 科室医生</th><th>药品明细</th>
-                  <th>处方金额</th><th>缴费 / 发药状态</th>
-                </tr>
-              </thead>
-              <tbody id="hisRxTbody"></tbody>
-            </table>
+            <div class="his-table-scroll" tabindex="0" role="region" aria-label="电子处方记录">
+  <table class="mdm-table" style="margin-top:10px">
+                <thead>
+                  <tr>
+                    <th>处方号</th><th>挂号单</th><th>患者 / 科室医生</th><th>药品明细</th>
+                    <th>处方金额</th><th>缴费 / 发药状态</th>
+                  </tr>
+                </thead>
+                <tbody id="hisRxTbody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
 
@@ -1024,24 +1453,26 @@
             <div class="add-box" style="margin-top:10px;margin-bottom:0">
               <select id="lisLabSel" style="min-width:250px"></select>
               <input id="lisResult" placeholder="检验结果与报告结论(如: 肌钙蛋白I 0.48 ng/mL)" style="width:300px" />
-              <label style="color:#f87171;font-size:12px;display:inline-flex;align-items:center;gap:4px">
+              <label style="color:#913949;font-size:12px;display:inline-flex;align-items:center;gap:4px">
                 <input type="checkbox" id="lisCritical" /> 标记危急值
               </label>
-              <button class="btn-sm" style="background:#059669" onclick="hisReportLab()">确认回传医生</button>
+              <button class="btn-sm" style="background:#31684e" onclick="hisReportLab()">确认回传医生</button>
             </div>
           </div>
 
           <div class="panel">
             <h3>全院检验 / 检查申请与回传清单</h3>
-            <table class="mdm-table" style="margin-top:10px">
-              <thead>
-                <tr>
-                  <th>检验单号</th><th>挂号 / 患者</th><th>申请→执行科室</th><th>项目 / 费用</th>
-                  <th>状态</th><th>化验回传结果</th><th>报告时间</th>
-                </tr>
-              </thead>
-              <tbody id="hisLabTbody"></tbody>
-            </table>
+            <div class="his-table-scroll" tabindex="0" role="region" aria-label="检验回传清单">
+  <table class="mdm-table" style="margin-top:10px">
+                <thead>
+                  <tr>
+                    <th>检验单号</th><th>挂号 / 患者</th><th>申请→执行科室</th><th>项目 / 费用</th>
+                    <th>状态</th><th>化验回传结果</th><th>报告时间</th>
+                  </tr>
+                </thead>
+                <tbody id="hisLabTbody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
 
@@ -1049,28 +1480,32 @@
         <div id="hisPayPane" class="hidden">
           <div id="hisInvoicePreview" class="invoice-modal hidden"></div>
           <div class="panel" style="margin-bottom:14px">
-            <h3>💳 门诊待收费划价列表（收费瞬间实时写入 ODS 联动 BI 驾驶舱）</h3>
-            <table class="mdm-table" style="margin-top:10px">
-              <thead>
-                <tr>
-                  <th>挂号单号</th><th>患者 / 医保类型</th><th>科室 / 医生</th><th>当前状态</th><th>操作</th>
-                </tr>
-              </thead>
-              <tbody id="hisToPayTbody"></tbody>
-            </table>
+            <h3>门诊待收费队列</h3>
+            <div class="his-table-scroll" tabindex="0" role="region" aria-label="待收费队列">
+  <table class="mdm-table" style="margin-top:10px">
+                <thead>
+                  <tr>
+                    <th>挂号单号</th><th>患者 / 医保类型</th><th>科室 / 医生</th><th>当前状态</th><th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="hisToPayTbody"></tbody>
+              </table>
+            </div>
           </div>
 
           <div class="panel">
-            <h3>🧾 门诊电子发票与退费流水</h3>
-            <table class="mdm-table" style="margin-top:10px">
-              <thead>
-                <tr>
-                  <th>发票号</th><th>挂号 / 患者</th><th>科室</th><th>总额 / 医保 / 自费</th>
-                  <th>ODS 同步流水</th><th>状态</th><th>操作</th>
-                </tr>
-              </thead>
-              <tbody id="hisInvTbody"></tbody>
-            </table>
+            <h3>门诊发票与退费</h3>
+            <div class="his-table-scroll" tabindex="0" role="region" aria-label="门诊发票">
+  <table class="mdm-table" style="margin-top:10px">
+                <thead>
+                  <tr>
+                    <th>发票号</th><th>挂号 / 患者</th><th>科室</th><th>总额 / 医保 / 自费</th>
+                    <th>ODS 同步流水</th><th>状态</th><th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="hisInvTbody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
 
@@ -1078,14 +1513,16 @@
         <div id="hisPharmPane" class="hidden">
           <div class="panel" style="margin-bottom:14px">
             <h3>💊 门诊药房待发药队列（仅已缴费处方允许发药并自动扣减药房库存）</h3>
-            <table class="mdm-table" style="margin-top:10px">
-              <thead>
-                <tr>
-                  <th>处方号</th><th>患者 / 科室</th><th>药品与数量</th><th>缴费状态</th><th>发药状态</th><th>操作</th>
-                </tr>
-              </thead>
-              <tbody id="hisDispenseTbody"></tbody>
-            </table>
+            <div class="his-table-scroll" tabindex="0" role="region" aria-label="药房待发药队列">
+  <table class="mdm-table" style="margin-top:10px">
+                <thead>
+                  <tr>
+                    <th>处方号</th><th>患者 / 科室</th><th>药品与数量</th><th>缴费状态</th><th>发药状态</th><th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="hisDispenseTbody"></tbody>
+              </table>
+            </div>
           </div>
 
           <div id="hisWarehouseAdminBar" class="panel hidden" style="margin-bottom:14px">
@@ -1099,28 +1536,32 @@
               </select>
               <input id="tfQty" type="number" value="50" min="1" max="5000" style="width:80px" />
               <input id="tfNote" placeholder="备注(如: 低库存紧急补货)" style="width:180px" />
-              <button class="btn-sm" style="background:#0284c7" onclick="hisTransferStock()">执行调拨/入库</button>
+              <button class="btn-sm" onclick="hisTransferStock()">执行调拨/入库</button>
             </div>
           </div>
 
           <div class="his-grid-2">
             <div class="panel">
               <h3>📦 全院药品三库存看板（药库 / 门诊药房 / 住院药房）</h3>
-              <table class="mdm-table" style="margin-top:10px">
-                <thead>
-                  <tr><th>编码 / 药品</th><th>单价</th><th>药库</th><th>门诊药房</th><th>住院药房</th><th>预警</th></tr>
-                </thead>
-                <tbody id="hisDrugTbody"></tbody>
-              </table>
+              <div class="his-table-scroll" tabindex="0" role="region" aria-label="药品库存">
+  <table class="mdm-table" style="margin-top:10px">
+                  <thead>
+                    <tr><th>编码 / 药品</th><th>单价</th><th>药库</th><th>门诊药房</th><th>住院药房</th><th>预警</th></tr>
+                  </thead>
+                  <tbody id="hisDrugTbody"></tbody>
+                </table>
+              </div>
             </div>
             <div class="panel">
               <h3>📋 药库入库与发药调拨流水</h3>
-              <table class="mdm-table" style="margin-top:10px">
-                <thead>
-                  <tr><th>时间</th><th>药品</th><th>方向</th><th>数量</th><th>备注</th></tr>
-                </thead>
-                <tbody id="hisTransferTbody"></tbody>
-              </table>
+              <div class="his-table-scroll" tabindex="0" role="region" aria-label="药库调拨流水">
+  <table class="mdm-table" style="margin-top:10px">
+                  <thead>
+                    <tr><th>时间</th><th>药品</th><th>方向</th><th>数量</th><th>备注</th></tr>
+                  </thead>
+                  <tbody id="hisTransferTbody"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
@@ -1137,37 +1578,42 @@
               <select id="admBedSel"></select>
               <input id="admDiag" placeholder="入院诊断" style="width:150px" />
               <input id="admDeposit" type="number" value="5000" min="0" step="500" style="width:90px" title="预交押金" />
-              <button class="btn-sm" style="background:#059669" onclick="hisAdmitPatient()">办理入院分配床位</button>
+              <button class="btn-sm" style="background:#31684e" onclick="hisAdmitPatient()">办理入院分配床位</button>
             </div>
           </div>
 
           <div class="panel" style="margin-bottom:14px">
-            <h3>🏥 病房床位实时态势图</h3>
+            <div class="bed-heading"><h3>病区床位</h3><span id="hisBedSummary" class="bed-meta"></span></div>
             <div id="hisBedGrid" class="bed-grid" style="margin-top:10px"></div>
           </div>
 
           <div class="panel" style="margin-bottom:14px">
             <h3>📑 在院与出院结算管理（出院结算自动释放床位并实时同步 BI 住院统计）</h3>
-            <table class="mdm-table" style="margin-top:10px">
-              <thead>
-                <tr>
-                  <th>住院号 / 床位</th><th>患者 / 科室医生</th><th>诊断 / 入院日</th>
-                  <th>预交押金 / 已发生费</th><th>医保 / 自费</th><th>状态</th><th>操作</th>
-                </tr>
-              </thead>
-              <tbody id="hisAdmTbody"></tbody>
-            </table>
+            <div class="his-table-scroll" tabindex="0" role="region" aria-label="在院与出院结算">
+  <table class="mdm-table" style="margin-top:10px">
+                <thead>
+                  <tr>
+                    <th>住院号 / 床位</th><th>患者 / 科室医生</th><th>诊断 / 入院日</th>
+                    <th>预交押金 / 已发生费</th><th>医保 / 自费</th><th>状态</th><th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="hisAdmTbody"></tbody>
+              </table>
+            </div>
           </div>
 
           <div class="panel">
             <h3>💰 住院押金与结算流水</h3>
-            <table class="mdm-table" style="margin-top:10px">
-              <thead>
-                <tr><th>时间</th><th>住院号</th><th>类型</th><th>金额</th><th>说明</th></tr>
-              </thead>
-              <tbody id="hisDepLogTbody"></tbody>
-            </table>
+            <div class="his-table-scroll" tabindex="0" role="region" aria-label="住院押金流水">
+  <table class="mdm-table" style="margin-top:10px">
+                <thead>
+                  <tr><th>时间</th><th>住院号</th><th>类型</th><th>金额</th><th>说明</th></tr>
+                </thead>
+                <tbody id="hisDepLogTbody"></tbody>
+              </table>
+            </div>
           </div>
+        </div>
         </div>
       </section>
     </main>
@@ -1187,13 +1633,23 @@
     let hisCache = null;
     let rxDraft = [];
     let cDaily, cDept, cExam, cPay;
+    let biRequest = 0;
+    const biColors = { teal: '#63e8d7', mint: '#78ddb3', violet: '#a5aaff', blue: '#77b1fc', text: '#b3c4df', grid: '#293b57' };
 
     function initCharts() {
       if (!cDaily) {
-        cDaily = echarts.init(document.getElementById('chartDaily'));
-        cDept = echarts.init(document.getElementById('chartDept'));
-        cExam = echarts.init(document.getElementById('chartExam'));
-        cPay = echarts.init(document.getElementById('chartPay'));
+        echarts.registerTheme('bi-command', {
+          backgroundColor: 'transparent',
+          textStyle: { color: biColors.text },
+          tooltip: { backgroundColor: '#152139', borderColor: '#3a4e70', textStyle: { color: '#edf5ff' } },
+        });
+        cDaily = echarts.init(document.getElementById('chartDaily'), 'bi-command');
+        cExam = echarts.init(document.getElementById('chartExam'), 'bi-command');
+        window.addEventListener('resize', () => [cDaily, cDept, cExam, cPay].forEach(c => c && c.resize()));
+      }
+      if (currentUser.role !== 'guest' && !cDept) {
+        cDept = echarts.init(document.getElementById('chartDept'), 'bi-command');
+        cPay = echarts.init(document.getElementById('chartPay'), 'bi-command');
         cDept.on('click', params => {
           if (!currentUser || currentUser.role !== 'admin') return;
           const sel = document.getElementById('deptSelect');
@@ -1202,28 +1658,31 @@
           sel.value = (sel.value === opt.value) ? '' : opt.value;
           loadData(false);
         });
-        window.addEventListener('resize', () => [cDaily, cDept, cExam, cPay].forEach(c => c && c.resize()));
       }
     }
 
-    function switchPage(page) {
+    function switchPage(page, refreshDepts = false) {
       currentPage = page;
-      document.getElementById('navBi').classList.toggle('active', page === 'bi');
-      document.getElementById('navHis').classList.toggle('active', page === 'his');
-      document.getElementById('navCdr').classList.toggle('active', page === 'cdr');
-      document.getElementById('navMdm').classList.toggle('active', page === 'mdm');
+      document.getElementById('appView').dataset.page = page;
+      for (const name of ['bi', 'his', 'cdr', 'mdm']) {
+        const nav = document.getElementById('nav' + name[0].toUpperCase() + name.slice(1));
+        nav.classList.toggle('active', page === name);
+        if (page === name) nav.setAttribute('aria-current', 'page');
+        else nav.removeAttribute('aria-current');
+      }
       document.getElementById('pageBi').classList.toggle('hidden', page !== 'bi');
       document.getElementById('pageHis').classList.toggle('hidden', page !== 'his');
       document.getElementById('pageCdr').classList.toggle('hidden', page !== 'cdr');
       document.getElementById('pageMdm').classList.toggle('hidden', page !== 'mdm');
       if (page === 'bi') {
-        document.getElementById('pageTitle').textContent = '医院综合运营管理驾驶舱';
-        document.getElementById('pageSub').textContent = 'HIS 实时结算 + SeaTunnel ETL → PostgreSQL 17 → Python RBAC API + ECharts';
-        loadData(false);
+        document.getElementById('pageTitle').textContent = '运营驾驶舱';
+        document.getElementById('pageSub').textContent = '门诊、住院与检查运营';
+        loadData(refreshDepts);
+        loadBiStatus();
         setTimeout(() => [cDaily, cDept, cExam, cPay].forEach(c => c && c.resize()), 50);
       } else if (page === 'his') {
-        document.getElementById('pageTitle').textContent = '一体化 HIS 业务工作站';
-        document.getElementById('pageSub').textContent = '门诊挂号 → 医生接诊/电子处方 ↔ 检验科回传 → 收费发票 → 药房发药/药库调拨 → 住院押金与床位';
+        document.getElementById('pageTitle').textContent = 'HIS 业务工作站';
+        document.getElementById('pageSub').textContent = currentUser.dept_name || '全院业务';
         loadHis();
       } else if (page === 'cdr') {
         document.getElementById('pageTitle').textContent = 'CDR 临床数据中心';
@@ -1241,7 +1700,9 @@
       currentHisTab = tab;
       ['reg', 'doc', 'lab', 'pay', 'pharm', 'ward'].forEach(t => {
         const cap = t[0].toUpperCase() + t.slice(1);
-        document.getElementById('hisTab' + cap).classList.toggle('active', t === tab);
+        const button = document.getElementById('hisTab' + cap);
+        button.classList.toggle('active', t === tab);
+        button.setAttribute('aria-pressed', String(t === tab));
         document.getElementById('his' + cap + 'Pane').classList.toggle('hidden', t !== tab);
       });
     }
@@ -1276,12 +1737,12 @@
       const d = await res.json();
       const s = d.summary;
       document.getElementById('cdrKpiGrid').innerHTML = `
-     <div class="kpi-card"><div class="kpi-label">已汇聚数据表</div><div class="kpi-value" style="color:#38bdf8">${s.table_count} 张</div><div class="kpi-sub">ODS + MDM + 审计表</div></div>
-     <div class="kpi-card"><div class="kpi-label">全库汇聚总记录</div><div class="kpi-value" style="color:#a78bfa">${fmtInt(s.total_rows)} 条</div><div class="kpi-sub">PostgreSQL 17 实时统计</div></div>
-     <div class="kpi-card"><div class="kpi-label">数据质控通过率</div><div class="kpi-value" style="color:#34d399">${s.qc_passed} / ${s.qc_total}</div><div class="kpi-sub">费用勾稽 / 孤儿单 / 格式校验</div></div>
+     <div class="kpi-card"><div class="kpi-label">已汇聚数据表</div><div class="kpi-value" style="color:var(--view-accent)">${s.table_count} 张</div><div class="kpi-sub">ODS + HIS + MDM + 审计表</div></div>
+     <div class="kpi-card"><div class="kpi-label">全库汇聚总记录</div><div class="kpi-value" style="color:#6e56a8">${fmtInt(s.total_rows)} 条</div><div class="kpi-sub">PostgreSQL 17 实时统计</div></div>
+     <div class="kpi-card"><div class="kpi-label">数据质控通过率</div><div class="kpi-value" style="color:#31684e">${s.qc_passed} / ${s.qc_total}</div><div class="kpi-sub">费用勾稽 / 孤儿单 / 格式校验</div></div>
    `;
       document.getElementById('cdrTableTbody').innerHTML = d.tables.map(t => `
-     <tr><td><span class="tag on">${t.layer}</span></td><td><code>${t.table_name}</code></td><td><strong>${fmtInt(t.row_count)}</strong></td><td style="color:#94a3b8">${t.total_size}</td></tr>
+     <tr><td><span class="tag on">${t.layer}</span></td><td><code>${t.table_name}</code></td><td><strong>${fmtInt(t.row_count)}</strong></td><td style="color:var(--his-muted)">${t.total_size}</td></tr>
    `).join('');
       document.getElementById('cdrQcTbody').innerHTML = d.qc_rules.map(r => `
      <tr><td><code>${r.rule_code}</code></td><td>${r.rule_name}</td><td>${r.error_cnt}</td><td><span class="tag ${r.error_cnt === 0 ? 'on' : 'off'}">${r.error_cnt === 0 ? '通过' : '异常'}</span></td></tr>
@@ -1297,27 +1758,27 @@
       document.getElementById('cdrPtTbody').innerHTML = d.patients.map(p => {
         const key = p.patient_key || p.raw_hzbh || '';
         return `
-     <tr style="cursor:pointer;${key === activeKey ? 'background:rgba(56,189,248,0.14);' : ''}" onclick="loadCdrPatients('${key}')">
+     <tr style="cursor:pointer;${key === activeKey ? 'background:var(--his-selection);' : ''}" onclick="loadCdrPatients('${key}')">
        <td><strong>${p.hzbh_display}</strong></td><td>${p.visit_cnt}</td><td>${p.exam_cnt}</td>
-       <td style="color:#94a3b8">${p.last_visit_date}</td><td>${p.depts}</td>
+       <td style="color:var(--his-muted)">${p.last_visit_date}</td><td>${p.depts}</td>
        <td>${d.masked ? '***' : '¥ ' + fmt(p.total_fee)}</td>
      </tr>
    `;
-      }).join('') || '<tr><td colspan="6" style="text-align:center;color:#94a3b8;">暂无匹配患者</td></tr>';
+      }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--his-muted);">暂无匹配患者</td></tr>';
 
       const cur = d.patients.find(x => (x.patient_key || x.raw_hzbh || '') === activeKey);
       document.getElementById('cdrTlTitle').textContent = cur ? `就诊概要时间轴 — 患者 ${cur.hzbh_display}` : '就诊概要时间轴';
       document.getElementById('cdrTimeline').innerHTML = d.timeline.map(v => `
-     <div style="background:#162033;border:1px solid #334155;border-left:4px solid #38bdf8;border-radius:8px;padding:12px 14px;">
-       <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-         <strong>📅 ${v.visit_date} · ${v.ksmc}（${v.jzlsh}）</strong>
-         <span style="color:#34d399;font-weight:600;">${d.masked ? '费用已脱敏' : '总费 ¥' + fmt(v.zfy) + '（医保 ¥' + fmt(v.ybje) + '）'}</span>
+     <div style="background:var(--his-field);border:1px solid var(--his-line);border-left:4px solid var(--view-accent);border-radius:8px;padding:12px 14px;">
+       <div style="display:flex;justify-content:space-between;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+         <strong style="color:var(--his-ink)">📅 ${v.visit_date} · ${v.ksmc}（${v.jzlsh}）</strong>
+         <span style="color:#31684e;font-weight:600;">${d.masked ? '费用已脱敏' : '总费 ¥' + fmt(v.zfy) + '（医保 ¥' + fmt(v.ybje) + '）'}</span>
        </div>
-       <div style="font-size:12px;color:#94a3b8;">
+       <div style="font-size:12px;color:var(--his-muted);">
          ${v.exams.length ? '🔬 关联检查：' + v.exams.map(e => `${e.jcxm}[${e.zxksmc}${d.masked ? '' : ' ¥' + fmt(e.jcfy)}]`).join('、') : '无门诊检查记录'}
        </div>
      </div>
-   `).join('') || '<div style="color:#94a3b8;font-size:13px;">暂无就诊记录</div>';
+   `).join('') || '<div style="color:var(--his-muted);font-size:13px;">暂无就诊记录</div>';
     }
 
     async function addMapping() {
@@ -1353,6 +1814,16 @@
     }
 
     function showLogin() {
+      currentUser = null;
+      hisCache = null;
+      rxDraft = [];
+      setHisMsg('');
+      document.getElementById('hisLoadStatus').textContent = '';
+      document.querySelectorAll('.his-step .cnt').forEach(count => { count.textContent = '—'; });
+      document.getElementById('kpiGrid').replaceChildren();
+      document.getElementById('hisInvoicePreview').classList.add('hidden');
+      document.querySelector('.his-work').classList.add('hidden');
+      [cDaily, cDept, cExam, cPay].forEach(chart => chart && chart.clear());
       document.getElementById('loginView').classList.remove('hidden');
       document.getElementById('appView').classList.add('hidden');
     }
@@ -1360,7 +1831,6 @@
     function showApp() {
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('appView').classList.remove('hidden');
-      initCharts();
 
       const badge = document.getElementById('roleBadge');
       badge.className = 'badge ' + currentUser.role;
@@ -1369,6 +1839,7 @@
       const notice = document.getElementById('roleNotice');
       const deptSel = document.getElementById('deptSelect');
       deptSel.innerHTML = '';
+      document.getElementById('deptDrilldownHint').classList.toggle('hidden', currentUser.role !== 'admin');
 
       if (currentUser.role === 'guest') {
         notice.classList.remove('hidden');
@@ -1393,8 +1864,7 @@
         document.getElementById('panelPay').classList.remove('hidden');
       }
 
-      loadData(true);
-      if (currentPage === 'mdm') loadMdm();
+      switchPage('bi', true);
     }
 
     async function quickLogin(u, p) {
@@ -1419,8 +1889,6 @@
 
     async function doLogout() {
       await fetch('/api/logout', { method: 'POST' });
-      currentUser = null;
-      [cDaily, cDept, cExam, cPay].forEach(c => c && c.clear());
       document.getElementById('addEmpBox').classList.add('hidden');
       showLogin();
     }
@@ -1431,13 +1899,115 @@
       loadData(false);
     }
 
+    async function loadBiStatus() {
+      const user = currentUser;
+      const scope = user.role === 'dept' ? (user.dept_name || '科室') : '全院';
+      const time = document.getElementById('biStatusTime');
+      const waiting = document.getElementById('biStatusWaiting');
+      const lab = document.getElementById('biStatusLab');
+      const beds = document.getElementById('biStatusBeds');
+      document.getElementById('biStatusScope').textContent = scope + '工作站快照';
+      time.textContent = '获取中';
+      waiting.textContent = lab.textContent = beds.textContent = '—';
+      try {
+        const response = await fetch('/api/his/dashboard');
+        if (!response.ok) throw new Error('快照不可用');
+        const dashboard = await response.json();
+        if (currentUser !== user) return;
+        waiting.textContent = fmtInt(dashboard.summary.waiting_count) + ' 人';
+        lab.textContent = fmtInt(dashboard.summary.pending_labs) + ' 单';
+        beds.textContent = fmtInt(dashboard.beds.filter(bed => bed.status === 'EMPTY').length) + ' 张';
+        time.textContent = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+      } catch {
+        if (currentUser === user) time.textContent = '暂不可用';
+      }
+    }
+
+    function biMetricCards(data, previous) {
+      const insurance = k => Number(k.mz_insurance) + Number(k.zy_insurance);
+      const k = data.kpi;
+      const revenue = Number(k.mz_revenue) + Number(k.zy_revenue);
+      const coverage = revenue > 0 ? (insurance(k) * 100 / revenue).toFixed(1) : '0.0';
+      const averageExam = k.exam_visits > 0 ? k.exam_fee / k.exam_visits : 0;
+      const amount = value => '¥ ' + fmt(value);
+      const cards = data.role === 'guest' ? [
+        ['门诊服务总人次', 'mz_visits', '公开服务量', fmtInt, row => row.mz_visits],
+        ['门诊检查人次（去重）', 'exam_visits', '公开服务量', fmtInt, row => row.exam_visits],
+        ['门诊检查总项次', 'exam_items', '公开检查量', fmtInt, row => row.exam_items],
+      ] : [
+        ['门诊收入（元）', 'mz_revenue', '门诊 ' + fmtInt(k.mz_visits) + ' 人次', amount, row => row.mz_revenue],
+        ['医保总额（元）', insurance, '医保占比 ' + coverage + '%', amount, row => row.total_insurance],
+        ['住院收入（元）', 'zy_revenue', '出院 ' + fmtInt(k.zy_discharges) + ' 人 · 平均 ' + k.avg_stay_days + ' 天', amount, row => row.zy_revenue],
+        ['门诊检查人次（去重）', 'exam_visits', '检查 ' + fmtInt(k.exam_items) + ' 项', fmtInt, row => row.exam_visits],
+        ['门诊检查费用（元）', 'exam_fee', '次均 ' + amount(averageExam), amount, row => row.exam_fee],
+      ];
+      const read = (source, field) => typeof field === 'function' ? field(source) : Number(source[field]);
+      document.getElementById('kpiGrid').innerHTML = cards.map(([label, field, sub, format, sample]) => {
+        const value = read(k, field);
+        const baseline = previous ? read(previous, field) : 0;
+        const delta = baseline > 0 ? 100 * (value - baseline) / baseline : null;
+        const change = delta === null ? '—' : (delta > 0 ? '+' : '') + delta.toFixed(1) + '%';
+        const direction = delta > 0 ? 'up' : delta < 0 ? 'down' : '';
+        const series = data.daily.slice(-7).map(sample).map(Number).filter(Number.isFinite);
+        const low = Math.min(...series);
+        const span = Math.max(...series) - low || 1;
+        const points = series.map((n, i) =>
+          (2 + 44 * i / (series.length - 1)).toFixed(1) + ',' + (15 - 12 * (n - low) / span).toFixed(1)
+        ).join(' ');
+        const spark = series.length > 1
+          ? '<svg class="bi-sparkline" viewBox="0 0 48 18" role="img" aria-label="最近数据日趋势"><polyline points="' + points + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+          : '';
+        return `<article class="kpi-card">
+          <div class="kpi-label">${label}</div>
+          <div class="kpi-value">${format(value)}</div>
+          <div class="kpi-sub">${sub}</div>
+          <div class="bi-kpi-detail"><span class="bi-change ${direction}" title="与紧邻的等长统计周期比较">环比 ${change}</span>${spark}</div>
+        </article>`;
+      }).join('');
+    }
+
+    async function loadBiComparison(start, end, dept, data, isCurrent) {
+      const from = Date.parse(start + 'T00:00:00Z');
+      const to = Date.parse(end + 'T00:00:00Z');
+      const day = 86400000;
+      if (!Number.isFinite(from) || !Number.isFinite(to) || to < from) return;
+      const dateKey = ms => new Date(ms).toISOString().slice(0, 10);
+      const startPrevious = dateKey(from - (to - from + day));
+      const endPrevious = dateKey(from - day);
+      try {
+        const params = new URLSearchParams({ start: startPrevious, end: endPrevious, dept });
+        const response = await fetch('/api/overview?' + params);
+        if (!response.ok) return;
+        const previous = await response.json();
+        if (isCurrent() && previous.role === data.role && previous.kpi) biMetricCards(data, previous.kpi);
+      } catch {
+        // The selected period is still usable when its comparison period is unavailable.
+      }
+    }
+
+    function biTrend(name, values, color, area = false) {
+      return {
+        name, type: 'line', smooth: true, data: values, showSymbol: false,
+        lineStyle: { width: 2.4, color }, itemStyle: { color },
+        ...(area ? { areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+          { offset: 0, color: '#63e8d745' }, { offset: 1, color: '#63e8d700' }
+        ]) } } : {}),
+      };
+    }
+
     async function loadData(refreshDepts = false) {
+      const user = currentUser;
+      if (!user) return;
+      const request = ++biRequest;
+      const isCurrent = () => currentUser === user && request === biRequest;
       const s = document.getElementById('startDate').value;
       const e = document.getElementById('endDate').value;
       const dept = document.getElementById('deptSelect').value || '';
-      const res = await fetch(`/api/overview?start=${s}&end=${e}&dept=${dept}`);
+      const res = await fetch('/api/overview?' + new URLSearchParams({ start: s, end: e, dept }));
+      if (!isCurrent()) return;
       if (res.status === 401) { showLogin(); return; }
       const data = await res.json();
+      if (!isCurrent()) return;
       if (data.error) { alert('查询出错：' + data.error); return; }
 
       if (refreshDepts && currentUser.role === 'admin' && data.depts) {
@@ -1451,13 +2021,11 @@
       }
 
       const k = data.kpi;
-      const kpiGrid = document.getElementById('kpiGrid');
+      biMetricCards(data);
+      loadBiComparison(s, e, dept, data, isCurrent);
+      if (currentPage !== 'bi' || typeof echarts === 'undefined') return;
+      initCharts();
       if (data.role === 'guest') {
-        kpiGrid.innerHTML = `
-          <div class="kpi-card"><div class="kpi-label">门诊服务总人次</div><div class="kpi-value" style="color:#38bdf8">${fmtInt(k.mz_visits)}</div><div class="kpi-sub">对外公开服务量指标</div></div>
-          <div class="kpi-card"><div class="kpi-label">门诊检查人次（去重）</div><div class="kpi-value" style="color:#34d399">${fmtInt(k.exam_visits)}</div><div class="kpi-sub">已脱敏隐藏费用明细</div></div>
-          <div class="kpi-card"><div class="kpi-label">门诊检查总项次</div><div class="kpi-value" style="color:#fbbf24">${fmtInt(k.exam_items)}</div><div class="kpi-sub">统计周期：${s} ~ ${e}</div></div>
-        `;
         document.getElementById('titleDaily').textContent = '每日门诊与检查服务人次趋势（公开指标）';
         document.getElementById('titleExam').textContent = '热门检查项目服务量排行（按项次）';
         cDaily.setOption({
@@ -1467,8 +2035,8 @@
           xAxis: { type: 'category', data: data.daily.map(r => r.biz_date.slice(5)), axisLabel: { color: '#94a3b8' } },
           yAxis: { type: 'value', axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: '#334155' } } },
           series: [
-            { name: '门诊人次', type: 'line', smooth: true, data: data.daily.map(r => r.mz_visits), itemStyle: { color: '#38bdf8' } },
-            { name: '检查人次', type: 'line', smooth: true, data: data.daily.map(r => r.exam_visits), itemStyle: { color: '#34d399' } }
+            biTrend('门诊人次', data.daily.map(r => r.mz_visits), biColors.teal, true),
+            biTrend('检查人次', data.daily.map(r => r.exam_visits), biColors.violet)
           ]
         }, true);
         cExam.setOption({
@@ -1486,16 +2054,6 @@
       const totalRev = Number(k.mz_revenue) + Number(k.zy_revenue);
       const totalYb = Number(k.mz_insurance) + Number(k.zy_insurance);
       const totalSelf = Math.max(0, totalRev - totalYb);
-      const ybPct = totalRev > 0 ? ((totalYb * 100) / totalRev).toFixed(1) : '0.0';
-      const examAvg = k.exam_visits > 0 ? (k.exam_fee / k.exam_visits) : 0;
-
-      kpiGrid.innerHTML = `
-        <div class="kpi-card"><div class="kpi-label">门诊收入（元）</div><div class="kpi-value" style="color:#38bdf8">¥ ${fmt(k.mz_revenue)}</div><div class="kpi-sub">门诊人次：${fmtInt(k.mz_visits)} 人次</div></div>
-        <div class="kpi-card"><div class="kpi-label">医保总额（元）</div><div class="kpi-value" style="color:#34d399">¥ ${fmt(totalYb)}</div><div class="kpi-sub">医保占比：${ybPct}%</div></div>
-        <div class="kpi-card"><div class="kpi-label">住院收入（元）</div><div class="kpi-value" style="color:#a78bfa">¥ ${fmt(k.zy_revenue)}</div><div class="kpi-sub">出院：${fmtInt(k.zy_discharges)} 人 ｜ 平均住院：${k.avg_stay_days} 天</div></div>
-        <div class="kpi-card"><div class="kpi-label">门诊检查人次（去重）</div><div class="kpi-value" style="color:#fbbf24">${fmtInt(k.exam_visits)}</div><div class="kpi-sub">检查项次：${fmtInt(k.exam_items)} 项</div></div>
-        <div class="kpi-card"><div class="kpi-label">门诊检查费用（元）</div><div class="kpi-value" style="color:#f472b6">¥ ${fmt(k.exam_fee)}</div><div class="kpi-sub">次均检查费：¥ ${fmt(examAvg)}</div></div>
-      `;
       document.getElementById('titleDaily').textContent = '每日收入与医保趋势';
       document.getElementById('titleExam').textContent = '门诊检查费用分布（按检查项目）';
       const dates = data.daily.map(r => r.biz_date.slice(5));
@@ -1506,20 +2064,20 @@
         xAxis: { type: 'category', data: dates, axisLabel: { color: '#94a3b8' } },
         yAxis: { type: 'value', axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: '#334155' } } },
         series: [
-          { name: '住院收入', type: 'line', smooth: true, data: data.daily.map(r => r.zy_revenue), itemStyle: { color: '#a78bfa' } },
-          { name: '医保总额', type: 'line', smooth: true, data: data.daily.map(r => r.total_insurance), itemStyle: { color: '#34d399' } },
-          { name: '门诊收入', type: 'line', smooth: true, data: data.daily.map(r => r.mz_revenue), itemStyle: { color: '#38bdf8' } }
+          biTrend('门诊收入', data.daily.map(r => r.mz_revenue), biColors.teal, true),
+          biTrend('住院收入', data.daily.map(r => r.zy_revenue), biColors.violet),
+          biTrend('医保总额', data.daily.map(r => r.total_insurance), biColors.mint)
         ]
       }, true);
       cDept.setOption({
         animationDurationUpdate: 500,
         tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { textStyle: { color: '#cbd5e1' }, top: 0 },
-        grid: { left: 65, right: 20, top: 36, bottom: 28 },
-        xAxis: { type: 'category', data: data.dept_rank.map(r => r.dept_name), axisLabel: { color: '#cbd5e1' } },
-        yAxis: { type: 'value', axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: '#334155' } } },
+        grid: { left: 12, right: 20, top: 36, bottom: 16, containLabel: true },
+        xAxis: { type: 'value', axisLabel: { color: biColors.text }, splitLine: { lineStyle: { color: biColors.grid, type: 'dashed' } } },
+        yAxis: { type: 'category', inverse: true, data: data.dept_rank.map(r => r.dept_name), axisLabel: { color: biColors.text, width: 78, overflow: 'truncate' } },
         series: [
-          { name: '门诊收入', type: 'bar', stack: 'rev', cursor: 'pointer', data: data.dept_rank.map(r => r.mz_revenue), itemStyle: { color: '#38bdf8' } },
-          { name: '住院收入', type: 'bar', stack: 'rev', cursor: 'pointer', data: data.dept_rank.map(r => r.zy_revenue), itemStyle: { color: '#a78bfa', borderRadius: [4, 4, 0, 0] } }
+          { name: '门诊收入', type: 'bar', stack: 'rev', barMaxWidth: 16, cursor: 'pointer', data: data.dept_rank.map(r => r.mz_revenue), itemStyle: { color: biColors.teal } },
+          { name: '住院收入', type: 'bar', stack: 'rev', barMaxWidth: 16, cursor: 'pointer', data: data.dept_rank.map(r => r.zy_revenue), itemStyle: { color: biColors.violet, borderRadius: [0, 4, 4, 0] } }
         ]
       }, true);
       cExam.setOption({
@@ -1528,7 +2086,7 @@
         grid: { left: 115, right: 45, top: 15, bottom: 25 },
         xAxis: { type: 'value', axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: '#334155' } } },
         yAxis: { type: 'category', data: data.exam_items.map(r => r.exam_item).reverse(), axisLabel: { color: '#cbd5e1' } },
-        series: [{ name: '检查费用(元)', type: 'bar', data: data.exam_items.map(r => r.exam_fee).reverse(), itemStyle: { color: '#f472b6', borderRadius: [0, 4, 4, 0] }, label: { show: true, position: 'right', color: '#e2e8f0', formatter: '¥{c}' } }]
+        series: [{ name: '检查费用(元)', type: 'bar', barMaxWidth: 16, data: data.exam_items.map(r => r.exam_fee).reverse(), itemStyle: { color: biColors.blue, borderRadius: [0, 4, 4, 0] }, label: { show: true, position: 'right', color: '#e2e8f0', formatter: '¥{c}' } }]
       }, true);
       cPay.setOption({
         animationDurationUpdate: 500,
@@ -1537,8 +2095,8 @@
         series: [{
           type: 'pie', radius: ['48%', '72%'], label: { color: '#e2e8f0', formatter: '{b}\n{d}%' },
           data: [
-            { value: Number(totalYb.toFixed(2)), name: '医保支付', itemStyle: { color: '#34d399' } },
-            { value: Number(totalSelf.toFixed(2)), name: '个人自费', itemStyle: { color: '#fbbf24' } }
+            { value: Number(totalYb.toFixed(2)), name: '医保支付', itemStyle: { color: biColors.teal } },
+            { value: Number(totalSelf.toFixed(2)), name: '个人自费', itemStyle: { color: biColors.violet } }
           ]
         }]
       }, true);
@@ -1576,10 +2134,10 @@
           <td>${e.dept_name} (${e.dept_code})</td>
           <td>${e.phone}</td>
           <td><span class="tag ${e.status === 1 ? 'on' : 'off'}">${e.status === 1 ? '在职' : '离职/停用'}</span></td>
-          <td style="color:#94a3b8">${e.updated_at}</td>
+          <td style="color:var(--his-muted)">${e.updated_at}</td>
           ${canEdit ? `<td><button class="btn-sm" onclick="toggleEmp('${e.emp_no}')">${e.status === 1 ? '设为离职' : '恢复在职'}</button></td>` : ''}
         </tr>
-      `).join('') || '<tr><td colspan="9" style="text-align:center;color:#94a3b8;">暂无匹配的员工主数据</td></tr>';
+      `).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--his-muted);">暂无匹配的员工主数据</td></tr>';
 
       document.getElementById('deptTbody').innerHTML = data.departments.map(d => `
         <tr>
@@ -1602,11 +2160,11 @@
           <td>#${a.log_id}</td><td><strong>${a.operator}</strong></td>
           <td><span class="tag on">${a.action}</span></td>
           <td>${a.entity_type} / ${a.entity_id}</td>
-          <td style="color:#94a3b8">${a.old_value}</td>
-          <td style="color:#38bdf8">${a.new_value}</td>
-          <td style="color:#94a3b8">${a.created_at}</td>
+          <td style="color:var(--his-muted)">${a.old_value}</td>
+          <td style="color:var(--view-accent);font-weight:600">${a.new_value}</td>
+          <td style="color:var(--his-muted)">${a.created_at}</td>
         </tr>
-      `).join('') || '<tr><td colspan="7" style="text-align:center;color:#94a3b8;">暂无变更记录</td></tr>';
+      `).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--his-muted);">暂无变更记录</td></tr>';
 
       document.getElementById('btnShowAddMap').classList.toggle('hidden', !canEdit);
       if (!canEdit) document.getElementById('addMapBox').classList.add('hidden');
@@ -1627,23 +2185,23 @@
           <td>${m.source_name}</td>
           <td><strong>${m.target_code} ${m.target_name}</strong></td>
           <td><span class="tag ${m.status === 1 ? 'on' : 'off'}">${m.status === 1 ? '生效' : '停用'}</span></td>
-          <td style="color:#94a3b8">${m.updated_at}</td>
+          <td style="color:var(--his-muted)">${m.updated_at}</td>
           ${canEdit ? `<td><button class="btn-sm" onclick="toggleMapping(${m.map_id})">${m.status === 1 ? '停用' : '启用'}</button></td>` : ''}
         </tr>
-      `).join('') || '<tr><td colspan="7" style="text-align:center;color:#94a3b8;">暂无编码映射</td></tr>';
+      `).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--his-muted);">暂无编码映射</td></tr>';
 
       const qInfo = data.quality || { score: 0, passed_rules: 0, total_rules: 0, rules: [] };
-      const scoreColor = qInfo.score === 100 ? '#34d399' : (qInfo.score >= 75 ? '#fbbf24' : '#f87171');
+      const scoreColor = qInfo.score === 100 ? '#31684e' : (qInfo.score >= 75 ? '#805313' : '#913949');
       document.getElementById('mdmQualityKpi').innerHTML = `
         <div class="kpi-card"><div class="kpi-label">MDM 主数据健康分</div><div class="kpi-value" style="color:${scoreColor}">${qInfo.score} 分</div><div class="kpi-sub">实时规则综合评分</div></div>
-        <div class="kpi-card"><div class="kpi-label">质检规则通过率</div><div class="kpi-value" style="color:#38bdf8">${qInfo.passed_rules} / ${qInfo.total_rules}</div><div class="kpi-sub">覆盖映射 / 格式 / 组织归属</div></div>
+        <div class="kpi-card"><div class="kpi-label">质检规则通过率</div><div class="kpi-value" style="color:var(--view-accent)">${qInfo.passed_rules} / ${qInfo.total_rules}</div><div class="kpi-sub">覆盖映射 / 格式 / 组织归属</div></div>
       `;
       document.getElementById('qualityTbody').innerHTML = qInfo.rules.map(r => `
         <tr>
           <td><code>${r.rule_code}</code></td>
           <td><strong>${r.rule_name}</strong></td>
           <td>${r.issue_cnt}</td>
-          <td style="color:#cbd5e1">${r.detail}</td>
+          <td style="color:var(--his-ink)">${r.detail}</td>
           <td><span class="tag ${r.issue_cnt === 0 ? 'on' : 'off'}">${r.issue_cnt === 0 ? '通过' : '待治理'}</span></td>
         </tr>
       `).join('');
@@ -1694,7 +2252,7 @@
 
     function setHisMsg(text, ok = true) {
       const el = document.getElementById('hisMsg');
-      el.style.color = ok ? '#34d399' : '#f87171';
+      el.classList.toggle('is-error', !ok);
       el.textContent = text || '';
     }
 
@@ -1721,9 +2279,22 @@
     }
 
     async function loadHis() {
-      const res = await fetch('/api/his/dashboard');
-      if (!res.ok) return;
-      const d = await res.json();
+      const user = currentUser;
+      const status = document.getElementById('hisLoadStatus');
+      status.textContent = '更新中…';
+      let d;
+      try {
+        const res = await fetch('/api/his/dashboard');
+        if (currentUser !== user) return;
+        if (res.status === 401) { showLogin(); return; }
+        if (!res.ok) throw new Error('工作站暂不可用');
+        d = await res.json();
+      } catch {
+        if (currentUser === user) status.textContent = '加载失败，请刷新。';
+        return;
+      }
+      if (currentUser !== user) return;
+      status.textContent = '';
       hisCache = d;
       const canEdit = !!d.can_edit;
       const masked = !!d.masked;
@@ -1775,12 +2346,12 @@
         const admTag = r.need_admission === 1 ? ' <span class="tag warn">住院证</span>' : '';
         const actionBtn = canEdit && ['WAITING', 'IN_CONSULT'].includes(r.status)
           ? `<button class="btn-sm" onclick="jumpToDoc('${r.reg_no}')">接诊/开方</button>`
-          : (canEdit && r.status === 'TO_PAY' ? `<button class="btn-sm" style="background:#0284c7" onclick="switchHisTab('pay')">去收费</button>` : '-');
+          : (canEdit && r.status === 'TO_PAY' ? `<button class="btn-sm" onclick="switchHisTab('pay')">去收费</button>` : '-');
         return `<tr>
-          <td><code>${r.reg_no}</code><div style="font-size:11px;color:#64748b">${r.reg_date}</div></td>
-          <td><strong>${r.patient_name}</strong><div style="font-size:11px;color:#94a3b8">${r.hzbh} · ${r.gender}/${r.age}岁</div></td>
+          <td><code>${r.reg_no}</code><div style="font-size:11px;color:var(--his-muted)">${r.reg_date}</div></td>
+          <td><strong>${r.patient_name}</strong><div style="font-size:11px;color:var(--his-muted)">${r.hzbh} · ${r.gender}/${r.age}岁</div></td>
           <td>${r.dept_name} · ${r.doctor_name}</td>
-          <td><div>${r.chief_complaint || '-'}</div><div style="font-size:11px;color:#38bdf8">${r.diagnosis ? '诊断: ' + r.diagnosis : ''}${admTag}</div></td>
+          <td><div>${r.chief_complaint || '-'}</div><div style="font-size:11px;color:var(--view-accent)">${r.diagnosis ? '诊断: ' + r.diagnosis : ''}${admTag}</div></td>
           <td>${masked ? '已脱敏' : '¥' + fmt(r.reg_fee)}</td>
           <td><span class="tag ${cls}">${txt}</span></td>
           <td>${actionBtn}</td>
@@ -1803,12 +2374,12 @@
       // 3. Lab orders table
       document.getElementById('hisLabTbody').innerHTML = (d.lab_orders || []).map(l => `<tr>
         <td><code>${l.lab_no}</code></td>
-        <td><code>${l.reg_no}</code><div style="font-size:11px;color:#94a3b8">${l.patient_name}</div></td>
+        <td><code>${l.reg_no}</code><div style="font-size:11px;color:var(--his-muted)">${l.patient_name}</div></td>
         <td>${l.req_dept_name} → ${l.exec_dept_name}</td>
-        <td><strong>${l.item_name}</strong><div style="font-size:11px;color:#94a3b8">${masked ? '已脱敏' : '¥' + fmt(l.fee)}</div></td>
+        <td><strong>${l.item_name}</strong><div style="font-size:11px;color:var(--his-muted)">${masked ? '已脱敏' : '¥' + fmt(l.fee)}</div></td>
         <td><span class="tag ${l.lab_status === 'COMPLETED' ? 'on' : 'warn'}">${l.lab_status === 'COMPLETED' ? '已回传' : '待检验'}</span>${l.is_critical ? ' <span class="tag off">危急值</span>' : ''}</td>
-        <td style="color:${l.is_critical ? '#f87171' : '#e2e8f0'}">${l.result_summary || '-'}</td>
-        <td style="color:#94a3b8">${l.reported_at}</td>
+        <td style="color:${l.is_critical ? '#913949' : 'var(--his-ink)'};font-weight:${l.is_critical ? '700' : '400'}">${l.result_summary || '-'}</td>
+        <td style="color:var(--his-muted)">${l.reported_at}</td>
       </tr>`).join('');
 
       // 4. Cashier tables
@@ -1818,24 +2389,24 @@
         <td><strong>${r.patient_name}</strong> (${INS_NAME[r.insurance_type] || r.insurance_type})</td>
         <td>${r.dept_name} · ${r.doctor_name}</td>
         <td><span class="tag warn">${(HIS_STATUS_MAP[r.status] || ['', r.status])[1]}</span></td>
-        <td>${canEdit ? `<button class="btn-sm" style="background:#059669" onclick="hisPayInvoice('${r.reg_no}')">划价收费 &amp; 开票</button>` : '只读'}</td>
-      </tr>`).join('') : '<tr><td colspan="5" style="color:#64748b">当前无待缴费挂号单</td></tr>';
+        <td>${canEdit ? `<button class="btn-sm" style="background:#31684e" onclick="hisPayInvoice('${r.reg_no}')">划价收费 &amp; 开票</button>` : '只读'}</td>
+      </tr>`).join('') : '<tr><td colspan="5" style="color:var(--his-muted)">当前无待缴费挂号单</td></tr>';
 
       document.getElementById('hisInvTbody').innerHTML = (d.invoices || []).length ? (d.invoices || []).map(i => `<tr>
         <td><code>${i.invoice_no}</code></td>
         <td><code>${i.reg_no}</code> · ${i.patient_name}</td>
         <td>${i.dept_name}</td>
-        <td><strong>¥${fmt(i.total_amount)}</strong> <span style="font-size:11px;color:#94a3b8">(医保¥${fmt(i.insurance_pay)} / 自费¥${fmt(i.self_pay)})</span></td>
+        <td><strong>¥${fmt(i.total_amount)}</strong> <span style="font-size:11px;color:var(--his-muted)">(医保¥${fmt(i.insurance_pay)} / 自费¥${fmt(i.self_pay)})</span></td>
         <td><code>${i.ods_jzlsh || '-'}</code></td>
         <td><span class="tag ${i.status === 'PAID' ? 'on' : 'off'}">${i.status === 'PAID' ? '已收费' : '已退费'}</span></td>
-        <td>${canEdit && i.status === 'PAID' ? `<button class="btn-sm" style="background:#b91c1c" onclick="hisRefundInvoice('${i.invoice_no}')">退费</button>` : '-'}</td>
-      </tr>`).join('') : `<tr><td colspan="7" style="color:#64748b">${masked ? '访客权限已隐藏财务与发票明细' : '暂无发票记录'}</td></tr>`;
+        <td>${canEdit && i.status === 'PAID' ? `<button class="btn-sm" style="background:#913949" onclick="hisRefundInvoice('${i.invoice_no}')">退费</button>` : '-'}</td>
+      </tr>`).join('') : `<tr><td colspan="7" style="color:var(--his-muted)">${masked ? '访客权限已隐藏财务与发票明细' : '暂无发票记录'}</td></tr>`;
 
       // 5. Pharmacy & Warehouse
       document.getElementById('hisDispenseTbody').innerHTML = (d.prescriptions || []).map(p => {
         const items = (p.items || []).map(it => `${it.drug_name}×${it.quantity}`).join('、');
         const btn = canEdit && p.pay_status === 'PAID' && p.dispense_status === 'PENDING'
-          ? `<button class="btn-sm" style="background:#059669" onclick="hisDispense('${p.rx_no}')">核对发药</button>` : '-';
+          ? `<button class="btn-sm" style="background:#31684e" onclick="hisDispense('${p.rx_no}')">核对发药</button>` : '-';
         return `<tr>
           <td><code>${p.rx_no}</code></td>
           <td>${p.patient_name} (${p.dept_name})</td>
@@ -1847,45 +2418,51 @@
       }).join('');
 
       document.getElementById('hisDrugTbody').innerHTML = (d.drugs || []).map(dr => `<tr>
-        <td><code>${dr.drug_code}</code> <strong>${dr.drug_name}</strong><div style="font-size:11px;color:#94a3b8">${dr.spec} · ${dr.category}</div></td>
+        <td><code>${dr.drug_code}</code> <strong>${dr.drug_name}</strong><div style="font-size:11px;color:var(--his-muted)">${dr.spec} · ${dr.category}</div></td>
         <td>${masked ? '已脱敏' : '¥' + fmt(dr.unit_price)}</td>
         <td><strong>${dr.warehouse_stock}</strong> ${dr.unit}</td>
-        <td style="color:${dr.op_pharmacy_stock < dr.min_stock_alert ? '#f87171' : '#34d399'}"><strong>${dr.op_pharmacy_stock}</strong></td>
-        <td style="color:${dr.ip_pharmacy_stock < dr.min_stock_alert ? '#f87171' : '#38bdf8'}"><strong>${dr.ip_pharmacy_stock}</strong></td>
+        <td style="color:${dr.op_pharmacy_stock < dr.min_stock_alert ? '#913949' : '#31684e'}"><strong>${dr.op_pharmacy_stock}</strong></td>
+        <td style="color:${dr.ip_pharmacy_stock < dr.min_stock_alert ? '#913949' : 'var(--view-accent)'}"><strong>${dr.ip_pharmacy_stock}</strong></td>
         <td>${dr.low_stock_alert ? '<span class="tag off">低库存预警</span>' : '<span class="tag on">充足</span>'}</td>
       </tr>`).join('');
 
       document.getElementById('hisTransferTbody').innerHTML = (d.transfers || []).length ? (d.transfers || []).map(t => `<tr>
-        <td style="color:#94a3b8">${t.created_at}</td>
+        <td style="color:var(--his-muted)">${t.created_at}</td>
         <td>${t.drug_name}</td>
         <td><span class="tag info">${TF_NAME[t.transfer_type] || t.transfer_type}</span></td>
         <td><strong>+${t.quantity}</strong></td>
-        <td style="color:#94a3b8">${t.note}</td>
-      </tr>`).join('') : `<tr><td colspan="5" style="color:#64748b">${masked ? '访客权限不展示调拨流水' : '暂无调拨记录'}</td></tr>`;
+        <td style="color:var(--his-muted)">${t.note}</td>
+      </tr>`).join('') : `<tr><td colspan="5" style="color:var(--his-muted)">${masked ? '访客权限不展示调拨流水' : '暂无调拨记录'}</td></tr>`;
 
       // 6. Ward beds & Admissions
-      document.getElementById('hisBedGrid').innerHTML = (d.beds || []).map(b => `
-        <div class="bed-card ${b.status === 'OCCUPIED' ? 'occupied' : 'empty'}">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <strong>🛏️ ${b.bed_no}</strong>
-            <span class="tag ${b.status === 'OCCUPIED' ? 'off' : 'on'}">${b.status === 'OCCUPIED' ? '在院' : '空床'}</span>
-          </div>
-          <div style="color:#94a3b8;margin-top:4px">${b.ward_name}</div>
-          <div style="color:#cbd5e1;margin-top:2px">${masked ? '床位费已脱敏' : '¥' + fmt(b.bed_fee_per_day) + '/天'}</div>
-          <div style="font-size:11px;color:#38bdf8;margin-top:4px">${b.current_adm_no || '可分配'}</div>
-        </div>
-      `).join('');
+      const beds = d.beds || [];
+      const bedStatus = {
+        EMPTY: ['empty', 'on', '空闲'],
+        OCCUPIED: ['occupied', 'info', '在院'],
+        MAINTENANCE: ['maintenance', 'warn', '维护'],
+      };
+      document.getElementById('hisBedSummary').textContent = Object.entries(bedStatus).map(([state, [, , label]]) =>
+        beds.filter(b => b.status === state).length + ' ' + label
+      ).join(' · ');
+      document.getElementById('hisBedGrid').innerHTML = beds.map(b => {
+        const [card, tag, label] = bedStatus[b.status] || ['', 'info', '状态未知'];
+        return `<div class="bed-card ${card}">
+          <div class="bed-heading"><strong>${b.bed_no}</strong><span class="tag ${tag}">${label}</span></div>
+          <div class="bed-meta">${b.ward_name} · ${masked ? '床位费已脱敏' : '¥' + fmt(b.bed_fee_per_day) + ' / 日'}</div>
+          <div class="bed-meta">${b.status === 'EMPTY' ? '可分配' : b.current_adm_no || '暂不可分配'}</div>
+        </div>`;
+      }).join('');
 
       document.getElementById('hisAdmTbody').innerHTML = (d.admissions || []).map(a => {
         const ops = canEdit && a.status === 'ADMITTED'
           ? `<button class="btn-sm" onclick="hisAddDeposit('${a.adm_no}')">+押金</button>
-             <button class="btn-sm" style="background:#7c3aed" onclick="hisIpDrug('${a.adm_no}')">住院发药</button>
-             <button class="btn-sm" style="background:#059669" onclick="hisDischarge('${a.adm_no}')">出院结算</button>`
+             <button class="btn-sm" onclick="hisIpDrug('${a.adm_no}')">住院发药</button>
+             <button class="btn-sm" style="background:#31684e" onclick="hisDischarge('${a.adm_no}')">出院结算</button>`
           : (a.ods_zylsh ? `<code>${a.ods_zylsh}</code>` : '-');
         return `<tr>
-          <td><code>${a.adm_no}</code><div style="font-size:11px;color:#38bdf8">床位 ${a.bed_no}</div></td>
-          <td><strong>${a.patient_name}</strong><div style="font-size:11px;color:#94a3b8">${a.dept_name} · ${a.doctor_name}</div></td>
-          <td>${a.diagnosis}<div style="font-size:11px;color:#94a3b8">入:${a.admit_date} / 出:${a.discharge_date}</div></td>
+          <td><code>${a.adm_no}</code><div style="font-size:11px;color:var(--view-accent)">床位 ${a.bed_no}</div></td>
+          <td><strong>${a.patient_name}</strong><div style="font-size:11px;color:var(--his-muted)">${a.dept_name} · ${a.doctor_name}</div></td>
+          <td>${a.diagnosis}<div style="font-size:11px;color:var(--his-muted)">入:${a.admit_date} / 出:${a.discharge_date}</div></td>
           <td>${masked ? '已脱敏' : `押¥${fmt(a.deposit_total)} / 费¥${fmt(a.incurred_fee)}`}</td>
           <td>${masked ? '已脱敏' : `医¥${fmt(a.insurance_pay)} / 自¥${fmt(a.self_pay)}`}</td>
           <td><span class="tag ${a.status === 'ADMITTED' ? 'warn' : 'on'}">${a.status === 'ADMITTED' ? '在院' : '已出院'}</span></td>
@@ -1894,12 +2471,13 @@
       }).join('');
 
       document.getElementById('hisDepLogTbody').innerHTML = (d.deposit_logs || []).length ? (d.deposit_logs || []).map(l => `<tr>
-        <td style="color:#94a3b8">${l.created_at}</td>
+        <td style="color:var(--his-muted)">${l.created_at}</td>
         <td><code>${l.adm_no}</code></td>
         <td><span class="tag info">${DEP_NAME[l.log_type] || l.log_type}</span></td>
         <td><strong>¥${fmt(l.amount)}</strong></td>
-        <td style="color:#94a3b8">${l.note}</td>
-      </tr>`).join('') : `<tr><td colspan="5" style="color:#64748b">${masked ? '访客权限已隐藏押金与结算流水' : '暂无流水'}</td></tr>`;
+        <td style="color:var(--his-muted)">${l.note}</td>
+      </tr>`).join('') : `<tr><td colspan="5" style="color:var(--his-muted)">${masked ? '访客权限已隐藏押金与结算流水' : '暂无流水'}</td></tr>`;
+      document.querySelector('.his-work').classList.remove('hidden');
     }
 
     function syncRegDoctors() {
@@ -1956,7 +2534,7 @@
 
     function renderRxDraft() {
       document.getElementById('rxDraftList').innerHTML = rxDraft.length
-        ? '待签发药品：' + rxDraft.map((it, idx) => `<span class="tag info" style="margin-right:4px">${it.drug_name}×${it.quantity} <a href="javascript:void(0)" style="color:#f87171" onclick="rxDraft.splice(${idx},1);renderRxDraft()">×</a></span>`).join('')
+        ? '待签发药品：' + rxDraft.map((it, idx) => `<span class="tag info" style="margin-right:4px">${it.drug_name}×${it.quantity} <a href="javascript:void(0)" style="color:#913949" onclick="rxDraft.splice(${idx},1);renderRxDraft()">×</a></span>`).join('')
         : '';
     }
 
@@ -2049,18 +2627,19 @@
       const modal = document.getElementById('hisInvoicePreview');
       modal.classList.remove('hidden');
       modal.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <strong style="color:#38bdf8;font-size:15px">🧾 医院门诊收费模拟电子发票</strong>
-          <button class="btn-sm" onclick="document.getElementById('hisInvoicePreview').classList.add('hidden')">关闭</button>
+        <div class="invoice-heading">
+          <h3>门诊模拟电子发票</h3>
+          <span class="tag on">已支付</span>
+          <button class="btn-sm invoice-close" onclick="document.getElementById('hisInvoicePreview').classList.add('hidden')">关闭</button>
         </div>
-        <div style="margin-top:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;font-size:13px">
-          <div>发票号码：<code>${data.invoice_no}</code></div>
-          <div>关联挂号：<code>${regNo}</code></div>
-          <div>应收总额：<strong style="color:#f8fafc">¥${fmt(data.total_amount)}</strong></div>
-          <div>医保统筹：<strong style="color:#34d399">¥${fmt(data.insurance_pay)}</strong></div>
-          <div>个人自费：<strong style="color:#fbbf24">¥${fmt(data.self_pay)}</strong></div>
-          <div>BI 同步流水：<code>${data.ods_jzlsh}</code></div>
-        </div>
+        <dl class="invoice-fields">
+          <div><dt>费用合计</dt><dd class="invoice-total">¥${fmt(data.total_amount)}</dd></div>
+          <div><dt>医保统筹</dt><dd>¥${fmt(data.insurance_pay)}</dd></div>
+          <div><dt>个人自付</dt><dd>¥${fmt(data.self_pay)}</dd></div>
+          <div><dt>发票号码</dt><dd><code>${data.invoice_no}</code></dd></div>
+          <div><dt>关联挂号</dt><dd><code>${regNo}</code></dd></div>
+          <div><dt>BI 同步流水</dt><dd><code>${data.ods_jzlsh}</code></dd></div>
+        </dl>
       `;
       loadHis();
     }
