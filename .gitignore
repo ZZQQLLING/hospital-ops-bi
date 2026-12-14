@@ -3,4 +3,7 @@ logs/
 __pycache__/
 *.pyc
 .env
+.env.local
+data/*.sql
+data/*.csv
 .DS_Store
