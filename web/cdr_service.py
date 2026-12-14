@@ -73,12 +73,11 @@ def build_cdr_patients(q: str, selected_hzbh: str, user: dict):
     fee_display = "NULL::numeric" if is_guest else "SUM(m.zfy)"
 
     sql_list = f"""
-    WITH pts AS (
+    WITH top_pts AS (
         SELECT
             m.hzbh AS raw_hzbh,
             {hz_display} AS hzbh_display,
             COUNT(*) AS visit_cnt,
-            (SELECT COUNT(*) FROM public.ods_mz_jcmxb j WHERE j.jzlsh = ANY(ARRAY_AGG(m.jzlsh))) AS exam_cnt,
             to_char(MAX(m.jsrq), 'YYYY-MM-DD') AS last_visit_date,
             STRING_AGG(DISTINCT m.ksmc, '、') AS depts,
             {fee_display} AS total_fee
@@ -87,8 +86,25 @@ def build_cdr_patients(q: str, selected_hzbh: str, user: dict):
         GROUP BY m.hzbh
         ORDER BY visit_cnt DESC, last_visit_date DESC, m.hzbh
         LIMIT 25
+    ),
+    exam_counts AS (
+        SELECT m.hzbh,
+               COUNT(j.jcid) AS exam_cnt
+        FROM public.ods_mz_jsmxb m
+        JOIN top_pts p ON p.raw_hzbh = m.hzbh
+        LEFT JOIN public.ods_mz_jcmxb j ON j.jzlsh = m.jzlsh
+        GROUP BY m.hzbh
+    ),
+    pts AS (
+        SELECT p.*,
+               COALESCE(ec.exam_cnt, 0) AS exam_cnt
+        FROM top_pts p
+        LEFT JOIN exam_counts ec ON ec.hzbh = p.raw_hzbh
     )
-    SELECT COALESCE(json_agg(pts), '[]'::json) FROM pts;
+    SELECT COALESCE(
+        json_agg(pts ORDER BY pts.visit_cnt DESC, pts.last_visit_date DESC, pts.raw_hzbh),
+        '[]'::json
+    ) FROM pts;
     """
     patients = []
     guest_ids = {}

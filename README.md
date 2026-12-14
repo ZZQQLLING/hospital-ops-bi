@@ -33,9 +33,15 @@ Oracle 11g / SeaTunnel 2.3.9  ──►  PostgreSQL 17 (ODS / ADS / MDM / HIS)
 │   ├── 01_ods_tables.sql      # PostgreSQL ODS 原始明细表 DDL
 │   ├── 02_ads_views.sql       # ADS 核心运营指标视图（日报 / 科室排行 / 检查汇总）
 │   ├── 03_mdm_tables.sql      # MDM 科室/医护/字典/多系统编码映射/审计日志表
-│   └── 06_his_tables.sql      # 一体化 HIS 11 张业务表 + 模拟患者/三库存药品/床位初始数据
+│   ├── 06_his_tables.sql      # 一体化 HIS 11 张业务表 + 模拟患者/三库存药品/床位初始数据
+│   └── 07_his_clinical_ext.sql # HIS 临床扩展：ICD/协定处方/皮试/退药/医嘱/三测单/转床事件索引
+├── scripts/
+│   └── seed_his_scale.py      # 标准库合成数据生成器（Tier A/B/C，支持 180 天约 10 万行 ODS）
 ├── tests/
-│   └── test_his_and_rbac.py   # HIS 业务校验与三级 RBAC 自动化单元测试
+│   ├── test_his_and_rbac.py   # HIS 业务校验与三级 RBAC 自动化单元测试
+│   ├── test_his_billing_and_discharge.py # 发票分票退费与出院锁定结算测试
+│   ├── test_his_security_and_tx.py       # Loopback、RBAC、脱敏与事务审计测试
+│   └── test_his_clinical_ext.py          # 临床扩展、规模种子与并发安全回归测试
 └── web/
     ├── server.py              # HTTP 路由入口与后端 RBAC 守卫（默认绑定 127.0.0.1:8000）
     ├── db.py                  # PostgreSQL 执行封装（强制 UTF-8）与审计留痕
@@ -67,6 +73,41 @@ Oracle 11g / SeaTunnel 2.3.9  ──►  PostgreSQL 17 (ODS / ADS / MDM / HIS)
 
 ---
 
+## HIS 临床扩展与部门能力矩阵
+
+| 部门 | 临床能力 | 实时联动 |
+| --- | --- | --- |
+| 医生站 / 全院 | ICD-10 诊断字典、协定处方包、住院医嘱、生命体征三测单 | HIS 工作站、护士站、CDR 与事件流实时联动 |
+| 药房 / 药库 | 皮试核对、处方发药退药回库、药品库存冲正、收费日结冲正 | 药品、处方、发票、ODS 与审计日志原子同步 |
+| 护士站 / 病区 | 医嘱执行、低库存预警、三测单录入、转床转科 | 床位矩阵、住院费用、管床医生与跨部门事件同步 |
+| 收费处 | 按发票冲正处方与检查项、保留首票与二次发票隔离 | ODS 门诊结算和检查明细实时勾稽 |
+
+临床扩展迁移：
+
+```bash
+python -X utf8 -c "print('请在目标 PostgreSQL 17 数据库按顺序执行 sql/01-03 与 sql/06-07')"
+```
+
+规模合成数据生成（仅合成数据，不连接真实系统）：
+
+```bash
+# Tier A：约 9 万量级轻量数据（可覆盖测试和演示）
+python scripts/seed_his_scale.py --scale A --days 90 --out data/seed_his_tier_a.sql --summary
+
+# Tier B：默认 180 天约 10 万行 ODS 及活态 HIS 队列
+python scripts/seed_his_scale.py --scale B --out data/seed_his_tier_b.sql --summary
+
+# Tier C：365 天压力演练
+python scripts/seed_his_scale.py --scale C --out data/seed_his_tier_c.sql --summary
+
+# 快速单测规模校验
+python scripts/seed_his_scale.py --scale A --days 10 --out data/seed_his_tier_a_10d.sql --summary
+```
+
+生成 SQL 时费用、检查关联、手机号等合成约束由种子脚本固定；幂等加载由 `ON CONFLICT` 与 HIS 事件 seed marker 保证。
+
+---
+
 ## 快速启动
 
 1. 在 PostgreSQL `hospital_ops` 数据库中按顺序执行幂等迁移脚本：
@@ -74,6 +115,7 @@ Oracle 11g / SeaTunnel 2.3.9  ──►  PostgreSQL 17 (ODS / ADS / MDM / HIS)
    - `sql/02_ads_views.sql`
    - `sql/03_mdm_tables.sql`
    - `sql/06_his_tables.sql`
+   - `sql/07_his_clinical_ext.sql`
 2. 运行本地自动化测试（无需 Docker 或虚拟机）：
    ```bash
    python -X utf8 -m unittest discover -s tests -v

@@ -802,6 +802,90 @@
     }
 
     .his-step-index { color: var(--view-accent); font-size: 11px; font-variant-numeric: tabular-nums; flex: 0 0 auto; }
+    .his-dept-group {
+      margin: 8px 2px 2px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      color: var(--his-muted);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .his-dept-group:first-child { margin-top: 0; }
+    .his-dept-group::after { content: ""; flex: 1; height: 1px; background: var(--his-line); }
+    .his-live-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border: 1px solid #d6c8e8;
+      border-left: 4px solid var(--view-accent);
+      border-radius: 10px;
+      background: linear-gradient(135deg, #fbf9fe, #f4eefb);
+    }
+    .his-live-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--his-ink);
+    }
+    .his-live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #2f855a;
+      box-shadow: 0 0 0 3px #2f855a28;
+      margin-right: 6px;
+    }
+    .his-live-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .his-evt-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--his-line);
+      background: var(--his-surface);
+      color: var(--his-ink);
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    .his-evt-pill:hover { border-color: var(--view-accent); background: #f3ecfa; }
+    .his-evt-pill.is-alert { border-color: #d68c9a; background: #fdf2f4; color: #7f2536; }
+    .his-daily-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .his-daily-card {
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--his-line);
+      background: var(--his-surface);
+    }
+    .his-daily-card .lbl { font-size: 11px; color: var(--his-muted); margin-bottom: 4px; }
+    .his-daily-card .val { font-size: 19px; font-weight: 750; color: var(--his-ink); font-variant-numeric: tabular-nums; }
+    .his-daily-card .sub { font-size: 11px; color: var(--his-muted); margin-top: 3px; }
+    .vitals-chart-box {
+      margin: 10px 0;
+      padding: 10px;
+      border: 1px solid var(--his-line);
+      border-radius: 8px;
+      background: var(--his-field);
+    }
     #pageHis .his-step .cnt { margin-left: auto; background: #e8e0f2; color: #544080; padding: 2px 4px; font-size: 10px; white-space: nowrap; }
     #pageHis .his-refresh { margin-top: 4px; min-height: 29px; text-align: center; }
     #hisLoadStatus { font-size: 12px; }
@@ -1064,10 +1148,11 @@
           <div><span>可用床位</span><strong id="biStatusBeds">—</strong></div>
         </div>
         <div class="filters">
-          <button onclick="setRange('2026-12-03','2026-12-09')">近7天</button>
-          <button onclick="setRange('2026-11-25','2026-12-09')">近15天</button>
-          <button onclick="setRange('2026-11-10', todayIso())">全部(含今日HIS)</button>
-          <input type="date" id="startDate" aria-label="统计开始日期" value="2026-11-10" />
+          <button onclick="setRange('2026-12-08', todayIso())">近7天</button>
+          <button onclick="setRange('2026-11-15', todayIso())">近30天</button>
+          <button onclick="setRange('2026-09-16', todayIso())">近90天</button>
+          <button onclick="setRange('2026-06-18', todayIso())">近180天全量</button>
+          <input type="date" id="startDate" aria-label="统计开始日期" value="2026-11-15" />
           <span>至</span>
           <input type="date" id="endDate" aria-label="统计结束日期" value="2026-12-14" />
           <select id="deptSelect" aria-label="统计科室">
@@ -1333,18 +1418,33 @@
 
       <!-- Page 4: Integrated Mini HIS Workstation -->
       <section id="pageHis" class="hidden">
-        <nav class="his-flow" aria-label="六步就诊流程">
-          <button id="hisTabReg" class="his-step active" aria-pressed="true" aria-controls="hisRegPane" onclick="switchHisTab('reg')"><span class="his-step-index" aria-hidden="true">01</span>门诊挂号 <span id="hisCntReg" class="cnt">—</span></button>
-          <button id="hisTabDoc" class="his-step" aria-pressed="false" aria-controls="hisDocPane" onclick="switchHisTab('doc')"><span class="his-step-index" aria-hidden="true">02</span>接诊与处方</button>
-          <button id="hisTabLab" class="his-step" aria-pressed="false" aria-controls="hisLabPane" onclick="switchHisTab('lab')"><span class="his-step-index" aria-hidden="true">03</span>检验回传 <span id="hisCntLab" class="cnt">—</span></button>
-          <button id="hisTabPay" class="his-step" aria-pressed="false" aria-controls="hisPayPane" onclick="switchHisTab('pay')"><span class="his-step-index" aria-hidden="true">04</span>收费与发票 <span id="hisCntPay" class="cnt">—</span></button>
-          <button id="hisTabPharm" class="his-step" aria-pressed="false" aria-controls="hisPharmPane" onclick="switchHisTab('pharm')"><span class="his-step-index" aria-hidden="true">05</span>药房与药库 <span id="hisCntPharm" class="cnt">—</span></button>
-          <button id="hisTabWard" class="his-step" aria-pressed="false" aria-controls="hisWardPane" onclick="switchHisTab('ward')"><span class="his-step-index" aria-hidden="true">06</span>住院与床位 <span id="hisCntWard" class="cnt">—</span></button>
-          <button class="btn-sm his-refresh" onclick="loadHis()">刷新工作站</button>
+        <nav class="his-flow" aria-label="HIS 部门功能导航">
+          <div class="his-dept-group">门诊部</div>
+          <button id="hisTabReg" class="his-step active" aria-pressed="true" aria-controls="hisRegPane" onclick="switchHisTab('reg')"><span class="his-step-index" aria-hidden="true">01</span>挂号与候诊 <span id="hisCntReg" class="cnt">—</span></button>
+          <button id="hisTabDoc" class="his-step" aria-pressed="false" aria-controls="hisDocPane" onclick="switchHisTab('doc')"><span class="his-step-index" aria-hidden="true">02</span>医生工作站 <span id="hisCntDoc" class="cnt">—</span></button>
+          <div class="his-dept-group">医技科</div>
+          <button id="hisTabLab" class="his-step" aria-pressed="false" aria-controls="hisLabPane" onclick="switchHisTab('lab')"><span class="his-step-index" aria-hidden="true">03</span>检验科 (LIS) <span id="hisCntLab" class="cnt">—</span></button>
+          <div class="his-dept-group">财务收费</div>
+          <button id="hisTabPay" class="his-step" aria-pressed="false" aria-controls="hisPayPane" onclick="switchHisTab('pay')"><span class="his-step-index" aria-hidden="true">04</span>收费发票日结 <span id="hisCntPay" class="cnt">—</span></button>
+          <div class="his-dept-group">药学部</div>
+          <button id="hisTabPharm" class="his-step" aria-pressed="false" aria-controls="hisPharmPane" onclick="switchHisTab('pharm')"><span class="his-step-index" aria-hidden="true">05</span>药房退药药库 <span id="hisCntPharm" class="cnt">—</span></button>
+          <div class="his-dept-group">住院与护士站</div>
+          <button id="hisTabWard" class="his-step" aria-pressed="false" aria-controls="hisWardPane" onclick="switchHisTab('ward')"><span class="his-step-index" aria-hidden="true">06</span>病区医嘱三测 <span id="hisCntWard" class="cnt">—</span></button>
+          <button class="btn-sm his-refresh" onclick="loadHis()">立即同步全院</button>
           <p id="hisLoadStatus" class="bed-meta" role="status"></p>
         </nav>
 
         <div class="his-work hidden">
+        <div id="hisLiveBar" class="his-live-bar">
+          <div class="his-live-head">
+            <div><span class="his-live-dot"></span><strong>跨部门实时联动动态</strong> <span style="color:var(--his-muted)">（任意部门变更自动广播至各工作站、多标签页与 BI/CDR，点击即可直达处理）</span></div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span id="hisLiveClock" style="color:var(--his-muted);font-variant-numeric:tabular-nums">实时监听中</span>
+              <button class="btn-sm" style="background:#eee6f5;color:var(--view-accent);padding:3px 8px" onclick="switchPage('bi')">查看 BI 实时营收 →</button>
+            </div>
+          </div>
+          <div id="hisLiveEvents" class="his-live-list"></div>
+        </div>
         <p id="hisMsg" class="his-msg" role="status"></p>
 
         <!-- 1. Outpatient Registration -->
@@ -1393,12 +1493,13 @@
         <!-- 2. Doctor Workstation -->
         <div id="hisDocPane" class="hidden">
           <div id="hisDocAdminBar" class="panel hidden" style="margin-bottom:14px">
-            <h3>🩺 门诊医生接诊台（写诊断 · 查化验回传 · 开电子处方 · 开住院证）</h3>
+            <h3>🩺 门诊医生接诊台（ICD-10 标准诊断 · 协定处方套餐 · 化验回传 · 住院证）</h3>
             <div class="add-box" style="margin-top:10px">
               <label style="color:var(--his-muted);font-size:12px">选择接诊患者：</label>
-              <select id="docRegSel" onchange="renderDocContext()" style="min-width:260px"></select>
-              <input id="docChief" placeholder="主诉" style="width:180px" />
-              <input id="docDiag" placeholder="临床诊断(必填)" style="width:190px" />
+              <select id="docRegSel" onchange="renderDocContext()" style="min-width:240px"></select>
+              <select id="docIcdSel" onchange="applyIcdDiag()" style="min-width:200px" title="ICD-10 标准诊断快选"></select>
+              <input id="docChief" placeholder="主诉" style="width:160px" />
+              <input id="docDiag" placeholder="临床诊断(必填，可从ICD-10快选)" style="width:200px" />
               <label style="color:#805313;font-size:12px;display:inline-flex;align-items:center;gap:4px">
                 <input type="checkbox" id="docNeedAdm" /> 开具住院证
               </label>
@@ -1408,7 +1509,7 @@
 
             <div class="his-grid-2" style="margin-bottom:0">
               <div class="add-box" style="margin-bottom:0">
-                <strong style="color:var(--view-accent);width:100%">🧪 开具检验/检查申请（发往检验科）</strong>
+                <strong style="color:var(--view-accent);width:100%">🧪 开具检验/检查申请（实时发往检验科）</strong>
                 <input id="labItemName" value="血常规 + 生化全套" style="width:170px" />
                 <select id="labExecDept">
                   <option value="D09">D09 检验科</option>
@@ -1419,7 +1520,9 @@
                 <button class="btn-sm" onclick="hisOrderLab()">下达检验单</button>
               </div>
               <div class="add-box" style="margin-bottom:0">
-                <strong style="color:#31684e;width:100%">💊 开具电子处方（发往收费处 &amp; 药房）</strong>
+                <strong style="color:#31684e;width:100%">💊 开具电子处方（支持协定套餐一键带入 &amp; 皮试标记）</strong>
+                <select id="rxPkgSel" style="min-width:200px"></select>
+                <button class="btn-sm" style="background:#7a5ea8" onclick="applyRxPackage()">一键带入协定处方</button>
                 <select id="rxDrugSel" style="min-width:180px"></select>
                 <input id="rxQty" type="number" value="1" min="1" max="20" style="width:60px" />
                 <input id="rxDosage" value="每日1次，每次1片" style="width:140px" />
@@ -1436,7 +1539,7 @@
   <table class="mdm-table" style="margin-top:10px">
                 <thead>
                   <tr>
-                    <th>处方号</th><th>挂号单</th><th>患者 / 科室医生</th><th>药品明细</th>
+                    <th>处方号</th><th>挂号单</th><th>患者 / 科室医生</th><th>药品明细 / 皮试状态</th>
                     <th>处方金额</th><th>缴费 / 发药状态</th>
                   </tr>
                 </thead>
@@ -1449,7 +1552,7 @@
         <!-- 3. LIS Lab Workstation -->
         <div id="hisLabPane" class="hidden">
           <div id="hisLabAdminBar" class="panel hidden" style="margin-bottom:14px">
-            <h3>🧪 检验科 (LIS) 化验结果录入与回传</h3>
+            <h3>🧪 检验科 (LIS) 化验结果录入与危急值实时回传</h3>
             <div class="add-box" style="margin-top:10px;margin-bottom:0">
               <select id="lisLabSel" style="min-width:250px"></select>
               <input id="lisResult" placeholder="检验结果与报告结论(如: 肌钙蛋白I 0.48 ng/mL)" style="width:300px" />
@@ -1478,7 +1581,8 @@
 
         <!-- 4. Cashier & Invoices -->
         <div id="hisPayPane" class="hidden">
-          <div id="hisInvoicePreview" class="invoice-modal hidden"></div>
+          <div id="hisCashierDailyCard" class="his-daily-grid"></div>
+          <div id="hisInvoicePreview" class="invoice-modal hidden" style="margin-bottom:14px"></div>
           <div class="panel" style="margin-bottom:14px">
             <h3>门诊待收费队列</h3>
             <div class="his-table-scroll" tabindex="0" role="region" aria-label="待收费队列">
@@ -1494,7 +1598,7 @@
           </div>
 
           <div class="panel">
-            <h3>门诊发票与退费</h3>
+            <h3>门诊发票与按票退费</h3>
             <div class="his-table-scroll" tabindex="0" role="region" aria-label="门诊发票">
   <table class="mdm-table" style="margin-top:10px">
                 <thead>
@@ -1512,12 +1616,12 @@
         <!-- 5. Pharmacy & Drug Warehouse -->
         <div id="hisPharmPane" class="hidden">
           <div class="panel" style="margin-bottom:14px">
-            <h3>💊 门诊药房待发药队列（仅已缴费处方允许发药并自动扣减药房库存）</h3>
+            <h3>💊 门诊药房发药核对（含抗菌药皮试门禁 &amp; 已发药退药回库冲正）</h3>
             <div class="his-table-scroll" tabindex="0" role="region" aria-label="药房待发药队列">
   <table class="mdm-table" style="margin-top:10px">
                 <thead>
                   <tr>
-                    <th>处方号</th><th>患者 / 科室</th><th>药品与数量</th><th>缴费状态</th><th>发药状态</th><th>操作</th>
+                    <th>处方号</th><th>患者 / 科室</th><th>药品、数量与皮试核对</th><th>缴费状态</th><th>发药状态</th><th>操作</th>
                   </tr>
                 </thead>
                 <tbody id="hisDispenseTbody"></tbody>
@@ -1540,7 +1644,7 @@
             </div>
           </div>
 
-          <div class="his-grid-2">
+          <div class="his-grid-2" style="margin-bottom:14px">
             <div class="panel">
               <h3>📦 全院药品三库存看板（药库 / 门诊药房 / 住院药房）</h3>
               <div class="his-table-scroll" tabindex="0" role="region" aria-label="药品库存">
@@ -1564,9 +1668,21 @@
               </div>
             </div>
           </div>
+
+          <div class="panel">
+            <h3>↩ 门诊已发药退药回库与财务冲正流水</h3>
+            <div class="his-table-scroll" tabindex="0" role="region" aria-label="退药回库流水">
+  <table class="mdm-table" style="margin-top:10px">
+                <thead>
+                  <tr><th>时间</th><th>处方号 / 发票号</th><th>科室</th><th>冲正金额</th><th>退药原因</th><th>操作员</th></tr>
+                </thead>
+                <tbody id="hisReturnTbody"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
 
-        <!-- 6. Inpatient Admission, Deposit & Beds -->
+        <!-- 6. Inpatient Admission, Nurse Station, Ward Orders, Vitals & Transfers -->
         <div id="hisWardPane" class="hidden">
           <div id="hisAdmitAdminBar" class="panel hidden" style="margin-bottom:14px">
             <h3>🛏️ 住院处入院登记 &amp; 预交押金 &amp; 分配床位</h3>
@@ -1582,9 +1698,81 @@
             </div>
           </div>
 
+          <div id="hisBedTransferAdminBar" class="panel hidden" style="margin-bottom:14px">
+            <h3>🔀 病区转床 / 跨科转科（原子释放原床位并同步床位矩阵）</h3>
+            <div class="add-box" style="margin-top:10px;margin-bottom:0">
+              <select id="btAdmSel" style="min-width:210px"></select>
+              <select id="btToDeptSel" onchange="syncTransferBeds()"></select>
+              <select id="btToBedSel" style="min-width:140px"></select>
+              <input id="btReason" placeholder="转床/转科原因(如: 病情稳定转普通床)" style="width:200px" />
+              <button class="btn-sm" style="background:#51466b" onclick="hisTransferBed()">确认转床/转科</button>
+            </div>
+          </div>
+
           <div class="panel" style="margin-bottom:14px">
-            <div class="bed-heading"><h3>病区床位</h3><span id="hisBedSummary" class="bed-meta"></span></div>
+            <div class="bed-heading">
+              <h3>病区床位矩阵</h3>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <select id="bedDeptFilter" onchange="renderBedGrid()" style="min-height:28px;padding:3px 8px;border-radius:6px;border:1px solid #d9cfc4;background:var(--his-surface);color:var(--his-ink);font-size:12px">
+                  <option value="">全部病区</option>
+                </select>
+                <span id="hisBedSummary" class="bed-meta"></span>
+              </div>
+            </div>
             <div id="hisBedGrid" class="bed-grid" style="margin-top:10px"></div>
+          </div>
+
+          <div class="his-grid-2" style="margin-bottom:14px">
+            <div class="panel">
+              <h3>👩‍⚕️ 住院医嘱下达 &amp; 护士站待执行队列</h3>
+              <div id="hisWardOrderAdminBar" class="add-box hidden" style="margin-top:10px;margin-bottom:10px">
+                <select id="woAdmSel" style="min-width:160px"></select>
+                <select id="woTypeSel" onchange="toggleWoType()">
+                  <option value="DRUG">药品医嘱(扣住院药房)</option>
+                  <option value="CURE">护理/治疗医嘱</option>
+                  <option value="LAB">床旁检验医嘱</option>
+                </select>
+                <select id="woDrugSel" style="min-width:150px"></select>
+                <input id="woItemName" placeholder="诊疗/检验项目名" class="hidden" style="width:140px" />
+                <input id="woQty" type="number" value="1" min="1" max="50" style="width:58px" title="数量" />
+                <input id="woFee" type="number" value="100" min="0" class="hidden" style="width:74px" title="费用" />
+                <input id="woDosage" value="按住院护理规范执行" style="width:130px" />
+                <button class="btn-sm" onclick="hisCreateWardOrder()">下达医嘱</button>
+              </div>
+              <div class="his-table-scroll" tabindex="0" role="region" aria-label="护士站待执行医嘱">
+  <table class="mdm-table">
+                  <thead>
+                    <tr><th>住院号 / 患者</th><th>医嘱内容</th><th>费用</th><th>状态</th><th>操作</th></tr>
+                  </thead>
+                  <tbody id="hisWardOrdersTbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h3>📈 生命体征简易三测单（体温 / 血压 / 心率）</h3>
+              <div class="add-box" style="margin-top:10px;margin-bottom:8px">
+                <label style="font-size:12px;color:var(--his-muted)">查看患者：</label>
+                <select id="vitalAdmSel" onchange="renderVitalsChart()" style="min-width:200px"></select>
+              </div>
+              <div id="hisVitalsChart" class="vitals-chart-box"></div>
+              <div id="hisVitalsAdminBar" class="add-box hidden" style="margin-bottom:10px">
+                <input id="vtTemp" type="number" step="0.1" value="36.8" min="34" max="43" style="width:72px" title="体温℃" placeholder="体温℃" />
+                <input id="vtSbp" type="number" value="126" min="50" max="260" style="width:72px" title="收缩压" placeholder="收缩压" />
+                <input id="vtDbp" type="number" value="78" min="30" max="160" style="width:72px" title="舒张压" placeholder="舒张压" />
+                <input id="vtHr" type="number" value="76" min="30" max="220" style="width:70px" title="心率" placeholder="心率" />
+                <input id="vtNote" placeholder="护理备注" style="width:120px" />
+                <button class="btn-sm" style="background:#31684e" onclick="hisRecordVitals()">录入三测单</button>
+              </div>
+              <div class="his-table-scroll" tabindex="0" role="region" aria-label="生命体征记录">
+  <table class="mdm-table">
+                  <thead>
+                    <tr><th>时间</th><th>体温</th><th>血压</th><th>心率</th><th>备注</th></tr>
+                  </thead>
+                  <tbody id="hisVitalsTbody"></tbody>
+                </table>
+              </div>
+            </div>
           </div>
 
           <div class="panel" style="margin-bottom:14px">
@@ -1602,15 +1790,28 @@
             </div>
           </div>
 
-          <div class="panel">
-            <h3>💰 住院押金与结算流水</h3>
-            <div class="his-table-scroll" tabindex="0" role="region" aria-label="住院押金流水">
+          <div class="his-grid-2">
+            <div class="panel">
+              <h3>💰 住院押金与记账流水</h3>
+              <div class="his-table-scroll" tabindex="0" role="region" aria-label="住院押金流水">
   <table class="mdm-table" style="margin-top:10px">
-                <thead>
-                  <tr><th>时间</th><th>住院号</th><th>类型</th><th>金额</th><th>说明</th></tr>
-                </thead>
-                <tbody id="hisDepLogTbody"></tbody>
-              </table>
+                  <thead>
+                    <tr><th>时间</th><th>住院号</th><th>类型</th><th>金额</th><th>说明</th></tr>
+                  </thead>
+                  <tbody id="hisDepLogTbody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="panel">
+              <h3>🔀 病区转床 / 转科流转记录</h3>
+              <div class="his-table-scroll" tabindex="0" role="region" aria-label="转床转科流水">
+  <table class="mdm-table" style="margin-top:10px">
+                  <thead>
+                    <tr><th>时间</th><th>住院号 / 患者</th><th>原床位 → 新床位</th><th>原因</th></tr>
+                  </thead>
+                  <tbody id="hisBedTransferTbody"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
@@ -1625,13 +1826,43 @@
     const todayIso = () => {
       const d = new Date();
       const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-      return iso > '2026-12-09' ? iso : '2026-12-09';
+      return iso > '2026-12-14' ? iso : '2026-12-14';
     };
     let currentUser = null;
     let currentPage = 'bi';
     let currentHisTab = 'reg';
     let hisCache = null;
     let rxDraft = [];
+    let hisPollTimer = null;
+    let liveChannel = null;
+    try {
+      liveChannel = new BroadcastChannel('hospital-ops-live');
+      liveChannel.onmessage = (ev) => {
+        if (!currentUser || !ev || !ev.data || ev.data.type !== 'HIS_MUTATED') return;
+        if (currentPage === 'his') {
+          loadHis(true);
+          setHisMsg('⚡ 实时联动：收到 [' + (ev.data.label || '关联部门') + '] 最新变更，当前工作站已自动同步');
+        } else if (currentPage === 'bi') {
+          loadData(false);
+          loadBiStatus();
+        } else if (currentPage === 'cdr') {
+          loadCdrAssets();
+        } else if (currentPage === 'mdm') {
+          loadMdm();
+        }
+      };
+    } catch { liveChannel = null; }
+    function broadcastLiveUpdate(label) {
+      try { if (liveChannel) liveChannel.postMessage({ type: 'HIS_MUTATED', label, ts: Date.now() }); } catch {}
+    }
+    function ensureLivePolling() {
+      if (hisPollTimer) return;
+      hisPollTimer = setInterval(() => {
+        if (!currentUser || document.hidden) return;
+        if (currentPage === 'his') loadHis(true);
+        else if (currentPage === 'bi') loadBiStatus();
+      }, 10000);
+    }
     let cDaily, cDept, cExam, cPay;
     let biRequest = 0;
     const biColors = { teal: '#63e8d7', mint: '#78ddb3', violet: '#a5aaff', blue: '#77b1fc', text: '#b3c4df', grid: '#293b57' };
@@ -1814,6 +2045,7 @@
     }
 
     function showLogin() {
+      if (hisPollTimer) { clearInterval(hisPollTimer); hisPollTimer = null; }
       currentUser = null;
       hisCache = null;
       rxDraft = [];
@@ -2267,21 +2499,140 @@
     };
     const INS_NAME = { '01': '职工医保(70%)', '02': '居民医保(55%)', '03': '全自费' };
     const TF_NAME = { PROCURE_IN: '药库采购入库', TO_OP_PHARMACY: '药库→门诊药房', TO_IP_PHARMACY: '药库→住院药房' };
-    const DEP_NAME = { DEPOSIT: '预交/补缴押金', DRUG_CHARGE: '住院发药记账', BED_FEE: '床位费结算', SETTLE_REFUND: '出院退押金', SETTLE_PAY: '出院补缴' };
+    const DEP_NAME = { DEPOSIT: '预交/补缴押金', DRUG_CHARGE: '住院发药记账', ORDER_CHARGE: '住院医嘱记账', BED_FEE: '床位费结算', SETTLE_REFUND: '出院退押金', SETTLE_PAY: '出院补缴' };
+    const MOD_NAME = { reg: '门诊挂号', doc: '医生站', lab: '检验科', pay: '收费处', pharm: '药学部', ward: '病区/护士站', bi: 'BI驾驶舱', his: 'HIS全院' };
+    const SKIN_TAG = {
+      PENDING: '<span class="tag warn">待皮试</span>',
+      NEGATIVE: '<span class="tag on">皮试阴性✓</span>',
+      POSITIVE: '<span class="tag off">皮试阳性✖禁发</span>',
+    };
 
-    async function hisPost(url, payload) {
+    async function hisPost(url, payload, liveLabel = '') {
       const res = await fetch(url, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
       });
       const data = await res.json();
       if (!res.ok) { setHisMsg('❌ ' + (data.error || '操作失败'), false); return null; }
+      broadcastLiveUpdate(liveLabel || MOD_NAME[currentHisTab] || 'HIS');
+      loadBiStatus();
       return data;
     }
 
-    async function loadHis() {
+    function jumpFromEvent(targetMod) {
+      if (targetMod === 'bi') { switchPage('bi'); return; }
+      if (['reg', 'doc', 'lab', 'pay', 'pharm', 'ward'].includes(targetMod)) {
+        switchHisTab(targetMod);
+        loadHis(true);
+      }
+    }
+
+    function renderLiveEvents(events) {
+      const box = document.getElementById('hisLiveEvents');
+      const now = new Date();
+      document.getElementById('hisLiveClock').textContent = '已同步 ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ':' + String(now.getSeconds()).padStart(2, '0');
+      if (!events || !events.length) {
+        box.innerHTML = '<span style="font-size:12px;color:var(--his-muted)">暂无最新跨部门动态</span>';
+        return;
+      }
+      box.innerHTML = events.slice(0, 6).map(ev => {
+        const src = MOD_NAME[ev.source_module] || ev.source_module;
+        const tgt = MOD_NAME[ev.target_module] || ev.target_module;
+        const alertCls = ev.is_alert ? 'is-alert' : '';
+        return `<button type="button" class="his-evt-pill ${alertCls}" onclick="jumpFromEvent('${ev.target_module}')" title="点击直达 ${tgt}">
+          <span class="tag ${ev.is_alert ? 'off' : 'info'}" style="font-size:10px">${src}→${tgt}</span>
+          <span>${ev.summary}</span>
+          <span style="color:var(--his-muted);font-size:10px">${ev.created_at}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function renderCashierDaily(cd, masked) {
+      const box = document.getElementById('hisCashierDailyCard');
+      if (masked || !cd) {
+        box.innerHTML = `<div class="his-daily-card"><div class="lbl">收费员日结汇总</div><div class="val" style="font-size:15px;color:var(--his-muted)">${masked ? '访客权限已隐藏财务日结数据' : '暂无日结数据'}</div></div>`;
+        return;
+      }
+      const net = Number(cd.gross_amount || 0);
+      const revLoss = Number(cd.refund_amount || 0) + Number(cd.return_amount || 0);
+      box.innerHTML = `
+        <div class="his-daily-card"><div class="lbl">今日有效实收 (${cd.biz_date})</div><div class="val" style="color:#31684e">¥${fmt(net)}</div><div class="sub">有效发票 ${cd.paid_count || 0} 张</div></div>
+        <div class="his-daily-card"><div class="lbl">今日医保统筹</div><div class="val" style="color:var(--view-accent)">¥${fmt(cd.insurance_amount)}</div><div class="sub">自动按医保比例拆分</div></div>
+        <div class="his-daily-card"><div class="lbl">今日个人自付</div><div class="val">¥${fmt(cd.self_pay_amount)}</div><div class="sub">扫码 / 现金实收</div></div>
+        <div class="his-daily-card"><div class="lbl">今日退费 / 退药冲正</div><div class="val" style="color:#913949">¥${fmt(revLoss)}</div><div class="sub">退票 ${cd.refund_count || 0} 笔 · 退药 ${cd.return_count || 0} 笔</div></div>
+      `;
+    }
+
+    function renderBedGrid() {
+      if (!hisCache) return;
+      const masked = !!hisCache.masked;
+      const filterDept = document.getElementById('bedDeptFilter').value;
+      const allBeds = hisCache.beds || [];
+      const beds = filterDept ? allBeds.filter(b => b.dept_code === filterDept) : allBeds;
+      const bedStatus = {
+        EMPTY: ['empty', 'on', '空闲'],
+        OCCUPIED: ['occupied', 'info', '在院'],
+        MAINTENANCE: ['maintenance', 'warn', '维护'],
+      };
+      document.getElementById('hisBedSummary').textContent = Object.entries(bedStatus).map(([state, [, , label]]) =>
+        beds.filter(b => b.status === state).length + ' ' + label
+      ).join(' · ') + '（共 ' + beds.length + ' 床）';
+      document.getElementById('hisBedGrid').innerHTML = beds.map(b => {
+        const [card, tag, label] = bedStatus[b.status] || ['', 'info', '状态未知'];
+        return `<div class="bed-card ${card}">
+          <div class="bed-heading"><strong>${b.bed_no}</strong><span class="tag ${tag}">${label}</span></div>
+          <div class="bed-meta">${b.ward_name} · ${masked ? '床位费已脱敏' : '¥' + fmt(b.bed_fee_per_day) + ' / 日'}</div>
+          <div class="bed-meta">${b.status === 'EMPTY' ? '可分配' : b.current_adm_no || '暂不可分配'}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderVitalsChart() {
+      if (!hisCache) return;
+      const admNo = document.getElementById('vitalAdmSel').value;
+      const rows = (hisCache.vitals || []).filter(v => !admNo || v.adm_no === admNo);
+      const chartBox = document.getElementById('hisVitalsChart');
+      const ordered = [...rows].reverse().slice(-10);
+      if (!ordered.length) {
+        chartBox.innerHTML = '<div style="font-size:12px;color:var(--his-muted)">该在院患者暂无三测单记录</div>';
+      } else {
+        const w = 460, h = 110, padL = 32, padR = 14, padT = 14, padB = 22;
+        const n = ordered.length;
+        const xAt = i => padL + (n === 1 ? (w - padL - padR) / 2 : i * (w - padL - padR) / (n - 1));
+        const yTemp = t => padT + (40.5 - Math.min(40.5, Math.max(35.5, Number(t)))) / 5.0 * (h - padT - padB);
+        const yHr = hr => padT + (140 - Math.min(140, Math.max(50, Number(hr)))) / 90.0 * (h - padT - padB);
+        const tempPts = ordered.map((v, i) => `${xAt(i).toFixed(1)},${yTemp(v.temperature).toFixed(1)}`).join(' ');
+        const hrPts = ordered.map((v, i) => `${xAt(i).toFixed(1)},${yHr(v.heart_rate).toFixed(1)}`).join(' ');
+        const latest = ordered[ordered.length - 1];
+        const tempDots = ordered.map((v, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yTemp(v.temperature).toFixed(1)}" r="3.2" fill="${Number(v.temperature) >= 38.0 ? '#913949' : '#654c96'}"><title>${v.recorded_at} 体温 ${v.temperature}℃</title></circle>`).join('');
+        const hrDots = ordered.map((v, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yHr(v.heart_rate).toFixed(1)}" r="2.8" fill="#31684e"><title>${v.recorded_at} 心率 ${v.heart_rate}次/分</title></circle>`).join('');
+        const xLabels = ordered.map((v, i) => (i === 0 || i === n - 1 || i === Math.floor(n / 2)) ? `<text x="${xAt(i).toFixed(1)}" y="${h - 4}" text-anchor="middle" font-size="9" fill="#6f657e">${v.recorded_at.slice(6)}</text>` : '').join('');
+        chartBox.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:6px;flex-wrap:wrap;gap:6px">
+            <span><strong style="color:#654c96">● 体温</strong> ${latest.temperature}℃ · <strong style="color:#31684e">● 心率</strong> ${latest.heart_rate}次/分 · <strong>血压</strong> ${latest.systolic_bp}/${latest.diastolic_bp} mmHg</span>
+            <span style="color:var(--his-muted)">最近 ${ordered.length} 次趋势</span>
+          </div>
+          <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:110px;display:block" aria-label="生命体征三测趋势图">
+            <line x1="${padL}" y1="${yTemp(37.3).toFixed(1)}" x2="${w - padR}" y2="${yTemp(37.3).toFixed(1)}" stroke="#d68c9a" stroke-dasharray="3,3" stroke-width="1"/>
+            <text x="4" y="${yTemp(37.3).toFixed(1)}" font-size="9" fill="#913949">37.3℃</text>
+            <polyline fill="none" stroke="#654c96" stroke-width="2" points="${tempPts}"/>
+            <polyline fill="none" stroke="#31684e" stroke-width="1.6" stroke-dasharray="4,2" points="${hrPts}"/>
+            ${tempDots}${hrDots}${xLabels}
+          </svg>`;
+      }
+      document.getElementById('hisVitalsTbody').innerHTML = rows.slice(0, 8).map(v => `<tr>
+        <td style="color:var(--his-muted)">${v.recorded_at}</td>
+        <td style="color:${Number(v.temperature) >= 38.0 ? '#913949' : 'var(--his-ink)'};font-weight:600">${v.temperature}℃</td>
+        <td>${v.systolic_bp}/${v.diastolic_bp}</td>
+        <td>${v.heart_rate}</td>
+        <td style="color:var(--his-muted)">${v.note || '-'}</td>
+      </tr>`).join('') || '<tr><td colspan="5" style="color:var(--his-muted)">暂无体征记录</td></tr>';
+    }
+
+    async function loadHis(silent = false) {
+      ensureLivePolling();
       const user = currentUser;
       const status = document.getElementById('hisLoadStatus');
-      status.textContent = '更新中…';
+      if (!silent) status.textContent = '更新中…';
       let d;
       try {
         const res = await fetch('/api/his/dashboard');
@@ -2290,42 +2641,79 @@
         if (!res.ok) throw new Error('工作站暂不可用');
         d = await res.json();
       } catch {
-        if (currentUser === user) status.textContent = '加载失败，请刷新。';
+        if (currentUser === user && !silent) status.textContent = '加载失败，请刷新。';
         return;
       }
       if (currentUser !== user) return;
       status.textContent = '';
+
+      // Preserve user dropdown selections across background/live refreshes
+      const prevSel = {};
+      ['regPtSel', 'regDeptSel', 'docRegSel', 'admDeptSel', 'bedDeptFilter', 'btAdmSel', 'btToDeptSel', 'woAdmSel', 'vitalAdmSel'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.value) prevSel[id] = el.value;
+      });
+
       hisCache = d;
       const canEdit = !!d.can_edit;
       const masked = !!d.masked;
-      ['hisRegAdminBar', 'hisDocAdminBar', 'hisLabAdminBar', 'hisWarehouseAdminBar', 'hisAdmitAdminBar'].forEach(id => {
-        document.getElementById(id).classList.toggle('hidden', !canEdit);
+      ['hisRegAdminBar', 'hisDocAdminBar', 'hisLabAdminBar', 'hisWarehouseAdminBar', 'hisAdmitAdminBar', 'hisBedTransferAdminBar', 'hisWardOrderAdminBar', 'hisVitalsAdminBar'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !canEdit);
       });
 
       const s = d.summary || {};
       document.getElementById('hisCntReg').textContent = s.waiting_count || 0;
+      document.getElementById('hisCntDoc').textContent = (s.critical_labs ? '⚠' + s.critical_labs : (s.waiting_count || 0));
       document.getElementById('hisCntLab').textContent = s.pending_labs || 0;
       document.getElementById('hisCntPay').textContent = s.to_pay_count || 0;
       document.getElementById('hisCntPharm').textContent = (s.to_dispense_count || 0) + (s.low_stock_drugs ? '·⚠' + s.low_stock_drugs : '');
-      document.getElementById('hisCntWard').textContent = (s.occupied_beds || 0) + '/' + (s.total_beds || 0);
+      document.getElementById('hisCntWard').textContent = (s.occupied_beds || 0) + '/' + (s.total_beds || 0) + (s.pending_ward_orders ? '·待' + s.pending_ward_orders : '');
+
+      renderLiveEvents(d.live_events || []);
+      renderCashierDaily(d.cashier_daily_summary, masked);
 
       // Populate dropdowns
       const clinicalDepts = (d.departments || []).filter(x => x.dept_type === '临床');
       document.getElementById('regPtSel').innerHTML = (d.patients || []).map(p => `<option value="${p.raw_hzbh}">${p.hzbh} ${p.patient_name} (${INS_NAME[p.insurance_type] || p.insurance_type})</option>`).join('');
       document.getElementById('admPtSel').innerHTML = document.getElementById('regPtSel').innerHTML;
-      document.getElementById('regDeptSel').innerHTML = clinicalDepts.map(x => `<option value="${x.dept_code}">${x.dept_code} ${x.dept_name}</option>`).join('');
-      document.getElementById('admDeptSel').innerHTML = document.getElementById('regDeptSel').innerHTML;
+      const deptOpts = clinicalDepts.map(x => `<option value="${x.dept_code}">${x.dept_code} ${x.dept_name}</option>`).join('');
+      document.getElementById('regDeptSel').innerHTML = deptOpts;
+      document.getElementById('admDeptSel').innerHTML = deptOpts;
+      document.getElementById('btToDeptSel').innerHTML = deptOpts;
+      document.getElementById('bedDeptFilter').innerHTML = '<option value="">全部病区</option>' + deptOpts;
+
+      if (prevSel.regPtSel) document.getElementById('regPtSel').value = prevSel.regPtSel;
+      if (prevSel.regDeptSel) document.getElementById('regDeptSel').value = prevSel.regDeptSel;
+      if (prevSel.admDeptSel) document.getElementById('admDeptSel').value = prevSel.admDeptSel;
+      if (prevSel.btToDeptSel) document.getElementById('btToDeptSel').value = prevSel.btToDeptSel;
+      if (prevSel.bedDeptFilter) document.getElementById('bedDeptFilter').value = prevSel.bedDeptFilter;
+
       syncRegDoctors();
       syncAdmBedsAndDocs();
+      syncTransferBeds();
 
       const activeRegs = (d.registrations || []).filter(r => !['DONE', 'CANCELLED', 'ADMITTED'].includes(r.status));
       document.getElementById('docRegSel').innerHTML = (activeRegs.length ? activeRegs : (d.registrations || [])).map(r =>
         `<option value="${r.reg_no}">${r.reg_no} | ${r.patient_name}(${r.dept_name}) [${(HIS_STATUS_MAP[r.status] || ['', r.status])[1]}]</option>`
       ).join('');
-      renderDocContext();
+      if (prevSel.docRegSel && Array.from(document.getElementById('docRegSel').options).some(o => o.value === prevSel.docRegSel)) {
+        document.getElementById('docRegSel').value = prevSel.docRegSel;
+      }
+
+      document.getElementById('docIcdSel').innerHTML = '<option value="">-- ICD-10 标准诊断快选 --</option>' +
+        (d.icd_dict || []).map(ic => `<option value="${ic.icd_code} ${ic.icd_name}">[${ic.dept_code}] ${ic.icd_code} ${ic.icd_name}</option>`).join('');
+
+      document.getElementById('rxPkgSel').innerHTML = '<option value="">-- 选择协定处方套餐 --</option>' +
+        (d.rx_packages || []).map(pk => `<option value="${pk.pkg_code}">[${pk.dept_code}] ${pk.pkg_name}</option>`).join('');
+
+      if (!silent) renderDocContext();
 
       document.getElementById('rxDrugSel').innerHTML = (d.drugs || []).map(dr =>
-        `<option value="${dr.drug_code}">${dr.drug_name} (${dr.spec} · ¥${dr.unit_price == null ? '--' : fmt(dr.unit_price)} · 门诊余${dr.op_pharmacy_stock})</option>`
+        `<option value="${dr.drug_code}">${dr.drug_name}${dr.skin_test_required ? '[需皮试]' : ''} (${dr.spec} · ¥${dr.unit_price == null ? '--' : fmt(dr.unit_price)} · 门诊余${dr.op_pharmacy_stock})</option>`
+      ).join('');
+      document.getElementById('woDrugSel').innerHTML = (d.drugs || []).map(dr =>
+        `<option value="${dr.drug_code}">${dr.drug_name} (住院余${dr.ip_pharmacy_stock} · ¥${dr.unit_price == null ? '--' : fmt(dr.unit_price)})</option>`
       ).join('');
       document.getElementById('tfDrugSel').innerHTML = (d.drugs || []).map(dr =>
         `<option value="${dr.drug_code}">${dr.drug_code} ${dr.drug_name} (库${dr.warehouse_stock}/门${dr.op_pharmacy_stock}/住${dr.ip_pharmacy_stock})</option>`
@@ -2339,6 +2727,15 @@
       const admOrders = (d.registrations || []).filter(r => r.need_admission === 1 && r.status !== 'ADMITTED' && r.status !== 'CANCELLED');
       document.getElementById('admOrderSel').innerHTML = '<option value="">-- 从住院证快速带入(可选) --</option>' +
         admOrders.map(r => `<option value="${r.reg_no}">住院证: ${r.patient_name} (${r.dept_name} · ${r.diagnosis})</option>`).join('');
+
+      const activeAdms = (d.admissions || []).filter(a => a.status === 'ADMITTED');
+      const admOpts = activeAdms.map(a => `<option value="${a.adm_no}">${a.adm_no} | ${a.patient_name} (${a.dept_name}·${a.bed_no})</option>`).join('') || '<option value="">暂无在院患者</option>';
+      document.getElementById('btAdmSel').innerHTML = admOpts;
+      document.getElementById('woAdmSel').innerHTML = admOpts;
+      document.getElementById('vitalAdmSel').innerHTML = admOpts;
+      if (prevSel.btAdmSel && activeAdms.some(a => a.adm_no === prevSel.btAdmSel)) document.getElementById('btAdmSel').value = prevSel.btAdmSel;
+      if (prevSel.woAdmSel && activeAdms.some(a => a.adm_no === prevSel.woAdmSel)) document.getElementById('woAdmSel').value = prevSel.woAdmSel;
+      if (prevSel.vitalAdmSel && activeAdms.some(a => a.adm_no === prevSel.vitalAdmSel)) document.getElementById('vitalAdmSel').value = prevSel.vitalAdmSel;
 
       // 1. Registrations table
       document.getElementById('hisRegTbody').innerHTML = (d.registrations || []).map(r => {
@@ -2360,14 +2757,17 @@
 
       // 2. Prescriptions table
       document.getElementById('hisRxTbody').innerHTML = (d.prescriptions || []).map(p => {
-        const itemStr = (p.items || []).map(it => `${it.drug_name}×${it.quantity} (${it.dosage})`).join('<br>');
+        const itemStr = (p.items || []).map(it => {
+          const st = it.skin_test_required ? ' ' + (SKIN_TAG[it.skin_test_result] || SKIN_TAG.PENDING) : '';
+          return `${it.drug_name}×${it.quantity} (${it.dosage})${st}`;
+        }).join('<br>');
         return `<tr>
           <td><code>${p.rx_no}</code></td>
           <td><code>${p.reg_no}</code></td>
           <td>${p.patient_name} · ${p.dept_name}/${p.doctor_name}</td>
           <td style="font-size:12px">${itemStr || '-'}</td>
           <td>${masked ? '已脱敏' : '¥' + fmt(p.total_amount)}</td>
-          <td><span class="tag ${p.pay_status === 'PAID' ? 'on' : 'warn'}">${p.pay_status}</span> <span class="tag ${p.dispense_status === 'DISPENSED' ? 'on' : 'info'}">${p.dispense_status}</span></td>
+          <td><span class="tag ${p.pay_status === 'PAID' ? 'on' : (p.pay_status === 'REFUNDED' ? 'off' : 'warn')}">${p.pay_status}</span> <span class="tag ${p.dispense_status === 'DISPENSED' ? 'on' : (p.dispense_status === 'RETURNED' ? 'off' : 'info')}">${p.dispense_status}</span></td>
         </tr>`;
       }).join('');
 
@@ -2402,23 +2802,40 @@
         <td>${canEdit && i.status === 'PAID' ? `<button class="btn-sm" style="background:#913949" onclick="hisRefundInvoice('${i.invoice_no}')">退费</button>` : '-'}</td>
       </tr>`).join('') : `<tr><td colspan="7" style="color:var(--his-muted)">${masked ? '访客权限已隐藏财务与发票明细' : '暂无发票记录'}</td></tr>`;
 
-      // 5. Pharmacy & Warehouse
+      // 5. Pharmacy, Skin Test, Return-to-Stock & Warehouse
       document.getElementById('hisDispenseTbody').innerHTML = (d.prescriptions || []).map(p => {
-        const items = (p.items || []).map(it => `${it.drug_name}×${it.quantity}`).join('、');
-        const btn = canEdit && p.pay_status === 'PAID' && p.dispense_status === 'PENDING'
-          ? `<button class="btn-sm" style="background:#31684e" onclick="hisDispense('${p.rx_no}')">核对发药</button>` : '-';
+        const itemsHtml = (p.items || []).map(it => {
+          let stHtml = '';
+          if (it.skin_test_required) {
+            stHtml = ' ' + (SKIN_TAG[it.skin_test_result] || SKIN_TAG.PENDING);
+            if (canEdit && p.dispense_status === 'PENDING') {
+              stHtml += ` <button class="btn-sm" style="background:#31684e;padding:2px 6px;font-size:11px" onclick="hisSkinTest(${it.item_id},'NEGATIVE')">阴性(-)</button>`
+                + ` <button class="btn-sm" style="background:#913949;padding:2px 6px;font-size:11px" onclick="hisSkinTest(${it.item_id},'POSITIVE')">阳性(+)</button>`;
+            }
+          }
+          return `<div>${it.drug_name}×${it.quantity}${stHtml}</div>`;
+        }).join('');
+        const skinBlocked = (p.items || []).some(it => it.skin_test_required && it.skin_test_result !== 'NEGATIVE');
+        let btn = '-';
+        if (canEdit && p.pay_status === 'PAID' && p.dispense_status === 'PENDING') {
+          btn = skinBlocked
+            ? '<span class="tag off">需先核对皮试阴性</span>'
+            : `<button class="btn-sm" style="background:#31684e" onclick="hisDispense('${p.rx_no}')">核对发药</button>`;
+        } else if (canEdit && p.pay_status === 'PAID' && p.dispense_status === 'DISPENSED') {
+          btn = `<button class="btn-sm" style="background:#913949" onclick="hisReturnDrug('${p.rx_no}')">退药回库</button>`;
+        }
         return `<tr>
           <td><code>${p.rx_no}</code></td>
           <td>${p.patient_name} (${p.dept_name})</td>
-          <td>${items}</td>
-          <td><span class="tag ${p.pay_status === 'PAID' ? 'on' : 'warn'}">${p.pay_status}</span></td>
-          <td><span class="tag ${p.dispense_status === 'DISPENSED' ? 'on' : 'info'}">${p.dispense_status}</span></td>
+          <td style="font-size:12px">${itemsHtml}</td>
+          <td><span class="tag ${p.pay_status === 'PAID' ? 'on' : (p.pay_status === 'REFUNDED' ? 'off' : 'warn')}">${p.pay_status}</span></td>
+          <td><span class="tag ${p.dispense_status === 'DISPENSED' ? 'on' : (p.dispense_status === 'RETURNED' ? 'off' : 'info')}">${p.dispense_status}</span></td>
           <td>${btn}</td>
         </tr>`;
       }).join('');
 
       document.getElementById('hisDrugTbody').innerHTML = (d.drugs || []).map(dr => `<tr>
-        <td><code>${dr.drug_code}</code> <strong>${dr.drug_name}</strong><div style="font-size:11px;color:var(--his-muted)">${dr.spec} · ${dr.category}</div></td>
+        <td><code>${dr.drug_code}</code> <strong>${dr.drug_name}</strong>${dr.skin_test_required ? ' <span class="tag warn">需皮试</span>' : ''}<div style="font-size:11px;color:var(--his-muted)">${dr.spec} · ${dr.category}</div></td>
         <td>${masked ? '已脱敏' : '¥' + fmt(dr.unit_price)}</td>
         <td><strong>${dr.warehouse_stock}</strong> ${dr.unit}</td>
         <td style="color:${dr.op_pharmacy_stock < dr.min_stock_alert ? '#913949' : '#31684e'}"><strong>${dr.op_pharmacy_stock}</strong></td>
@@ -2434,28 +2851,36 @@
         <td style="color:var(--his-muted)">${t.note}</td>
       </tr>`).join('') : `<tr><td colspan="5" style="color:var(--his-muted)">${masked ? '访客权限不展示调拨流水' : '暂无调拨记录'}</td></tr>`;
 
-      // 6. Ward beds & Admissions
-      const beds = d.beds || [];
-      const bedStatus = {
-        EMPTY: ['empty', 'on', '空闲'],
-        OCCUPIED: ['occupied', 'info', '在院'],
-        MAINTENANCE: ['maintenance', 'warn', '维护'],
-      };
-      document.getElementById('hisBedSummary').textContent = Object.entries(bedStatus).map(([state, [, , label]]) =>
-        beds.filter(b => b.status === state).length + ' ' + label
-      ).join(' · ');
-      document.getElementById('hisBedGrid').innerHTML = beds.map(b => {
-        const [card, tag, label] = bedStatus[b.status] || ['', 'info', '状态未知'];
-        return `<div class="bed-card ${card}">
-          <div class="bed-heading"><strong>${b.bed_no}</strong><span class="tag ${tag}">${label}</span></div>
-          <div class="bed-meta">${b.ward_name} · ${masked ? '床位费已脱敏' : '¥' + fmt(b.bed_fee_per_day) + ' / 日'}</div>
-          <div class="bed-meta">${b.status === 'EMPTY' ? '可分配' : b.current_adm_no || '暂不可分配'}</div>
-        </div>`;
-      }).join('');
+      document.getElementById('hisReturnTbody').innerHTML = (d.drug_returns || []).length ? (d.drug_returns || []).map(rt => `<tr>
+        <td style="color:var(--his-muted)">${rt.created_at}</td>
+        <td><code>${rt.rx_no}</code><div style="font-size:11px;color:var(--his-muted)">${rt.invoice_no || '-'}</div></td>
+        <td>${rt.dept_name}</td>
+        <td style="color:#913949;font-weight:700">¥${fmt(rt.refund_amount)}</td>
+        <td>${rt.reason}</td>
+        <td>${rt.operator}</td>
+      </tr>`).join('') : `<tr><td colspan="6" style="color:var(--his-muted)">${masked ? '访客权限已隐藏退药与冲正流水' : '暂无退药回库记录'}</td></tr>`;
+
+      // 6. Ward beds, Nurse Orders, Vitals, Admissions & Transfers
+      renderBedGrid();
+      renderVitalsChart();
+
+      document.getElementById('hisWardOrdersTbody').innerHTML = (d.ward_orders || []).length ? (d.ward_orders || []).map(o => {
+        const opBtn = canEdit && o.status === 'PENDING'
+          ? `<button class="btn-sm" style="background:#31684e" onclick="hisExecuteWardOrder('${o.order_id}')">护士执行记账</button>`
+          : (o.nurse_operator ? `<span style="font-size:11px;color:var(--his-muted)">${o.nurse_operator} ${o.executed_at}</span>` : '-');
+        return `<tr>
+          <td><code>${o.adm_no}</code><div style="font-size:11px;color:var(--his-muted)">${o.patient_name} · ${o.dept_name}</div></td>
+          <td><span class="tag info">${o.order_type}</span> <strong>${o.item_name}</strong>×${o.quantity}<div style="font-size:11px;color:var(--his-muted)">${o.dosage}</div></td>
+          <td>${masked ? '已脱敏' : '¥' + fmt(o.fee)}</td>
+          <td><span class="tag ${o.status === 'EXECUTED' ? 'on' : 'warn'}">${o.status === 'EXECUTED' ? '已执行' : '待执行'}</span></td>
+          <td>${opBtn}</td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="5" style="color:var(--his-muted)">暂无住院医嘱</td></tr>';
 
       document.getElementById('hisAdmTbody').innerHTML = (d.admissions || []).map(a => {
         const ops = canEdit && a.status === 'ADMITTED'
           ? `<button class="btn-sm" onclick="hisAddDeposit('${a.adm_no}')">+押金</button>
+             <button class="btn-sm" style="background:#51466b" onclick="prefillBedTransfer('${a.adm_no}')">转床/科</button>
              <button class="btn-sm" onclick="hisIpDrug('${a.adm_no}')">住院发药</button>
              <button class="btn-sm" style="background:#31684e" onclick="hisDischarge('${a.adm_no}')">出院结算</button>`
           : (a.ods_zylsh ? `<code>${a.ods_zylsh}</code>` : '-');
@@ -2477,6 +2902,14 @@
         <td><strong>¥${fmt(l.amount)}</strong></td>
         <td style="color:var(--his-muted)">${l.note}</td>
       </tr>`).join('') : `<tr><td colspan="5" style="color:var(--his-muted)">${masked ? '访客权限已隐藏押金与结算流水' : '暂无流水'}</td></tr>`;
+
+      document.getElementById('hisBedTransferTbody').innerHTML = (d.bed_transfers || []).length ? (d.bed_transfers || []).map(bt => `<tr>
+        <td style="color:var(--his-muted)">${bt.created_at}</td>
+        <td><code>${bt.adm_no}</code> · ${bt.patient_name}</td>
+        <td><strong>${bt.from_bed_no}</strong> → <strong style="color:var(--view-accent)">${bt.to_bed_no}</strong></td>
+        <td style="color:var(--his-muted)">${bt.reason}</td>
+      </tr>`).join('') : '<tr><td colspan="4" style="color:var(--his-muted)">暂无转床/转科记录</td></tr>';
+
       document.querySelector('.his-work').classList.remove('hidden');
     }
 
@@ -2522,20 +2955,148 @@
         : '🧪 该患者当前暂无检验记录，可直接下达检验申请或开具电子处方。';
     }
 
+    function applyIcdDiag() {
+      const val = document.getElementById('docIcdSel').value;
+      if (val) document.getElementById('docDiag').value = val;
+    }
+
+    function applyRxPackage() {
+      if (!hisCache) return;
+      const pkgCode = document.getElementById('rxPkgSel').value;
+      const pkg = (hisCache.rx_packages || []).find(x => x.pkg_code === pkgCode);
+      if (!pkg) { setHisMsg('❌ 请先选择协定处方套餐', false); return; }
+      rxDraft = (pkg.items || []).map(it => ({
+        drug_code: it.drug_code,
+        drug_name: it.drug_name,
+        quantity: it.default_qty,
+        dosage: it.default_dosage,
+        skin_test_required: it.skin_test_required ? 1 : 0,
+      }));
+      if (pkg.icd_code && !document.getElementById('docDiag').value.trim()) {
+        const ic = (hisCache.icd_dict || []).find(x => x.icd_code === pkg.icd_code);
+        if (ic) document.getElementById('docDiag').value = `${ic.icd_code} ${ic.icd_name}`;
+      }
+      renderRxDraft();
+      setHisMsg(`✅ 已带入协定处方【${pkg.pkg_name}】共 ${rxDraft.length} 项药品，可直接签发或微调`);
+    }
+
     function addRxDraftItem() {
       const code = document.getElementById('rxDrugSel').value;
       const qty = parseInt(document.getElementById('rxQty').value || '1', 10);
       const dosage = document.getElementById('rxDosage').value.trim() || '遵医嘱';
       const dr = (hisCache && hisCache.drugs || []).find(x => x.drug_code === code);
       if (!dr || qty <= 0) return;
-      rxDraft.push({ drug_code: code, drug_name: dr.drug_name, quantity: qty, dosage });
+      rxDraft.push({ drug_code: code, drug_name: dr.drug_name, quantity: qty, dosage, skin_test_required: dr.skin_test_required ? 1 : 0 });
       renderRxDraft();
     }
 
     function renderRxDraft() {
       document.getElementById('rxDraftList').innerHTML = rxDraft.length
-        ? '待签发药品：' + rxDraft.map((it, idx) => `<span class="tag info" style="margin-right:4px">${it.drug_name}×${it.quantity} <a href="javascript:void(0)" style="color:#913949" onclick="rxDraft.splice(${idx},1);renderRxDraft()">×</a></span>`).join('')
+        ? '待签发药品：' + rxDraft.map((it, idx) => `<span class="tag ${it.skin_test_required ? 'warn' : 'info'}" style="margin-right:4px">${it.drug_name}${it.skin_test_required ? '[需皮试]' : ''}×${it.quantity} <a href="javascript:void(0)" style="color:#913949" onclick="rxDraft.splice(${idx},1);renderRxDraft()">×</a></span>`).join('')
         : '';
+    }
+
+    async function hisSkinTest(itemId, result) {
+      const data = await hisPost('/api/his/pharmacy/skin_test', { item_id: itemId, result }, '药学部·皮试核对');
+      if (!data) return;
+      setHisMsg(result === 'NEGATIVE' ? '✅ 皮试阴性核对通过，现可放行发药' : '⚠ 已登记皮试阳性告警，禁止发药并已通知医生站', result === 'NEGATIVE');
+      loadHis();
+    }
+
+    async function hisReturnDrug(rxNo) {
+      const reason = prompt('请输入门诊退药回库原因（将自动退回门诊药房库存并同步冲正收费日结与 ODS）：', '患者用药不良反应申请退药');
+      if (reason === null) return;
+      const data = await hisPost('/api/his/pharmacy/return_drug', { rx_no: rxNo, reason: reason.trim() || '患者申请退药回库' }, '药学部·退药回库');
+      if (!data) return;
+      setHisMsg('✅ 处方 ' + rxNo + ' 退药回库完成，门诊药房库存、收费日结汇总及 ODS 已实时冲正');
+      loadHis();
+    }
+
+    function syncTransferBeds() {
+      if (!hisCache) return;
+      const dept = document.getElementById('btToDeptSel').value;
+      const beds = (hisCache.beds || []).filter(b => b.status === 'EMPTY' && (!dept || b.dept_code === dept));
+      document.getElementById('btToBedSel').innerHTML = beds.length
+        ? beds.map(b => `<option value="${b.bed_no}">${b.bed_no} (${b.ward_name})</option>`).join('')
+        : '<option value="">目标科室无空床</option>';
+    }
+
+    function prefillBedTransfer(admNo) {
+      document.getElementById('btAdmSel').value = admNo;
+      const bar = document.getElementById('hisBedTransferAdminBar');
+      if (bar) bar.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    async function hisTransferBed() {
+      const admNo = document.getElementById('btAdmSel').value;
+      const toDept = document.getElementById('btToDeptSel').value;
+      const toBed = document.getElementById('btToBedSel').value;
+      if (!admNo || !toBed) { setHisMsg('❌ 请选择在院患者及目标空闲床位', false); return; }
+      const data = await hisPost('/api/his/ward/transfer', {
+        adm_no: admNo,
+        to_dept_code: toDept,
+        to_bed_no: toBed,
+        reason: document.getElementById('btReason').value,
+      }, '住院病区·转床转科');
+      if (!data) return;
+      setHisMsg(`✅ 住院号 ${admNo} 已完成转床/转科至 ${toDept} · ${toBed}，原床位已释放`);
+      document.getElementById('btReason').value = '';
+      loadHis();
+    }
+
+    function toggleWoType() {
+      const t = document.getElementById('woTypeSel').value;
+      const isDrug = t === 'DRUG';
+      document.getElementById('woDrugSel').classList.toggle('hidden', !isDrug);
+      document.getElementById('woItemName').classList.toggle('hidden', isDrug);
+      document.getElementById('woFee').classList.toggle('hidden', isDrug);
+    }
+
+    async function hisCreateWardOrder() {
+      const admNo = document.getElementById('woAdmSel').value;
+      if (!admNo) { setHisMsg('❌ 当前无在院患者可下达医嘱', false); return; }
+      const orderType = document.getElementById('woTypeSel').value;
+      const payload = {
+        adm_no: admNo,
+        order_type: orderType,
+        quantity: parseInt(document.getElementById('woQty').value || '1', 10),
+        dosage: document.getElementById('woDosage').value,
+      };
+      if (orderType === 'DRUG') {
+        payload.drug_code = document.getElementById('woDrugSel').value;
+      } else {
+        payload.item_name = document.getElementById('woItemName').value;
+        payload.fee = document.getElementById('woFee').value;
+      }
+      const data = await hisPost('/api/his/ward/orders', payload, '住院医生·新医嘱');
+      if (!data) return;
+      setHisMsg(`✅ 住院医嘱 ${data.order_id} 已下达（¥${data.fee}），已实时推送至护士站待执行队列`);
+      document.getElementById('woItemName').value = '';
+      loadHis();
+    }
+
+    async function hisExecuteWardOrder(orderId) {
+      const data = await hisPost('/api/his/ward/orders/execute', { order_id: orderId }, '护士站·医嘱执行');
+      if (!data) return;
+      setHisMsg(`✅ 护士站已执行医嘱 ${orderId}，病区在院费用及住院药房库存已同步更新`);
+      loadHis();
+    }
+
+    async function hisRecordVitals() {
+      const admNo = document.getElementById('vitalAdmSel').value;
+      if (!admNo) { setHisMsg('❌ 请先选择在院患者', false); return; }
+      const data = await hisPost('/api/his/ward/vitals', {
+        adm_no: admNo,
+        temperature: document.getElementById('vtTemp').value,
+        systolic_bp: document.getElementById('vtSbp').value,
+        diastolic_bp: document.getElementById('vtDbp').value,
+        heart_rate: document.getElementById('vtHr').value,
+        note: document.getElementById('vtNote').value,
+      }, '护士站·三测单');
+      if (!data) return;
+      setHisMsg(data.is_alert ? '⚠ 生命体征已录入，触发体征异常预警并已推送动态栏' : '✅ 生命体征三测单已录入，趋势曲线已更新', !data.is_alert);
+      document.getElementById('vtNote').value = '';
+      loadHis();
     }
 
     async function hisCreatePatient() {

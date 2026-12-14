@@ -11,8 +11,7 @@ DEPT_RE = re.compile(r"^D\d{2}$")
 
 
 def default_end_date() -> str:
-    today = date.today().isoformat()
-    return today if today > "2026-12-09" else "2026-12-09"
+    return "2026-12-14"
 
 
 def build_overview(start_date: str, end_date: str, requested_dept: str, user: dict):
@@ -47,6 +46,18 @@ def build_overview(start_date: str, end_date: str, requested_dept: str, user: di
             SELECT jcrq, jzlsh, jcxm, zxksmc FROM public.ods_mz_jcmxb
             WHERE jcrq BETWEEN '{start_date}' AND '{end_date}'
         ),
+        mz_daily AS (
+            SELECT jsrq AS d, COUNT(*) AS mz_visits
+            FROM mz
+            GROUP BY jsrq
+        ),
+        jc_daily AS (
+            SELECT jcrq AS d,
+                   COUNT(DISTINCT jzlsh) AS exam_visits,
+                   COUNT(*) AS exam_items
+            FROM jc
+            GROUP BY jcrq
+        ),
         kpi AS (
             SELECT
                 (SELECT COUNT(*) FROM mz) AS mz_visits,
@@ -59,10 +70,12 @@ def build_overview(start_date: str, end_date: str, requested_dept: str, user: di
         daily AS (
             SELECT
                 to_char(dd.d, 'YYYY-MM-DD') AS biz_date,
-                (SELECT COUNT(*) FROM mz WHERE jsrq = dd.d) AS mz_visits,
-                (SELECT COUNT(DISTINCT jzlsh) FROM jc WHERE jcrq = dd.d) AS exam_visits,
-                (SELECT COUNT(*) FROM jc WHERE jcrq = dd.d) AS exam_items
+                COALESCE(md.mz_visits, 0) AS mz_visits,
+                COALESCE(jd.exam_visits, 0) AS exam_visits,
+                COALESCE(jd.exam_items, 0) AS exam_items
             FROM daily_dates dd
+            LEFT JOIN mz_daily md ON md.d = dd.d
+            LEFT JOIN jc_daily jd ON jd.d = dd.d
             ORDER BY dd.d
         ),
         exam_agg AS (
@@ -121,16 +134,39 @@ def build_overview(start_date: str, end_date: str, requested_dept: str, user: di
         UNION SELECT cyrq AS d FROM zy
         UNION SELECT jcrq AS d FROM jc
     ),
+    mz_daily AS (
+        SELECT jsrq AS d,
+               COALESCE(SUM(zfy), 0) AS mz_revenue,
+               COALESCE(SUM(ybje), 0) AS mz_insurance
+        FROM mz
+        GROUP BY jsrq
+    ),
+    zy_daily AS (
+        SELECT cyrq AS d,
+               COALESCE(SUM(zfy), 0) AS zy_revenue,
+               COALESCE(SUM(ybje), 0) AS zy_insurance
+        FROM zy
+        GROUP BY cyrq
+    ),
+    jc_daily AS (
+        SELECT jcrq AS d,
+               COALESCE(SUM(jcfy), 0) AS exam_fee,
+               COUNT(DISTINCT jzlsh) AS exam_visits
+        FROM jc
+        GROUP BY jcrq
+    ),
     daily AS (
         SELECT
             to_char(dd.d, 'YYYY-MM-DD') AS biz_date,
-            COALESCE((SELECT SUM(zfy) FROM mz WHERE jsrq = dd.d), 0) AS mz_revenue,
-            COALESCE((SELECT SUM(zfy) FROM zy WHERE cyrq = dd.d), 0) AS zy_revenue,
-            COALESCE((SELECT SUM(ybje) FROM mz WHERE jsrq = dd.d), 0)
-              + COALESCE((SELECT SUM(ybje) FROM zy WHERE cyrq = dd.d), 0) AS total_insurance,
-            COALESCE((SELECT SUM(jcfy) FROM jc WHERE jcrq = dd.d), 0) AS exam_fee,
-            (SELECT COUNT(DISTINCT jzlsh) FROM jc WHERE jcrq = dd.d) AS exam_visits
+            COALESCE(md.mz_revenue, 0) AS mz_revenue,
+            COALESCE(zd.zy_revenue, 0) AS zy_revenue,
+            COALESCE(md.mz_insurance, 0) + COALESCE(zd.zy_insurance, 0) AS total_insurance,
+            COALESCE(jd.exam_fee, 0) AS exam_fee,
+            COALESCE(jd.exam_visits, 0) AS exam_visits
         FROM daily_dates dd
+        LEFT JOIN mz_daily md ON md.d = dd.d
+        LEFT JOIN zy_daily zd ON zd.d = dd.d
+        LEFT JOIN jc_daily jd ON jd.d = dd.d
         ORDER BY dd.d
     ),
     dept_rank AS (

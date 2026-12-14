@@ -14,6 +14,7 @@ import re
 import secrets
 
 from db import audit_sql, exec_pg, query_pg_json, sql_escape
+from his_clinical_ext import event_sql
 
 DEPT_RE = re.compile(r"^D\d{2}$")
 EMP_RE = re.compile(r"^[A-Za-z0-9_-]{3,20}$")
@@ -66,6 +67,13 @@ def build_his_dashboard(user: dict):
     adm_scope = f"AND a.dept_code = '{sql_escape(dept)}'" if is_dept else ""
     doc_scope = f"AND e.dept_code = '{sql_escape(dept)}'" if is_dept else ""
     dept_list_scope = f"AND d.dept_code = '{sql_escape(dept)}'" if is_dept else ""
+    icd_scope = f"AND ic.dept_code = '{sql_escape(dept)}'" if is_dept else ""
+    pkg_scope = f"AND pk.dept_code = '{sql_escape(dept)}'" if is_dept else ""
+    ord_scope = f"AND o.dept_code = '{sql_escape(dept)}'" if is_dept else ""
+    vital_scope = f"AND v.dept_code = '{sql_escape(dept)}'" if is_dept else ""
+    ret_scope = f"AND dr.dept_code = '{sql_escape(dept)}'" if is_dept else ""
+    evt_scope = f"AND ev.dept_code = '{sql_escape(dept)}'" if is_dept else ""
+    evt_guest_filter = "AND ev.event_type NOT IN ('PAY_SYNC', 'REFUND', 'DRUG_RETURN', 'DEPOSIT')" if is_guest else ""
 
     hz_expr = "left(pt.hzbh, 1) || '***' || right(pt.hzbh, 2)" if is_guest else "pt.hzbh"
     raw_hz_expr = "pt.hzbh" if role == "admin" else "NULL::text"
@@ -89,10 +97,13 @@ def build_his_dashboard(user: dict):
     adm_inc_expr = "NULL::numeric" if is_guest else "a.incurred_fee"
     adm_ins_expr = "NULL::numeric" if is_guest else "a.insurance_pay"
     adm_self_expr = "NULL::numeric" if is_guest else "a.self_pay"
+    ord_fee_expr = "NULL::numeric" if is_guest else "o.fee"
 
     invoices_json = "'[]'::json" if is_guest else "COALESCE((SELECT json_agg(invs) FROM invs), '[]'::json)"
     dep_logs_json = "'[]'::json" if is_guest else "COALESCE((SELECT json_agg(dlogs) FROM dlogs), '[]'::json)"
     transfers_json = "'[]'::json" if is_guest else "COALESCE((SELECT json_agg(tfs) FROM tfs), '[]'::json)"
+    drug_returns_json = "'[]'::json" if is_guest else "COALESCE((SELECT json_agg(dreturns) FROM dreturns), '[]'::json)"
+    cashier_daily_json = "NULL::json" if is_guest else "(SELECT row_to_json(cdaily) FROM cdaily)"
 
     sql = f"""
     WITH pts AS (
@@ -163,15 +174,19 @@ def build_his_dashboard(user: dict):
             {rx_amt_expr} AS total_amount,
             p.pay_status,
             p.dispense_status,
+            COALESCE(p.invoice_no, '') AS invoice_no,
             to_char(p.created_at, 'MM-DD HH24:MI') AS created_at,
             COALESCE((
                 SELECT json_agg(json_build_object(
+                    'item_id', it.item_id,
                     'drug_code', it.drug_code,
                     'drug_name', it.drug_name,
                     'unit_price', {item_price_expr},
                     'quantity', it.quantity,
                     'dosage', it.dosage,
-                    'subtotal', {item_sub_expr}
+                    'subtotal', {item_sub_expr},
+                    'skin_test_required', it.skin_test_required,
+                    'skin_test_result', it.skin_test_result
                 ) ORDER BY it.item_id)
                 FROM public.his_prescription_items it
                 WHERE it.rx_no = p.rx_no
@@ -246,6 +261,7 @@ def build_his_dashboard(user: dict):
             d.op_pharmacy_stock,
             d.ip_pharmacy_stock,
             d.min_stock_alert,
+            d.skin_test_required,
             (d.op_pharmacy_stock < d.min_stock_alert OR d.ip_pharmacy_stock < d.min_stock_alert) AS low_stock_alert
         FROM public.his_drugs d
         WHERE d.status = 1
@@ -323,6 +339,148 @@ def build_his_dashboard(user: dict):
         WHERE 1=1 {adm_scope}
         ORDER BY dl.log_id DESC
         LIMIT 30
+    ),
+    icds AS (
+        SELECT ic.icd_code, ic.icd_name, ic.dept_code, ic.category
+        FROM public.his_icd_dict ic
+        WHERE ic.is_common = 1 {icd_scope}
+        ORDER BY ic.dept_code, ic.icd_code
+    ),
+    pkgs AS (
+        SELECT
+            pk.pkg_code,
+            pk.pkg_name,
+            pk.dept_code,
+            COALESCE(pk.icd_code, '') AS icd_code,
+            COALESCE(pk.description, '') AS description,
+            COALESCE((
+                SELECT json_agg(json_build_object(
+                    'drug_code', pi.drug_code,
+                    'drug_name', dr.drug_name,
+                    'default_qty', pi.default_qty,
+                    'default_dosage', pi.default_dosage,
+                    'skin_test_required', dr.skin_test_required
+                ) ORDER BY pi.pkg_item_id)
+                FROM public.his_rx_package_items pi
+                JOIN public.his_drugs dr ON dr.drug_code = pi.drug_code
+                WHERE pi.pkg_code = pk.pkg_code
+            ), '[]'::json) AS items
+        FROM public.his_rx_packages pk
+        WHERE pk.status = 1 {pkg_scope}
+        ORDER BY pk.dept_code, pk.pkg_code
+    ),
+    worders AS (
+        SELECT
+            o.order_id,
+            o.adm_no,
+            {hz_expr} AS hzbh,
+            {name_expr} AS patient_name,
+            o.dept_code,
+            d.dept_name,
+            o.order_type,
+            COALESCE(o.drug_code, '') AS drug_code,
+            o.item_name,
+            o.quantity,
+            COALESCE(o.dosage, '') AS dosage,
+            {ord_fee_expr} AS fee,
+            o.status,
+            e.emp_name AS doctor_name,
+            COALESCE(o.nurse_operator, '') AS nurse_operator,
+            to_char(o.ordered_at, 'MM-DD HH24:MI') AS ordered_at,
+            COALESCE(to_char(o.executed_at, 'MM-DD HH24:MI'), '-') AS executed_at
+        FROM public.his_ward_orders o
+        JOIN public.his_patients pt ON o.hzbh = pt.hzbh
+        JOIN public.mdm_departments d ON o.dept_code = d.dept_code
+        JOIN public.mdm_employees e ON o.doctor_emp_no = e.emp_no
+        WHERE 1=1 {ord_scope}
+        ORDER BY CASE WHEN o.status = 'PENDING' THEN 0 ELSE 1 END, o.ordered_at DESC
+        LIMIT 60
+    ),
+    vitals AS (
+        SELECT
+            v.vital_id,
+            v.adm_no,
+            {hz_expr} AS hzbh,
+            {name_expr} AS patient_name,
+            v.dept_code,
+            to_char(v.recorded_at, 'MM-DD HH24:MI') AS recorded_at,
+            v.temperature,
+            v.systolic_bp,
+            v.diastolic_bp,
+            v.heart_rate,
+            v.recorder,
+            COALESCE(v.note, '') AS note
+        FROM public.his_vital_signs v
+        JOIN public.his_patients pt ON v.hzbh = pt.hzbh
+        WHERE 1=1 {vital_scope}
+        ORDER BY v.recorded_at DESC, v.vital_id DESC
+        LIMIT 120
+    ),
+    dreturns AS (
+        SELECT
+            dr.return_id,
+            dr.rx_no,
+            COALESCE(dr.invoice_no, '') AS invoice_no,
+            dr.reg_no,
+            dr.dept_code,
+            d.dept_name,
+            dr.reason,
+            dr.refund_amount,
+            dr.operator,
+            to_char(dr.created_at, 'MM-DD HH24:MI') AS created_at
+        FROM public.his_drug_returns dr
+        JOIN public.mdm_departments d ON dr.dept_code = d.dept_code
+        WHERE 1=1 {ret_scope}
+        ORDER BY dr.return_id DESC
+        LIMIT 30
+    ),
+    btransfers AS (
+        SELECT
+            bt.transfer_id,
+            bt.adm_no,
+            {hz_expr} AS hzbh,
+            {name_expr} AS patient_name,
+            bt.from_dept_code,
+            bt.from_bed_no,
+            bt.to_dept_code,
+            bt.to_bed_no,
+            bt.reason,
+            bt.operator,
+            to_char(bt.created_at, 'MM-DD HH24:MI') AS created_at
+        FROM public.his_bed_transfers bt
+        JOIN public.his_admissions a ON bt.adm_no = a.adm_no
+        JOIN public.his_patients pt ON a.hzbh = pt.hzbh
+        WHERE 1=1 {adm_scope}
+        ORDER BY bt.transfer_id DESC
+        LIMIT 30
+    ),
+    cdaily AS (
+        SELECT
+            to_char(CURRENT_DATE, 'YYYY-MM-DD') AS biz_date,
+            COALESCE((SELECT COUNT(*) FROM public.his_invoices i WHERE i.created_at::date = CURRENT_DATE AND i.status = 'PAID' {inv_scope}), 0) AS paid_count,
+            COALESCE((SELECT SUM(i.total_amount) FROM public.his_invoices i WHERE i.created_at::date = CURRENT_DATE AND i.status = 'PAID' {inv_scope}), 0) AS gross_amount,
+            COALESCE((SELECT SUM(i.insurance_pay) FROM public.his_invoices i WHERE i.created_at::date = CURRENT_DATE AND i.status = 'PAID' {inv_scope}), 0) AS insurance_amount,
+            COALESCE((SELECT SUM(i.self_pay) FROM public.his_invoices i WHERE i.created_at::date = CURRENT_DATE AND i.status = 'PAID' {inv_scope}), 0) AS self_pay_amount,
+            COALESCE((SELECT COUNT(*) FROM public.his_invoices i WHERE i.created_at::date = CURRENT_DATE AND i.status = 'REFUNDED' {inv_scope}), 0) AS refund_count,
+            COALESCE((SELECT SUM(i.total_amount) FROM public.his_invoices i WHERE i.created_at::date = CURRENT_DATE AND i.status = 'REFUNDED' {inv_scope}), 0) AS refund_amount,
+            COALESCE((SELECT COUNT(*) FROM public.his_drug_returns dr WHERE dr.created_at::date = CURRENT_DATE {ret_scope}), 0) AS return_count,
+            COALESCE((SELECT SUM(dr.refund_amount) FROM public.his_drug_returns dr WHERE dr.created_at::date = CURRENT_DATE {ret_scope}), 0) AS return_amount
+    ),
+    levents AS (
+        SELECT
+            ev.event_id,
+            ev.event_type,
+            ev.source_module,
+            ev.target_module,
+            ev.dept_code,
+            ev.entity_id,
+            ev.summary,
+            ev.is_alert,
+            to_char(ev.created_at, 'MM-DD HH24:MI:SS') AS created_at
+        FROM public.his_events ev
+        WHERE 1=1 {evt_scope} {evt_guest_filter}
+        ORDER BY ev.event_id DESC
+        LIMIT 20
     )
     SELECT json_build_object(
         'role', '{role}',
@@ -332,11 +490,19 @@ def build_his_dashboard(user: dict):
         'summary', json_build_object(
             'waiting_count', (SELECT COUNT(*) FROM regs WHERE status IN ('WAITING', 'IN_CONSULT')),
             'pending_labs', (SELECT COUNT(*) FROM labs WHERE lab_status = 'ORDERED'),
+            'critical_labs', (SELECT COUNT(*) FROM labs WHERE is_critical = 1),
             'to_pay_count', (SELECT COUNT(*) FROM regs WHERE status = 'TO_PAY'),
             'to_dispense_count', (SELECT COUNT(*) FROM rxs WHERE pay_status = 'PAID' AND dispense_status = 'PENDING'),
+            'pending_skin_tests', (
+                SELECT COUNT(*) FROM public.his_prescription_items it
+                JOIN public.his_prescriptions p ON p.rx_no = it.rx_no
+                WHERE p.pay_status = 'PAID' AND p.dispense_status = 'PENDING'
+                  AND it.skin_test_required = 1 AND it.skin_test_result <> 'NEGATIVE' {rx_scope}
+            ),
             'low_stock_drugs', (SELECT COUNT(*) FROM drugs WHERE low_stock_alert),
             'occupied_beds', (SELECT COUNT(*) FROM beds WHERE status = 'OCCUPIED'),
-            'total_beds', (SELECT COUNT(*) FROM beds)
+            'total_beds', (SELECT COUNT(*) FROM beds),
+            'pending_ward_orders', (SELECT COUNT(*) FROM worders WHERE status = 'PENDING')
         ),
         'patients', COALESCE((SELECT json_agg(pts) FROM pts), '[]'::json),
         'departments', COALESCE((SELECT json_agg(depts) FROM depts), '[]'::json),
@@ -349,7 +515,15 @@ def build_his_dashboard(user: dict):
         'transfers', {transfers_json},
         'beds', COALESCE((SELECT json_agg(beds) FROM beds), '[]'::json),
         'admissions', COALESCE((SELECT json_agg(adms) FROM adms), '[]'::json),
-        'deposit_logs', {dep_logs_json}
+        'deposit_logs', {dep_logs_json},
+        'icd_dict', COALESCE((SELECT json_agg(icds) FROM icds), '[]'::json),
+        'rx_packages', COALESCE((SELECT json_agg(pkgs) FROM pkgs), '[]'::json),
+        'ward_orders', COALESCE((SELECT json_agg(worders) FROM worders), '[]'::json),
+        'vitals', COALESCE((SELECT json_agg(vitals) FROM vitals), '[]'::json),
+        'drug_returns', {drug_returns_json},
+        'bed_transfers', COALESCE((SELECT json_agg(btransfers) FROM btransfers), '[]'::json),
+        'cashier_daily_summary', {cashier_daily_json},
+        'live_events', COALESCE((SELECT json_agg(levents) FROM levents), '[]'::json)
     );
     """
     return query_pg_json(sql)
@@ -400,6 +574,7 @@ def create_registration(payload: dict, user: dict):
         f"VALUES ('{reg_no}', '{sql_escape(hzbh)}', '{dept_code}', '{sql_escape(doctor_emp_no)}', "
         f"CURRENT_DATE, {reg_fee}, '{sql_escape(chief)}', 'WAITING');\n"
         + audit_sql(user["username"], "REGISTER", "HIS_REG", reg_no, "-", f"{hzbh}->{dept_code}/{doctor_emp_no}") + "\n"
+        + event_sql("REG_CREATE", "reg", "doc", dept_code, reg_no, f"门诊挂号完成({dept_code})，患者已进入医生站候诊队列") + "\n"
         + "COMMIT;"
     )
     exec_pg(sql)
@@ -413,17 +588,21 @@ def save_consultation(payload: dict, user: dict):
     need_adm = 1 if payload.get("need_admission") else 0
     if not diagnosis:
         raise ValueError("请填写临床诊断")
+    evt_target = "ward" if need_adm else "doc"
+    evt_msg = "医生已开具住院证，已推送至住院处待分配床位" if need_adm else "医生已更新门诊接诊诊断"
     sql = (
         "BEGIN;\n"
-        "DO $$ BEGIN "
+        "DO $$ DECLARE v_dept VARCHAR(10); BEGIN "
         "UPDATE public.his_registrations "
         f"SET chief_complaint = CASE WHEN '{sql_escape(chief)}' <> '' THEN '{sql_escape(chief)}' ELSE chief_complaint END, "
         f"    diagnosis = '{sql_escape(diagnosis)}', "
         f"    need_admission = {need_adm}, "
         "    status = CASE WHEN status = 'WAITING' THEN 'IN_CONSULT' ELSE status END, "
         "    updated_at = NOW() "
-        f"WHERE reg_no = '{sql_escape(reg_no)}'; "
+        f"WHERE reg_no = '{sql_escape(reg_no)}' RETURNING dept_code INTO v_dept; "
         f"IF NOT FOUND THEN RAISE EXCEPTION '未找到挂号单: %', '{sql_escape(reg_no)}'; END IF; "
+        "INSERT INTO public.his_events (event_type, source_module, target_module, dept_code, entity_id, summary, is_alert) "
+        f"VALUES ('CONSULT', 'doc', '{evt_target}', v_dept, '{sql_escape(reg_no)}', '{sql_escape(evt_msg)}', {need_adm}); "
         "END $$;\n"
         + audit_sql(user["username"], "CONSULT", "HIS_REG", reg_no, "-", f"诊断:{diagnosis},住院证:{need_adm}") + "\n"
         + "COMMIT;"
@@ -458,6 +637,7 @@ def create_lab_order(payload: dict, user: dict):
         f"'{exec_dept}', '{sql_escape(item_name)}', {fee}, 'UNPAID', 'ORDERED');\n"
         f"UPDATE public.his_registrations SET status = CASE WHEN status = 'WAITING' THEN 'IN_CONSULT' ELSE status END, updated_at = NOW() WHERE reg_no = '{sql_escape(reg_no)}';\n"
         + audit_sql(user["username"], "ORDER_LAB", "HIS_LAB", lab_no, "-", f"{reg_no}:{item_name}({fee}元)") + "\n"
+        + event_sql("LAB_ORDER", "doc", "lab", reg["dept_code"], lab_no, f"临床医生下达检验/检查申请({item_name})，已发往医技科") + "\n"
         + "COMMIT;"
     )
     exec_pg(sql)
@@ -471,14 +651,18 @@ def report_lab_order(payload: dict, user: dict):
     reporter = str(payload.get("reporter", "")).strip() or user["username"]
     if not result_summary:
         raise ValueError("请填写检验结果与报告结论")
+    evt_type = "LAB_CRITICAL" if is_critical else "LAB_REPORT"
+    evt_msg = "检验科回传危急值报告，请接诊医生立即查阅处理" if is_critical else "检验科已回传化验报告，医生工作站可实时查看"
     sql = (
         "BEGIN;\n"
-        "DO $$ BEGIN "
+        "DO $$ DECLARE v_dept VARCHAR(10); BEGIN "
         "UPDATE public.his_lab_orders "
         f"SET lab_status = 'COMPLETED', result_summary = '{sql_escape(result_summary)}', "
         f"    is_critical = {is_critical}, reporter = '{sql_escape(reporter)}', reported_at = NOW() "
-        f"WHERE lab_no = '{sql_escape(lab_no)}'; "
+        f"WHERE lab_no = '{sql_escape(lab_no)}' RETURNING req_dept_code INTO v_dept; "
         f"IF NOT FOUND THEN RAISE EXCEPTION '未找到检验单: %', '{sql_escape(lab_no)}'; END IF; "
+        "INSERT INTO public.his_events (event_type, source_module, target_module, dept_code, entity_id, summary, is_alert) "
+        f"VALUES ('{evt_type}', 'lab', 'doc', v_dept, '{sql_escape(lab_no)}', '{sql_escape(evt_msg)}', {is_critical}); "
         "END $$;\n"
         + audit_sql(user["username"], "REPORT_LAB", "HIS_LAB", lab_no, "ORDERED", f"COMPLETED(危急值={is_critical})") + "\n"
         + "COMMIT;"
@@ -515,12 +699,13 @@ def create_prescription(payload: dict, user: dict):
 
     in_clause = ",".join(f"'{sql_escape(c)}'" for c in set(drug_codes))
     drug_rows = query_pg_json(
-        f"SELECT COALESCE(json_agg(d), '[]'::json) FROM (SELECT drug_code, drug_name, unit_price FROM public.his_drugs WHERE status = 1 AND drug_code IN ({in_clause})) d;"
+        f"SELECT COALESCE(json_agg(d), '[]'::json) FROM (SELECT drug_code, drug_name, unit_price, COALESCE(skin_test_required, 0) AS skin_test_required FROM public.his_drugs WHERE status = 1 AND drug_code IN ({in_clause})) d;"
     )
     drug_map = {r["drug_code"]: r for r in drug_rows}
 
     total_amt = Decimal("0.00")
     item_sqls = []
+    has_skin_test = False
     rx_no = _gen_id("RX")
     for code, qty, dosage in parsed_items:
         d = drug_map.get(code)
@@ -529,11 +714,16 @@ def create_prescription(payload: dict, user: dict):
         price = _money(d["unit_price"])
         sub = _money(price * qty)
         total_amt += sub
+        st_req = 1 if int(d.get("skin_test_required", 0) or 0) == 1 else 0
+        st_res = "PENDING" if st_req else "NONE"
+        if st_req:
+            has_skin_test = True
         item_sqls.append(
-            "INSERT INTO public.his_prescription_items (rx_no, drug_code, drug_name, unit_price, quantity, dosage, subtotal) "
-            f"VALUES ('{rx_no}', '{sql_escape(code)}', '{sql_escape(d['drug_name'])}', {price}, {qty}, '{sql_escape(dosage)}', {sub});"
+            "INSERT INTO public.his_prescription_items (rx_no, drug_code, drug_name, unit_price, quantity, dosage, subtotal, skin_test_required, skin_test_result) "
+            f"VALUES ('{rx_no}', '{sql_escape(code)}', '{sql_escape(d['drug_name'])}', {price}, {qty}, '{sql_escape(dosage)}', {sub}, {st_req}, '{st_res}');"
         )
 
+    rx_evt_msg = "医生签发电子处方(含需皮试抗菌药)，已实时推送至收费处" if has_skin_test else "医生签发电子处方，已实时推送至收费处待划价"
     sql = (
         "BEGIN;\n"
         "INSERT INTO public.his_prescriptions (rx_no, reg_no, hzbh, dept_code, doctor_emp_no, total_amount, pay_status, dispense_status) "
@@ -542,6 +732,7 @@ def create_prescription(payload: dict, user: dict):
         + "\n".join(item_sqls) + "\n"
         f"UPDATE public.his_registrations SET status = 'TO_PAY', updated_at = NOW() WHERE reg_no = '{sql_escape(reg_no)}';\n"
         + audit_sql(user["username"], "PRESCRIBE", "HIS_RX", rx_no, "-", f"{reg_no} 共{len(parsed_items)}药 合计{total_amt}元") + "\n"
+        + event_sql("RX_CREATE", "doc", "pay", reg["dept_code"], rx_no, rx_evt_msg, 1 if has_skin_test else 0) + "\n"
         + "COMMIT;"
     )
     exec_pg(sql)
@@ -658,6 +849,14 @@ def pay_outpatient_invoice(payload: dict, user: dict):
         f"'{sql_escape(reg['hzbh'])}', {total}, {ins_pay}, {self_pay});\n"
         + ("\n".join(lab_ods_sqls) + "\n" if lab_ods_sqls else "")
         + audit_sql(user["username"], "PAY", "HIS_INVOICE", invoice_no, "UNPAID", f"PAID 总额{total}(医保{ins_pay}/自费{self_pay})->{ods_jzlsh}") + "\n"
+        + event_sql(
+            "PAY_SYNC",
+            "pay",
+            "pharm" if unpaid_rx else "bi",
+            reg["dept_code"],
+            invoice_no,
+            "门诊收费完成并同步 ODS，待药房核对发药" if unpaid_rx else "门诊收费完成并实时同步 BI 营收与患者360",
+        ) + "\n"
         + "COMMIT;"
     )
     exec_pg(sql)
@@ -675,7 +874,7 @@ def refund_outpatient_invoice(payload: dict, user: dict):
     invoice_no = _require_id(payload.get("invoice_no"), "发票号")
     inv = query_pg_json(f"""
         SELECT row_to_json(x) FROM (
-            SELECT i.invoice_no, i.reg_no, i.status, COALESCE(i.ods_jzlsh, '') AS ods_jzlsh,
+            SELECT i.invoice_no, i.reg_no, i.dept_code, i.status, COALESCE(i.ods_jzlsh, '') AS ods_jzlsh,
                    (SELECT COUNT(*) FROM public.his_prescriptions p
                     WHERE p.invoice_no = i.invoice_no AND p.dispense_status = 'DISPENSED') AS dispensed_cnt
             FROM public.his_invoices i
@@ -718,6 +917,7 @@ def refund_outpatient_invoice(payload: dict, user: dict):
         f"WHERE reg_no = '{reg_no_esc}';\n"
         + ods_cleanup
         + audit_sql(user["username"], "REFUND", "HIS_INVOICE", invoice_no, "PAID", f"REFUNDED (按票退费,清理ODS:{ods_jzlsh})") + "\n"
+        + event_sql("REFUND", "pay", "bi", inv.get("dept_code", "D01"), invoice_no, "门诊发票按票退费完成，收费日结与 ODS 明细已冲正") + "\n"
         + "COMMIT;"
     )
     exec_pg(sql)
@@ -728,10 +928,12 @@ def dispense_prescription(payload: dict, user: dict):
     rx_no = _require_id(payload.get("rx_no"), "处方号")
     rx = query_pg_json(f"""
         SELECT json_build_object(
-            'rx', (SELECT row_to_json(p) FROM (SELECT rx_no, reg_no, pay_status, dispense_status FROM public.his_prescriptions WHERE rx_no = '{sql_escape(rx_no)}') p),
+            'rx', (SELECT row_to_json(p) FROM (SELECT rx_no, reg_no, dept_code, pay_status, dispense_status FROM public.his_prescriptions WHERE rx_no = '{sql_escape(rx_no)}') p),
             'items', COALESCE((
                 SELECT json_agg(x) FROM (
-                    SELECT it.drug_code, it.drug_name, it.quantity, d.op_pharmacy_stock
+                    SELECT it.drug_code, it.drug_name, it.quantity, d.op_pharmacy_stock,
+                           COALESCE(it.skin_test_required, 0) AS skin_test_required,
+                           COALESCE(it.skin_test_result, 'NONE') AS skin_test_result
                     FROM public.his_prescription_items it
                     JOIN public.his_drugs d ON it.drug_code = d.drug_code
                     WHERE it.rx_no = '{sql_escape(rx_no)}'
@@ -748,12 +950,17 @@ def dispense_prescription(payload: dict, user: dict):
         raise ValueError("该处方已发药或已取消")
 
     items = rx.get("items") or []
+    for it in items:
+        if int(it.get("skin_test_required", 0) or 0) == 1 and str(it.get("skin_test_result", "NONE")).upper() != "NEGATIVE":
+            raise ValueError(f"该处方含需皮试抗菌药物（{it['drug_name']}），皮试结果必须为阴性(NEGATIVE)方可发药")
+
     grouped = {}
     for it in items:
         code = it["drug_code"]
         entry = grouped.setdefault(code, {"drug_name": it["drug_name"], "stock": int(it["op_pharmacy_stock"]), "qty": 0})
         entry["qty"] += int(it["quantity"])
 
+    dept_esc = sql_escape(info.get("dept_code", "D01"))
     deduct_sqls = []
     for code, entry in grouped.items():
         if entry["stock"] < entry["qty"]:
@@ -761,16 +968,23 @@ def dispense_prescription(payload: dict, user: dict):
                 f"门诊药房库存不足：{entry['drug_name']} 需发 {entry['qty']}，仅剩 {entry['stock']}，请先从药库调拨补货"
             )
         deduct_sqls.append(
-            "DO $$ BEGIN "
+            "DO $$ DECLARE v_left INT; v_min INT; BEGIN "
             f"UPDATE public.his_drugs SET op_pharmacy_stock = op_pharmacy_stock - {entry['qty']}, updated_at = NOW() "
-            f"WHERE drug_code = '{sql_escape(code)}' AND op_pharmacy_stock >= {entry['qty']}; "
+            f"WHERE drug_code = '{sql_escape(code)}' AND op_pharmacy_stock >= {entry['qty']} "
+            "RETURNING op_pharmacy_stock, min_stock_alert INTO v_left, v_min; "
             f"IF NOT FOUND THEN RAISE EXCEPTION '门诊药房库存不足: %', '{sql_escape(code)}'; END IF; "
+            "IF v_left < v_min THEN "
+            "INSERT INTO public.his_events (event_type, source_module, target_module, dept_code, entity_id, summary, is_alert) "
+            f"VALUES ('LOW_STOCK', 'pharm', 'pharm', '{dept_esc}', '{sql_escape(code)}', '门诊发药触发低库存预警，请药库及时调拨补货', 1); "
+            "END IF; "
             "END $$;"
         )
 
     sql = (
         "BEGIN;\n"
         "DO $$ BEGIN "
+        f"IF EXISTS (SELECT 1 FROM public.his_prescription_items WHERE rx_no = '{sql_escape(rx_no)}' AND skin_test_required = 1 AND skin_test_result <> 'NEGATIVE') "
+        "THEN RAISE EXCEPTION '该处方含未通过皮试的抗菌药物，禁止发药'; END IF; "
         f"UPDATE public.his_prescriptions SET dispense_status = 'DISPENSED', dispensed_at = NOW() "
         f"WHERE rx_no = '{sql_escape(rx_no)}' AND pay_status = 'PAID' AND dispense_status = 'PENDING'; "
         f"IF NOT FOUND THEN RAISE EXCEPTION '处方状态已变更(未缴费或已发药)，禁止重复发药: %', '{sql_escape(rx_no)}'; END IF; "
@@ -778,6 +992,7 @@ def dispense_prescription(payload: dict, user: dict):
         + "\n".join(deduct_sqls) + "\n"
         f"UPDATE public.his_registrations SET status = 'DONE', updated_at = NOW() WHERE reg_no = '{sql_escape(info['reg_no'])}';\n"
         + audit_sql(user["username"], "DISPENSE", "HIS_RX", rx_no, "PENDING", f"DISPENSED ({len(items)}项药品出库)") + "\n"
+        + event_sql("DISPENSE", "pharm", "reg", info.get("dept_code", "D01"), rx_no, "门诊药房核对发药完成，药品库存已实时扣减") + "\n"
         + "COMMIT;"
     )
     exec_pg(sql)
@@ -833,6 +1048,7 @@ def transfer_drug_stock(payload: dict, user: dict):
         "INSERT INTO public.his_drug_transfers (drug_code, transfer_type, quantity, operator, note) "
         f"VALUES ('{sql_escape(drug_code)}', '{t_type}', {qty}, '{sql_escape(user['username'])}', '{sql_escape(note)}');\n"
         + audit_sql(user["username"], t_type, "HIS_DRUG", drug_code, f"药库{drug['warehouse_stock']}", f"{t_type} +{qty}") + "\n"
+        + event_sql("DRUG_TRANSFER", "pharm", "pharm", "D01", drug_code, f"药库库存调拨({t_type})完成，全院三库存看板已同步") + "\n"
         + "COMMIT;"
     )
     exec_pg(sql)
@@ -883,6 +1099,7 @@ def admit_patient(payload: dict, user: dict):
         f"VALUES ('{adm_no}', 'DEPOSIT', {deposit}, '{sql_escape(user['username'])}', '办理入院预交住院押金');\n"
         + reg_upd
         + audit_sql(user["username"], "ADMIT", "HIS_ADM", adm_no, "EMPTY", f"{hzbh} 入住 {bed_no} 押金{deposit}") + "\n"
+        + event_sql("ADMIT", "ward", "ward", dept_code, adm_no, f"住院处完成入院登记并分配床位 {bed_no}，护士站可接管护理") + "\n"
         + "COMMIT;"
     )
     exec_pg(sql)
@@ -1043,6 +1260,10 @@ BEGIN
     INSERT INTO public.mdm_audit_log (operator, action, entity_type, entity_id, old_value, new_value)
     VALUES ('{op_esc}', 'DISCHARGE', 'HIS_ADM', '{adm_esc}', 'ADMITTED',
             'DISCHARGED 总额' || v_total_fee::text || '(医保' || v_ins_pay::text || '/自费' || v_self_pay::text || ')->{ods_zylsh}');
+
+    INSERT INTO public.his_events (event_type, source_module, target_module, dept_code, entity_id, summary, is_alert)
+    VALUES ('DISCHARGE_BI', 'ward', 'bi', v_rec.dept_code, '{adm_esc}',
+            '住院患者完成出院结算，床位已释放并实时同步 BI 住院统计', 0);
 END $$;
 COMMIT;"""
     exec_pg(sql)

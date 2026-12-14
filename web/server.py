@@ -21,6 +21,14 @@ if WEB_DIR not in sys.path:
 from auth import authenticate, clear_session, get_session_user
 from bi_service import build_export_csv, build_overview, default_end_date
 from cdr_service import build_cdr_assets, build_cdr_patients
+from his_clinical_ext import (
+    create_ward_order,
+    execute_ward_order,
+    record_skin_test,
+    record_vital_signs,
+    return_dispensed_drug,
+    transfer_bed_or_dept,
+)
 from his_service import (
     admission_charge_or_deposit,
     admit_patient,
@@ -59,10 +67,16 @@ ADMIN_POST_ROUTES = {
     "/api/his/invoices/pay": pay_outpatient_invoice,
     "/api/his/invoices/refund": refund_outpatient_invoice,
     "/api/his/pharmacy/dispense": dispense_prescription,
+    "/api/his/pharmacy/skin_test": record_skin_test,
+    "/api/his/pharmacy/return_drug": return_dispensed_drug,
     "/api/his/pharmacy/transfer": transfer_drug_stock,
     "/api/his/admissions": admit_patient,
     "/api/his/admissions/charge": admission_charge_or_deposit,
     "/api/his/admissions/discharge": discharge_patient,
+    "/api/his/ward/orders": create_ward_order,
+    "/api/his/ward/orders/execute": execute_ward_order,
+    "/api/his/ward/vitals": record_vital_signs,
+    "/api/his/ward/transfer": transfer_bed_or_dept,
 }
 
 
