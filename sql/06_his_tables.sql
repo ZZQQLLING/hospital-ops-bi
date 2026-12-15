@@ -18,8 +18,16 @@ CREATE TABLE IF NOT EXISTS public.his_patients (
     phone          VARCHAR(20) NOT NULL,
     insurance_type VARCHAR(10) NOT NULL DEFAULT '01', -- 01=职工医保(70%) 02=居民医保(55%) 03=全自费(0%)
     id_card_mask   VARCHAR(24) NOT NULL,
+    id_card_hash   VARCHAR(64),
     created_at     TIMESTAMP NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE public.his_patients
+    ADD COLUMN IF NOT EXISTS id_card_hash VARCHAR(64);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_his_patients_id_card_hash
+    ON public.his_patients (id_card_hash)
+    WHERE id_card_hash IS NOT NULL;
 
 -- 2. 药品目录与药库/药房三库存表 (物资主线核心)
 CREATE TABLE IF NOT EXISTS public.his_drugs (

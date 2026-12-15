@@ -10,6 +10,7 @@ Covers the complete clinical & resource lifecycle:
 """
 from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
+from hashlib import sha256
 import re
 import secrets
 
@@ -20,6 +21,7 @@ DEPT_RE = re.compile(r"^D\d{2}$")
 EMP_RE = re.compile(r"^[A-Za-z0-9_-]{3,20}$")
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{3,24}$")
 PHONE_11_RE = re.compile(r"^[0-9]{11}$")
+ID_CARD_RE = re.compile(r"[0-9]{17}[0-9X]")
 INSURANCE_RATES = {
     "01": Decimal("0.70"),  # 职工医保
     "02": Decimal("0.55"),  # 居民医保
@@ -549,6 +551,10 @@ def create_patient(payload: dict, user: dict):
     gender = str(payload.get("gender", "男")).strip()
     phone = str(payload.get("phone", "")).strip()
     ins_type = str(payload.get("insurance_type", "01")).strip()
+    raw_card = payload.get("id_card")
+    id_card = str(raw_card).strip().upper() if raw_card is not None else ""
+    if id_card and not ID_CARD_RE.fullmatch(id_card):
+        raise ValueError("请填写合法的18位模拟证件号（17位数字+数字或X）")
     try:
         age = int(payload.get("age", 30))
     except Exception:
@@ -559,22 +565,50 @@ def create_patient(payload: dict, user: dict):
     if not ID_RE.match(hzbh):
         raise ValueError("非法患者号")
     id_mask = f"310101{max(1920, 2026 - age)}****{phone[-4:]}"
+    hash_sql = "NULL"
+    card_lock = ""
+    card_check = ""
+    if id_card:
+        if id_card in name.upper() or id_card in hzbh:
+            raise ValueError("证件号只能填写在模拟证件号栏")
+        id_hash = sha256(f"empi-sim-id:{id_card}".encode("utf-8")).hexdigest()
+        id_mask = f"{id_card[:6]}********{id_card[-4:]}"
+        hash_sql = f"'{id_hash}'"
+        # Always acquire the name/phone lock first. The two-key lock uses a
+        # separate namespace from the existing single-key lock.
+        card_lock = f"PERFORM pg_advisory_xact_lock(hashtext('his_patient_id_card'), hashtext('{id_hash}')); "
+        card_check = (
+            "SELECT hzbh INTO v_dup FROM public.his_patients "
+            f"WHERE id_card_hash = '{id_hash}'; "
+            "IF FOUND THEN "
+            "RAISE EXCEPTION '已存在相同证件号的患者档案(%)，无论姓名或手机号是否修改均不可重复建档，请直接在患者档案库核对并挂号', v_dup; "
+            "END IF; "
+        )
     name_esc = sql_escape(name)
     hzbh_esc = sql_escape(hzbh)
-    sql = (
-        "BEGIN;\n"
-        "DO $$ DECLARE v_dup VARCHAR(20); BEGIN "
+    block = (
+        "DECLARE v_dup VARCHAR(20); BEGIN "
         f"PERFORM pg_advisory_xact_lock(hashtext('his_patient_dedupe:{name_esc}:{phone}')); "
-        "SELECT hzbh INTO v_dup FROM public.his_patients "
+        + card_lock + card_check
+        + "SELECT hzbh INTO v_dup FROM public.his_patients "
         f"WHERE patient_name = '{name_esc}' AND phone = '{phone}' "
         "ORDER BY created_at ASC, hzbh ASC LIMIT 1; "
         "IF v_dup IS NOT NULL THEN "
         "RAISE EXCEPTION '已存在相同姓名与手机号的患者档案(%)，请勿重复建档，可直接在患者档案库为其挂号', v_dup; "
         "END IF; "
-        "INSERT INTO public.his_patients (hzbh, patient_name, gender, age, phone, insurance_type, id_card_mask) "
-        f"VALUES ('{hzbh_esc}', '{name_esc}', '{gender}', {age}, '{phone}', '{ins_type}', '{id_mask}'); "
-        "END $$;\n"
-        + audit_sql(user["username"], "CREATE", "HIS_PATIENT", hzbh, "-", f"{name}({gender},{age}岁,医保{ins_type})") + "\n"
+        "INSERT INTO public.his_patients (hzbh, patient_name, gender, age, phone, insurance_type, id_card_mask, id_card_hash) "
+        f"VALUES ('{hzbh_esc}', '{name_esc}', '{gender}', {age}, '{phone}', '{ins_type}', '{id_mask}', {hash_sql}); "
+        "END"
+    )
+    delimiter = "$$"
+    while delimiter in block:
+        delimiter = f"$empi_{secrets.token_hex(8)}$"
+    audit_detail = f"{gender}，{age}岁，医保{ins_type}"
+    if id_card:
+        audit_detail += f"，证件 {id_mask}"
+    sql = (
+        f"BEGIN;\nDO {delimiter} {block} {delimiter};\n"
+        + audit_sql(user["username"], "CREATE", "HIS_PATIENT", hzbh, "-", audit_detail) + "\n"
         + "COMMIT;"
     )
     exec_pg(sql)

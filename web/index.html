@@ -1887,13 +1887,13 @@
           <div id="regPatientsPane" class="panel hidden">
             <div class="his-toolbar">
               <h3 style="margin-right:8px">患者主索引档案库（最新建档置顶）</h3>
-              <input id="ptSearch" type="search" placeholder="搜索患者号 / 姓名 / 手机号..." oninput="renderPatientsTable()" />
+              <input id="ptSearch" type="search" placeholder="搜索患者号 / 姓名 / 手机号 / 脱敏证件号..." oninput="renderPatientsTable()" />
             </div>
             <div class="his-table-scroll" tabindex="0" role="region" aria-label="患者主索引档案">
               <table class="mdm-table">
                 <thead>
                   <tr>
-                    <th>患者主索引号 (EMPI)</th><th>姓名</th><th>性别 / 年龄</th><th>联系电话</th><th>医保类型</th><th>操作</th>
+                    <th>患者主索引号 (EMPI)</th><th>姓名</th><th>性别 / 年龄</th><th>证件号 (脱敏)</th><th>联系电话</th><th>医保类型</th><th>操作</th>
                   </tr>
                 </thead>
                 <tbody id="hisPtTbody"></tbody>
@@ -2294,11 +2294,15 @@
           <div id="hisRegAdminBar" style="display:flex;flex-direction:column;gap:12px">
             <div class="add-box" style="flex-direction:column;align-items:stretch">
               <strong style="color:var(--view-accent);font-size:13px">1. 新增患者主索引档案 (EMPI)</strong>
-              <div style="font-size:11px;color:var(--his-muted)">自动按「姓名 + 手机号」防重拦截；无就诊空档案可在 EMPI 档案库合规清理。</div>
+              <div style="font-size:11px;color:var(--his-muted)">按「18位模拟证件号哈希」强唯一防重（改名/改号均拦截），仅脱敏展示且严禁填写真实身份证。</div>
               <input id="ptName" placeholder="患者姓名(模拟)" />
               <div style="display:flex;gap:6px">
                 <select id="ptGender" style="flex:1"><option value="男">男</option><option value="女">女</option></select>
                 <input id="ptAge" type="number" value="42" min="0" max="120" style="width:90px" placeholder="年龄" />
+              </div>
+              <div style="display:flex;gap:6px">
+                <input id="ptIdCard" maxlength="18" placeholder="18位模拟证件号(99开头,选填/可点右侧生成)" style="flex:1" />
+                <button type="button" class="btn-sm" style="background:#475569;flex:0 0 auto" onclick="fillSimIdCard()">🎲 生成模拟号</button>
               </div>
               <input id="ptPhone" placeholder="11位模拟手机号" />
               <select id="ptIns"><option value="01">职工医保(70%)</option><option value="02">居民医保(55%)</option><option value="03">全自费</option></select>
@@ -4109,14 +4113,14 @@
       if (cntEl) cntEl.textContent = allPts.length;
       const q = (document.getElementById('ptSearch').value || '').trim().toLowerCase();
       const rows = q
-        ? allPts.filter(p => [p.hzbh, p.patient_name, p.phone, INS_NAME[p.insurance_type] || p.insurance_type].join(' ').toLowerCase().includes(q))
+        ? allPts.filter(p => [p.hzbh, p.patient_name, p.id_card_mask, p.phone, INS_NAME[p.insurance_type] || p.insurance_type].join(' ').toLowerCase().includes(q))
         : allPts;
       const tbody = document.getElementById('hisPtTbody');
       tbody.replaceChildren();
       if (!rows.length) {
         const tr = document.createElement('tr');
         const td = document.createElement('td');
-        td.colSpan = 6;
+        td.colSpan = 7;
         td.style.cssText = 'color:var(--his-muted);text-align:center';
         td.textContent = '暂无匹配患者档案';
         tr.appendChild(td);
@@ -4137,6 +4141,12 @@
 
         const tdSex = document.createElement('td');
         tdSex.textContent = `${p.gender || ''} / ${p.age ?? ''}岁`;
+
+        const tdCard = document.createElement('td');
+        const cardCode = document.createElement('code');
+        cardCode.style.color = 'var(--his-muted)';
+        cardCode.textContent = p.id_card_mask || '-';
+        tdCard.appendChild(cardCode);
 
         const tdPhone = document.createElement('td');
         tdPhone.style.color = 'var(--his-muted)';
@@ -4174,7 +4184,7 @@
           tdOps.textContent = '只读';
         }
 
-        tr.append(tdId, tdName, tdSex, tdPhone, tdIns, tdOps);
+        tr.append(tdId, tdName, tdSex, tdCard, tdPhone, tdIns, tdOps);
         tbody.appendChild(tr);
       });
     }
@@ -5085,6 +5095,15 @@
       loadHis();
     }
 
+    function fillSimIdCard() {
+      const age = Math.min(120, Math.max(0, parseInt(document.getElementById('ptAge').value || '35', 10) || 35));
+      const yr = String(Math.max(1920, 2026 - age));
+      const mo = String(Math.floor(Math.random() * 12) + 1).padStart(2, '0');
+      const dy = String(Math.floor(Math.random() * 28) + 1).padStart(2, '0');
+      const tail = String(Math.floor(1000 + Math.random() * 9000));
+      document.getElementById('ptIdCard').value = `990101${yr}${mo}${dy}${tail}`;
+    }
+
     async function hisCreatePatient() {
       const ptName = document.getElementById('ptName').value.trim();
       const data = await hisPost('/api/his/patients', {
@@ -5092,11 +5111,13 @@
         gender: document.getElementById('ptGender').value,
         age: document.getElementById('ptAge').value,
         phone: document.getElementById('ptPhone').value,
+        id_card: document.getElementById('ptIdCard').value.trim(),
         insurance_type: document.getElementById('ptIns').value,
       });
       if (!data) return;
       document.getElementById('ptName').value = '';
       document.getElementById('ptPhone').value = '';
+      document.getElementById('ptIdCard').value = '';
       await loadHis();
       const regSel = document.getElementById('regPtSel');
       const admSel = document.getElementById('admPtSel');

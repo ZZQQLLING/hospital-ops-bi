@@ -1,4 +1,5 @@
 """Tests for EMPI duplicate prevention, empty-patient deletion guard, and PG error extraction."""
+from hashlib import sha256
 from http.server import ThreadingHTTPServer
 import json
 from pathlib import Path
@@ -44,7 +45,45 @@ class EmpiGuardUnitTests(unittest.TestCase):
         self.assertIn("WHERE patient_name = '测试患者' AND phone = '13800138000'", sql)
         self.assertIn("已存在相同姓名与手机号的患者档案", sql)
         self.assertIn("INSERT INTO public.his_patients", sql)
+        self.assertIn("id_card_mask, id_card_hash)", sql)
+        self.assertIn("'3101011995****8000', NULL", sql)
+        self.assertNotIn("WHERE id_card_hash", sql)
+        self.assertEqual(sql.count("pg_advisory_xact_lock"), 1)
         self.assertIn("INSERT INTO public.mdm_audit_log", sql)
+
+    def test_create_patient_hashes_masks_and_checks_card_before_name_and_phone(self):
+        card = "99000020000101001X"
+        digest = sha256(("empi-sim-id:" + card).encode("utf-8")).hexdigest()
+        payload = {"hzbh": "PEMPITEST01", "patient_name": "合成患者", "phone": "00000000001",
+                   "id_card": f"  {card.lower()}  "}
+        with patch.object(his_service, "exec_pg") as execute:
+            result = his_service.create_patient(payload, {"username": "admin"})
+        self.assertEqual(result, {"ok": True, "hzbh": "PEMPITEST01"})
+        execute.assert_called_once()
+        sql = execute.call_args.args[0]
+        self.assertEqual(sql.count("pg_advisory_xact_lock"), 2)
+        self.assertLess(sql.index("his_patient_dedupe"), sql.index("his_patient_id_card"))
+        self.assertLess(sql.index("his_patient_id_card"), sql.index("WHERE id_card_hash"))
+        self.assertLess(sql.index("WHERE id_card_hash"), sql.index("WHERE patient_name"))
+        self.assertIn(f"WHERE id_card_hash = '{digest}'", sql)
+        self.assertIn(f"'990000********001X', '{digest}'", sql)
+        self.assertIn("无论姓名或手机号是否修改均不可重复建档", sql)
+        self.assertNotIn(card, sql.upper())
+        audit = sql.split("INSERT INTO public.mdm_audit_log", 1)[1]
+        self.assertIn("990000********001X", audit)
+        self.assertNotIn(digest, audit)
+        self.assertNotIn("00000000001", audit)
+
+    def test_create_patient_rejects_invalid_card_before_database_access(self):
+        base = {"patient_name": "合成患者", "phone": "00000000001"}
+        for invalid in ("99000020000101001", "99000020000101001Y", "９９００００20000101001X"):
+            with self.subTest(card=invalid), patch.object(his_service, "exec_pg") as execute, patch.object(
+                his_service, "query_pg_json"
+            ) as query:
+                with self.assertRaisesRegex(ValueError, "请填写合法的18位模拟证件号"):
+                    his_service.create_patient({**base, "id_card": invalid}, {"username": "admin"})
+                execute.assert_not_called()
+                query.assert_not_called()
 
     def test_delete_empty_patient_rejects_invalid_id_before_db(self):
         admin = {"username": "admin", "role": "admin"}
@@ -91,6 +130,11 @@ class EmpiGuardUnitTests(unittest.TestCase):
         self.assertIn("NOT EXISTS (SELECT 1 FROM public.ods_mz_jsmxb m WHERE m.hzbh = pt.hzbh)) AS can_delete", seen["admin"])
         self.assertIn("FALSE AS can_delete", seen["dept"])
         self.assertIn("FALSE AS can_delete", seen["guest"])
+        for role, sql in seen.items():
+            with self.subTest(role=role):
+                self.assertNotIn("id_card_hash", sql)
+                expression = "'******************'" if role == "guest" else "pt.id_card_mask"
+                self.assertIn(expression + " AS id_card_mask", sql)
 
     def test_exec_pg_extracts_clean_error_without_command_leak(self):
         fake = MagicMock(
