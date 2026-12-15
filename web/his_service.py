@@ -105,6 +105,20 @@ def build_his_dashboard(user: dict):
     drug_returns_json = "'[]'::json" if is_guest else "COALESCE((SELECT json_agg(dreturns) FROM dreturns), '[]'::json)"
     cashier_daily_json = "NULL::json" if is_guest else "(SELECT row_to_json(cdaily) FROM cdaily)"
 
+    can_delete_expr = (
+        "("
+        "NOT EXISTS (SELECT 1 FROM public.his_registrations r WHERE r.hzbh = pt.hzbh) "
+        "AND NOT EXISTS (SELECT 1 FROM public.his_admissions a WHERE a.hzbh = pt.hzbh) "
+        "AND NOT EXISTS (SELECT 1 FROM public.his_prescriptions p WHERE p.hzbh = pt.hzbh) "
+        "AND NOT EXISTS (SELECT 1 FROM public.his_lab_orders l WHERE l.hzbh = pt.hzbh) "
+        "AND NOT EXISTS (SELECT 1 FROM public.his_invoices i WHERE i.hzbh = pt.hzbh) "
+        "AND NOT EXISTS (SELECT 1 FROM public.his_ward_orders o WHERE o.hzbh = pt.hzbh) "
+        "AND NOT EXISTS (SELECT 1 FROM public.his_vital_signs v WHERE v.hzbh = pt.hzbh) "
+        "AND NOT EXISTS (SELECT 1 FROM public.ods_mz_jsmxb m WHERE m.hzbh = pt.hzbh)"
+        ")"
+        if role == "admin" else "FALSE"
+    )
+
     sql = f"""
     WITH pts AS (
         SELECT
@@ -115,7 +129,8 @@ def build_his_dashboard(user: dict):
             pt.age,
             {phone_expr} AS phone,
             pt.insurance_type,
-            {idcard_expr} AS id_card_mask
+            {idcard_expr} AS id_card_mask,
+            {can_delete_expr} AS can_delete
         FROM public.his_patients pt
         {pts_scope}
         ORDER BY pt.created_at DESC, pt.hzbh
@@ -544,12 +559,56 @@ def create_patient(payload: dict, user: dict):
     if not ID_RE.match(hzbh):
         raise ValueError("非法患者号")
     id_mask = f"310101{max(1920, 2026 - age)}****{phone[-4:]}"
+    name_esc = sql_escape(name)
+    hzbh_esc = sql_escape(hzbh)
     sql = (
         "BEGIN;\n"
+        "DO $$ DECLARE v_dup VARCHAR(20); BEGIN "
+        f"PERFORM pg_advisory_xact_lock(hashtext('his_patient_dedupe:{name_esc}:{phone}')); "
+        "SELECT hzbh INTO v_dup FROM public.his_patients "
+        f"WHERE patient_name = '{name_esc}' AND phone = '{phone}' "
+        "ORDER BY created_at ASC, hzbh ASC LIMIT 1; "
+        "IF v_dup IS NOT NULL THEN "
+        "RAISE EXCEPTION '已存在相同姓名与手机号的患者档案(%)，请勿重复建档，可直接在患者档案库为其挂号', v_dup; "
+        "END IF; "
         "INSERT INTO public.his_patients (hzbh, patient_name, gender, age, phone, insurance_type, id_card_mask) "
-        f"VALUES ('{sql_escape(hzbh)}', '{sql_escape(name)}', '{gender}', {age}, '{phone}', '{ins_type}', '{id_mask}');\n"
+        f"VALUES ('{hzbh_esc}', '{name_esc}', '{gender}', {age}, '{phone}', '{ins_type}', '{id_mask}'); "
+        "END $$;\n"
         + audit_sql(user["username"], "CREATE", "HIS_PATIENT", hzbh, "-", f"{name}({gender},{age}岁,医保{ins_type})") + "\n"
         + "COMMIT;"
+    )
+    exec_pg(sql)
+    return {"ok": True, "hzbh": hzbh}
+
+
+def delete_empty_patient(payload: dict, user: dict):
+    hzbh = _require_id(payload.get("hzbh"), "患者号")
+    hzbh_esc = sql_escape(hzbh)
+    op_esc = sql_escape(user["username"])
+    sql = (
+        "BEGIN;\n"
+        "DO $$ DECLARE v_name VARCHAR(50); v_phone VARCHAR(20); BEGIN "
+        "SELECT patient_name, phone INTO v_name, v_phone "
+        f"FROM public.his_patients WHERE hzbh = '{hzbh_esc}' FOR UPDATE; "
+        f"IF NOT FOUND THEN RAISE EXCEPTION '未找到患者档案: %', '{hzbh_esc}'; END IF; "
+        "IF EXISTS (SELECT 1 FROM public.his_registrations WHERE hzbh = '" + hzbh_esc + "') "
+        "OR EXISTS (SELECT 1 FROM public.his_admissions WHERE hzbh = '" + hzbh_esc + "') "
+        "OR EXISTS (SELECT 1 FROM public.his_prescriptions WHERE hzbh = '" + hzbh_esc + "') "
+        "OR EXISTS (SELECT 1 FROM public.his_lab_orders WHERE hzbh = '" + hzbh_esc + "') "
+        "OR EXISTS (SELECT 1 FROM public.his_invoices WHERE hzbh = '" + hzbh_esc + "') "
+        "OR EXISTS (SELECT 1 FROM public.his_ward_orders WHERE hzbh = '" + hzbh_esc + "') "
+        "OR EXISTS (SELECT 1 FROM public.his_vital_signs WHERE hzbh = '" + hzbh_esc + "') "
+        "OR EXISTS (SELECT 1 FROM public.ods_mz_jsmxb WHERE hzbh = '" + hzbh_esc + "') THEN "
+        f"RAISE EXCEPTION '患者档案 % 名下已有就诊、医嘱、发票或历史 ODS 记录，按医疗合规严禁物理删除', '{hzbh_esc}'; "
+        "END IF; "
+        f"DELETE FROM public.his_patients WHERE hzbh = '{hzbh_esc}'; "
+        f"IF NOT FOUND THEN RAISE EXCEPTION '患者档案已被其他操作变更: %', '{hzbh_esc}'; END IF; "
+        "INSERT INTO public.mdm_audit_log (operator, action, entity_type, entity_id, old_value, new_value) "
+        f"VALUES ('{op_esc}', 'DELETE_EMPTY', 'HIS_PATIENT', '{hzbh_esc}', v_name || '(' || v_phone || ',0就诊空档)', '已清理空档案'); "
+        "INSERT INTO public.his_events (event_type, source_module, target_module, dept_code, entity_id, summary, is_alert) "
+        f"VALUES ('PATIENT_DELETE', 'reg', 'reg', 'ALL', '{hzbh_esc}', '门诊建档处已合规清理 1 条无就诊记录的空患者档案', 0); "
+        "END $$;\n"
+        "COMMIT;"
     )
     exec_pg(sql)
     return {"ok": True, "hzbh": hzbh}

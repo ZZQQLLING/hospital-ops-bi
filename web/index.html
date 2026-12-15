@@ -2294,6 +2294,7 @@
           <div id="hisRegAdminBar" style="display:flex;flex-direction:column;gap:12px">
             <div class="add-box" style="flex-direction:column;align-items:stretch">
               <strong style="color:var(--view-accent);font-size:13px">1. 新增患者主索引档案 (EMPI)</strong>
+              <div style="font-size:11px;color:var(--his-muted)">自动按「姓名 + 手机号」防重拦截；无就诊空档案可在 EMPI 档案库合规清理。</div>
               <input id="ptName" placeholder="患者姓名(模拟)" />
               <div style="display:flex;gap:6px">
                 <select id="ptGender" style="flex:1"><option value="男">男</option><option value="女">女</option></select>
@@ -4092,6 +4093,14 @@
       }
     }
 
+    async function hisDeleteEmptyPatient(rawHzbh, patientName) {
+      if (!confirm(`确认清理无就诊记录的空患者档案【${patientName} (${rawHzbh})】？\n（后端将再次校验 0 挂号/0 住院/0 发票/0 ODS 并写入审计日志）`)) return;
+      const data = await hisPost('/api/his/patients/delete', { hzbh: rawHzbh }, '门诊部·空档案清理');
+      if (!data) return;
+      setHisMsg(`✅ 已合规清理空患者档案：${patientName} (${rawHzbh})，并已写入 MDM 审计日志`);
+      await loadHis();
+    }
+
     function renderPatientsTable() {
       if (!hisCache) return;
       const canEdit = !!hisCache.can_edit;
@@ -4102,14 +4111,72 @@
       const rows = q
         ? allPts.filter(p => [p.hzbh, p.patient_name, p.phone, INS_NAME[p.insurance_type] || p.insurance_type].join(' ').toLowerCase().includes(q))
         : allPts;
-      document.getElementById('hisPtTbody').innerHTML = rows.length ? rows.map(p => `<tr>
-        <td><code>${escHtml(p.hzbh)}</code></td>
-        <td><strong>${escHtml(p.patient_name)}</strong></td>
-        <td>${escHtml(p.gender)} / ${escHtml(p.age)}岁</td>
-        <td style="color:var(--his-muted)">${escHtml(p.phone || '-')}</td>
-        <td><span class="tag info">${escHtml(INS_NAME[p.insurance_type] || p.insurance_type)}</span></td>
-        <td>${canEdit && p.raw_hzbh ? `<button class="btn-sm" style="background:#0ca678" onclick="openRegForPatient('${escHtml(p.raw_hzbh)}')">为其挂号</button>` : '只读'}</td>
-      </tr>`).join('') : '<tr><td colspan="6" style="color:var(--his-muted);text-align:center">暂无匹配患者档案</td></tr>';
+      const tbody = document.getElementById('hisPtTbody');
+      tbody.replaceChildren();
+      if (!rows.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 6;
+        td.style.cssText = 'color:var(--his-muted);text-align:center';
+        td.textContent = '暂无匹配患者档案';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+      rows.forEach(p => {
+        const tr = document.createElement('tr');
+        const tdId = document.createElement('td');
+        const code = document.createElement('code');
+        code.textContent = p.hzbh || '';
+        tdId.appendChild(code);
+
+        const tdName = document.createElement('td');
+        const strong = document.createElement('strong');
+        strong.textContent = p.patient_name || '';
+        tdName.appendChild(strong);
+
+        const tdSex = document.createElement('td');
+        tdSex.textContent = `${p.gender || ''} / ${p.age ?? ''}岁`;
+
+        const tdPhone = document.createElement('td');
+        tdPhone.style.color = 'var(--his-muted)';
+        tdPhone.textContent = p.phone || '-';
+
+        const tdIns = document.createElement('td');
+        const insTag = document.createElement('span');
+        insTag.className = 'tag info';
+        insTag.textContent = INS_NAME[p.insurance_type] || p.insurance_type || '';
+        tdIns.appendChild(insTag);
+
+        const tdOps = document.createElement('td');
+        tdOps.style.cssText = 'display:flex;gap:6px;align-items:center;flex-wrap:wrap';
+        if (canEdit && p.raw_hzbh) {
+          const btnReg = document.createElement('button');
+          btnReg.className = 'btn-sm';
+          btnReg.style.background = '#0ca678';
+          btnReg.textContent = '为其挂号';
+          btnReg.addEventListener('click', () => openRegForPatient(p.raw_hzbh));
+          tdOps.appendChild(btnReg);
+          if (p.can_delete) {
+            const btnDel = document.createElement('button');
+            btnDel.className = 'btn-sm';
+            btnDel.style.background = '#c92a2a';
+            btnDel.textContent = '清理空档案';
+            btnDel.addEventListener('click', () => hisDeleteEmptyPatient(p.raw_hzbh, p.patient_name || p.raw_hzbh));
+            tdOps.appendChild(btnDel);
+          } else {
+            const prot = document.createElement('span');
+            prot.className = 'tag info';
+            prot.textContent = '已有就诊·受保护';
+            tdOps.appendChild(prot);
+          }
+        } else {
+          tdOps.textContent = '只读';
+        }
+
+        tr.append(tdId, tdName, tdSex, tdPhone, tdIns, tdOps);
+        tbody.appendChild(tr);
+      });
     }
 
     function setLabFilter(filter, btn) {
