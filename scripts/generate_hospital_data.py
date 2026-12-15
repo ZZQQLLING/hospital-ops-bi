@@ -358,7 +358,8 @@ def main(argv=None):
     args.manifest.parent.mkdir(parents=True, exist_ok=True)
     write_sql(args.output_sql, tables, manifest)
     summary = json.dumps(manifest, ensure_ascii=False, indent=2)
-    args.manifest.write_text(summary + "\n", encoding="utf-8", newline="\n")
+    with args.manifest.open("w", encoding="utf-8", newline="\n") as mf:
+        mf.write(summary + "\n")
     if args.summary:
         if hasattr(sys.stdout, "reconfigure"):
             sys.stdout.reconfigure(encoding="utf-8")
