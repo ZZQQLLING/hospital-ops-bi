@@ -1,9 +1,24 @@
+# Logs
 logs/
 *.log
-__pycache__/
-*.pyc
+
+# Local environment & secrets (never commit real passwords)
 .env
 .env.local
+*.pem
+*.key
+
+# Generated large synthetic seed SQL / CSV (regenerate via scripts/seed_his_scale.py or scripts/generate_hospital_data.py)
 data/*.sql
 data/*.csv
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# OS / IDE clutter
 .DS_Store
+Thumbs.db
