@@ -1079,9 +1079,25 @@
     #pageHis .his-refresh { margin-top: 4px; min-height: 29px; width: 100%; text-align: center; }
     #hisLoadStatus { font-size: 12px; }
     #hisLoadStatus:empty { display: none; }
-    #pageHis .his-msg { color: #0b7285; font-weight: 600; margin: 0 0 8px; font-size: 13px; }
+    #pageHis .his-msg { color: #0b7285; font-weight: 600; margin: 0 0 8px; font-size: 13px; cursor: pointer; }
     #pageHis .his-msg:empty { display: none; }
     #pageHis .his-msg.is-error { color: #c92a2a; }
+    .his-drawer-msg {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #99e9f2;
+      background: #e3fafc;
+      color: #0b7285;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .his-drawer-msg:empty { display: none; }
+    .his-drawer-msg.is-error {
+      border-color: #fca5a5;
+      background: #fff5f5;
+      color: #c92a2a;
+    }
     #pageHis .panel, #pageHis .invoice-modal {
       min-width: 0;
       padding: 12px 14px;
@@ -1849,7 +1865,7 @@
           </div>
           <div id="hisLiveEvents" class="his-live-list hidden"></div>
         </div>
-        <p id="hisMsg" class="his-msg" role="status"></p>
+        <p id="hisMsg" class="his-msg" role="status" title="点击关闭提示" onclick="this.textContent=''"></p>
 
         <!-- 1. Outpatient Registration & Patient EMPI -->
         <div id="hisRegPane" class="his-reg-layout">
@@ -2290,7 +2306,7 @@
             <h3>➕ 患者建档与门诊挂号</h3>
             <button class="btn-sm" style="background:#e2e8f0;color:var(--his-ink)" onclick="closeHisDrawers()">关闭</button>
           </div>
-          <div id="hisRegDrawerMsg" class="his-msg" role="status" style="margin:0"></div>
+          <div id="hisRegDrawerMsg" class="his-drawer-msg" role="status"></div>
           <div id="hisRegAdminBar" style="display:flex;flex-direction:column;gap:12px">
             <div class="add-box" style="flex-direction:column;align-items:stretch">
               <strong style="color:var(--view-accent);font-size:13px">1. 新增患者主索引档案 (EMPI)</strong>
@@ -2325,6 +2341,7 @@
             <h3>🏭 药库调拨与采购入库</h3>
             <button class="btn-sm" style="background:#e2e8f0;color:var(--his-ink)" onclick="closeHisDrawers()">关闭</button>
           </div>
+          <div id="hisWarehouseDrawerMsg" class="his-drawer-msg" role="status"></div>
           <div id="hisWarehouseAdminBar" class="add-box" style="flex-direction:column;align-items:stretch">
             <label style="font-size:12px;color:var(--his-muted)">选择药品（显示 药库/门诊/住院 三库存）：</label>
             <select id="tfDrugSel"></select>
@@ -2346,6 +2363,7 @@
             <h3>🛏️ 住院处入院登记 &amp; 分配床位</h3>
             <button class="btn-sm" style="background:#e2e8f0;color:var(--his-ink)" onclick="closeHisDrawers()">关闭</button>
           </div>
+          <div id="hisAdmitDrawerMsg" class="his-drawer-msg" role="status"></div>
           <div id="hisAdmitAdminBar" class="add-box" style="flex-direction:column;align-items:stretch">
             <label style="font-size:12px;color:var(--his-muted)">从医生开具的住院证快速带入（可选）：</label>
             <select id="admOrderSel" onchange="prefillFromAdmOrder()"></select>
@@ -2365,6 +2383,7 @@
             <h3>🔀 病区转床 / 跨科转科</h3>
             <button class="btn-sm" style="background:#e2e8f0;color:var(--his-ink)" onclick="closeHisDrawers()">关闭</button>
           </div>
+          <div id="hisTransferDrawerMsg" class="his-drawer-msg" role="status"></div>
           <div id="hisBedTransferAdminBar" class="add-box" style="flex-direction:column;align-items:stretch">
             <label style="font-size:12px;color:var(--his-muted)">选择在院患者：</label>
             <select id="btAdmSel"></select>
@@ -2603,6 +2622,7 @@
 
     function switchHisTab(tab) {
       currentHisTab = tab;
+      setHisMsg('');
       ['reg', 'doc', 'lab', 'pay', 'pharm', 'ward'].forEach(t => {
         const cap = t[0].toUpperCase() + t.slice(1);
         const button = document.getElementById('hisTab' + cap);
@@ -3826,15 +3846,47 @@
       window.location.href = '/api/export?' + params.toString();
     }
 
+    const HIS_DRAWER_IDS = ['hisRegDrawer', 'hisWarehouseDrawer', 'hisAdmitDrawer', 'hisTransferDrawer'];
+
+    function getOpenHisDrawerId() {
+      return HIS_DRAWER_IDS.find(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      }) || '';
+    }
+
+    function clearHisDrawerMsgs() {
+      HIS_DRAWER_IDS.forEach(id => {
+        const msgEl = document.getElementById(id + 'Msg');
+        if (msgEl) {
+          msgEl.classList.remove('is-error');
+          msgEl.textContent = '';
+        }
+      });
+    }
+
     function setHisMsg(text, ok = true) {
-      const el = document.getElementById('hisMsg');
-      el.classList.toggle('is-error', !ok);
-      el.textContent = text || '';
-      const drawer = document.getElementById('hisRegDrawer');
-      const dMsg = document.getElementById('hisRegDrawerMsg');
-      if (dMsg && drawer && !drawer.classList.contains('hidden')) {
-        dMsg.classList.toggle('is-error', !ok);
-        dMsg.textContent = text || '';
+      const mainEl = document.getElementById('hisMsg');
+      if (!text) {
+        if (mainEl) {
+          mainEl.classList.remove('is-error');
+          mainEl.textContent = '';
+        }
+        clearHisDrawerMsgs();
+        return;
+      }
+      const openDrawerId = getOpenHisDrawerId();
+      if (openDrawerId) {
+        const dMsg = document.getElementById(openDrawerId + 'Msg');
+        if (dMsg) {
+          dMsg.classList.toggle('is-error', !ok);
+          dMsg.textContent = text;
+          return;
+        }
+      }
+      if (mainEl) {
+        mainEl.classList.toggle('is-error', !ok);
+        mainEl.textContent = text;
       }
     }
 
@@ -3875,7 +3927,6 @@
       pharm: { dispense: ['pharmSubDispense', 'pharmDispensePane'], stock: ['pharmSubStock', 'pharmStockPane'], logs: ['pharmSubLogs', 'pharmLogsPane'] },
       ward: { beds: ['wardSubBeds', 'wardBedsPane'], patient: ['wardSubPatient', 'wardPatientPane'], adms: ['wardSubAdms', 'wardAdmsPane'], logs: ['wardSubLogs', 'wardLogsPane'] },
     };
-    const HIS_DRAWER_IDS = ['hisRegDrawer', 'hisWarehouseDrawer', 'hisAdmitDrawer', 'hisTransferDrawer'];
 
     function switchHisSubTab(mod, sub) {
       const group = HIS_SUBTAB_MAP[mod];
@@ -3893,8 +3944,7 @@
 
     function openHisDrawer(drawerId) {
       if (!hisCache || !hisCache.can_edit) return;
-      const dMsg = document.getElementById('hisRegDrawerMsg');
-      if (dMsg) dMsg.textContent = '';
+      setHisMsg('');
       const backdrop = document.getElementById('hisDrawerBackdrop');
       if (backdrop) backdrop.classList.remove('hidden');
       HIS_DRAWER_IDS.forEach(id => {
@@ -3904,6 +3954,7 @@
     }
 
     function closeHisDrawers() {
+      clearHisDrawerMsgs();
       const backdrop = document.getElementById('hisDrawerBackdrop');
       if (backdrop) backdrop.classList.add('hidden');
       HIS_DRAWER_IDS.forEach(id => {
@@ -3911,6 +3962,20 @@
         if (el) el.classList.add('hidden');
       });
     }
+
+    HIS_DRAWER_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const clearOwnMsg = () => {
+        const msgEl = document.getElementById(id + 'Msg');
+        if (msgEl && msgEl.textContent) {
+          msgEl.classList.remove('is-error');
+          msgEl.textContent = '';
+        }
+      };
+      el.addEventListener('input', clearOwnMsg);
+      el.addEventListener('change', clearOwnMsg);
+    });
 
     window.addEventListener('keydown', ev => {
       if (ev.key === 'Escape') closeHisDrawers();
@@ -5034,9 +5099,9 @@
         reason: document.getElementById('btReason').value,
       }, '住院病区·转床转科');
       if (!data) return;
-      setHisMsg(`✅ 住院号 ${admNo} 已完成转床/转科至 ${toDept} · ${toBed}，原床位已释放`);
       document.getElementById('btReason').value = '';
       closeHisDrawers();
+      setHisMsg(`✅ 住院号 ${admNo} 已完成转床/转科至 ${toDept} · ${toBed}，原床位已释放`);
       loadHis();
     }
 
@@ -5096,6 +5161,7 @@
     }
 
     function fillSimIdCard() {
+      clearHisDrawerMsgs();
       const age = Math.min(120, Math.max(0, parseInt(document.getElementById('ptAge').value || '35', 10) || 35));
       const yr = String(Math.max(1920, 2026 - age));
       const mo = String(Math.floor(Math.random() * 12) + 1).padStart(2, '0');
@@ -5247,9 +5313,9 @@
         note: document.getElementById('tfNote').value,
       });
       if (!data) return;
-      setHisMsg('✅ 药库库存操作完成');
       document.getElementById('tfNote').value = '';
       closeHisDrawers();
+      setHisMsg('✅ 药库库存操作完成');
       loadHis();
     }
 
@@ -5279,8 +5345,8 @@
         deposit: document.getElementById('admDeposit').value,
       });
       if (!data) return;
-      setHisMsg('✅ 办理入院成功：' + data.adm_no + '（已分配床位 ' + bedNo + '）');
       closeHisDrawers();
+      setHisMsg('✅ 办理入院成功：' + data.adm_no + '（已分配床位 ' + bedNo + '）');
       loadHis();
     }
 
