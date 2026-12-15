@@ -686,6 +686,10 @@
     }
 
     #pageBi .filters button.primary:hover { background: #a0f5eb; }
+    #pageBi .filters button.is-active { background: #173740; border-color: var(--view-accent); color: var(--view-accent); font-weight: 700; }
+    #pageBi.is-loading #kpiGrid, #pageBi.is-loading .chart-grid { opacity: .52; transition: opacity .15s; pointer-events: none; }
+    #biLoadBadge { font-size: 12px; color: var(--view-accent); font-weight: 600; }
+    #biLoadBadge:empty { display: none; }
     #pageBi .filters .btn-export { color: var(--view-accent); border-color: #36636b; }
     #pageBi .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); gap: 12px; margin-bottom: 13px; }
     #pageBi .kpi-card, #pageBi .panel {
@@ -729,19 +733,19 @@
     #pageBi .chart { height: 270px; }
 
     .layout:is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) {
-      --view-accent: #5a488d;
-      --his-ink: #2d263d;
-      --his-muted: #665d73;
-      --his-line: #e8dfd6;
-      --his-surface: #fffdfa;
-      --his-field: #f7f3ee;
-      --his-selection: #ede7f6;
-      background: #f5f1ec;
+      --view-accent: #1971c2;
+      --his-ink: #1e293b;
+      --his-muted: #64748b;
+      --his-line: #e2e8f0;
+      --his-surface: #ffffff;
+      --his-field: #f8fafc;
+      --his-selection: #e7f5ff;
+      background: #f1f5f9;
       color: var(--his-ink);
       color-scheme: light;
     }
 
-    :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .sidebar { width: 183px; background: #fcf9f4; border-color: var(--his-line); }
+    :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .sidebar { width: 168px; background: #ffffff; border-color: var(--his-line); }
     :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .brand { color: var(--his-ink); border-color: var(--his-line); font-size: 14px; }
     :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .brand small,
     :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .nav-item { color: var(--his-muted); }
@@ -749,56 +753,72 @@
     :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .nav-item.active {
       color: var(--view-accent);
       background: var(--his-selection);
-      border-color: #e3d8ee;
+      border-color: #a5d8ff;
     }
 
     :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .header {
-      min-height: 88px;
-      padding: 14px 17px;
+      min-height: 70px;
+      margin-bottom: 12px;
+      padding: 12px 18px;
       border: 1px solid var(--his-line);
       border-left: 4px solid var(--view-accent);
       border-radius: 11px;
-      background: linear-gradient(105deg, var(--his-surface), #f2e9e4);
+      background: linear-gradient(105deg, #ffffff, #f0f7ff);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, .04);
     }
 
-    :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .title h1 { color: var(--his-ink); font-size: clamp(23px, 2.5vw, 32px); }
-    :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .title p { color: var(--his-muted); }
+    :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .title h1 { color: var(--his-ink); font-size: clamp(20px, 2.2vw, 26px); }
+    :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .title p { color: var(--his-muted); font-size: 12px; margin-top: 2px; }
     :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .badge,
     :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .btn-logout {
       color: var(--view-accent);
-      border: 1px solid #ddd0eb;
-      background: #f3edf9;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
     }
 
-    :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .notice { color: #51416d; background: #f1e9f7; border-color: #e1d3ec; }
-    #pageHis { display: grid; grid-template-columns: minmax(156px, 184px) minmax(0, 1fr); gap: 12px; align-items: start; }
+    :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .notice { color: #1e40af; background: #eff6ff; border-color: #bfdbfe; }
+    #pageHis { display: grid; grid-template-columns: minmax(186px, 202px) minmax(0, 1fr); gap: 12px; align-items: start; }
     .his-work { min-width: 0; }
     #pageHis .his-flow {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      min-width: 0;
+      overflow: hidden;
       margin: 0;
-      padding: 10px;
-      gap: 5px;
+      padding: 9px;
+      gap: 4px;
       background: var(--his-surface);
       border: 1px solid var(--his-line);
       border-radius: 11px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, .04);
+      position: sticky;
+      top: 12px;
     }
 
     #pageHis .his-step {
-      padding: 7px;
-      min-height: 38px;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+      overflow: hidden;
+      padding: 7px 8px;
+      min-height: 36px;
       border-radius: 7px;
       color: var(--his-ink);
       background: var(--his-field);
-      border-color: var(--his-line);
+      border-color: transparent;
       text-align: left;
       font-size: 12px;
-      line-height: 1.2;
+      line-height: 1.25;
+      gap: 5px;
+      white-space: nowrap;
     }
 
     #pageHis .his-step:hover, #pageHis .his-step.active {
       color: var(--view-accent);
       background: var(--his-selection);
-      border-color: #8f7db2;
+      border-color: #74c0fc;
+      font-weight: 700;
     }
 
     .his-step-index { color: var(--view-accent); font-size: 11px; font-variant-numeric: tabular-nums; flex: 0 0 auto; }
@@ -808,7 +828,6 @@
       font-weight: 700;
       letter-spacing: .04em;
       color: var(--his-muted);
-      text-transform: uppercase;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -818,13 +837,14 @@
     .his-live-bar {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      margin-bottom: 12px;
-      padding: 10px 12px;
-      border: 1px solid #d6c8e8;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 7px 11px;
+      border: 1px solid #bae6fd;
       border-left: 4px solid var(--view-accent);
-      border-radius: 10px;
-      background: linear-gradient(135deg, #fbf9fe, #f4eefb);
+      border-radius: 9px;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
     }
     .his-live-head {
       display: flex;
@@ -835,79 +855,247 @@
       font-size: 12px;
       color: var(--his-ink);
     }
+    .his-live-latest {
+      flex: 1 1 240px;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
     .his-live-dot {
       display: inline-block;
       width: 8px;
       height: 8px;
       border-radius: 999px;
-      background: #2f855a;
-      box-shadow: 0 0 0 3px #2f855a28;
-      margin-right: 6px;
+      background: #0ca678;
+      box-shadow: 0 0 0 3px #0ca67828;
+      flex: 0 0 auto;
     }
     .his-live-list {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--his-line);
     }
     .his-evt-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 9px;
-      border-radius: 8px;
+      padding: 4px 9px;
+      border-radius: 7px;
       border: 1px solid var(--his-line);
-      background: var(--his-surface);
+      background: var(--his-field);
       color: var(--his-ink);
       font-size: 12px;
       cursor: pointer;
       transition: border-color .15s, background .15s;
     }
-    .his-evt-pill:hover { border-color: var(--view-accent); background: #f3ecfa; }
-    .his-evt-pill.is-alert { border-color: #d68c9a; background: #fdf2f4; color: #7f2536; }
+    .his-evt-pill:hover { border-color: var(--view-accent); background: var(--his-selection); }
+    .his-evt-pill.is-alert { border-color: #fca5a5; background: #fff5f5; color: #b91c1c; }
+
+    /* Clinical Clarity Pro: Sub-tabs, KPI Strip, Toolbars, Master-Detail & Slide-Over Drawer */
+    .his-subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--his-line);
+    }
+    .his-subtab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--his-line);
+      background: var(--his-surface);
+      color: var(--his-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .his-subtab:hover { color: var(--view-accent); border-color: #74c0fc; background: #f8fbff; }
+    .his-subtab.active { color: #ffffff; background: var(--view-accent); border-color: var(--view-accent); }
+    .his-subtab .sub-cnt {
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(25, 113, 194, .12);
+      color: var(--view-accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .his-subtab.active .sub-cnt { background: rgba(255, 255, 255, .24); color: #ffffff; }
+    .his-subtab-actions { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+    .his-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .his-toolbar input[type="search"] {
+      flex: 1 1 200px;
+      max-width: 300px;
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--his-ink);
+      font-size: 12px;
+    }
+    .his-filter-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--his-line);
+      background: var(--his-field);
+      color: var(--his-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .his-filter-pill:hover, .his-filter-pill.active {
+      color: var(--view-accent);
+      background: var(--his-selection);
+      border-color: #74c0fc;
+    }
+    .his-md-grid {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+    .his-pt-rail {
+      background: var(--his-surface);
+      border: 1px solid var(--his-line);
+      border-radius: 11px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: clamp(460px, calc(100vh - 230px), 740px);
+    }
+    .his-pt-rail input[type="search"] {
+      width: 100%;
+      padding: 6px 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 12px;
+      background: var(--his-field);
+      color: var(--his-ink);
+    }
+    .his-pt-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-height: 0;
+      padding-right: 2px;
+    }
+    .his-pt-item {
+      width: 100%;
+      text-align: left;
+      padding: 8px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--his-line);
+      background: var(--his-field);
+      color: var(--his-ink);
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    .his-pt-item:hover { border-color: #74c0fc; background: #f8fbff; }
+    .his-pt-item.active { border-color: var(--view-accent); background: var(--his-selection); box-shadow: inset 3px 0 0 var(--view-accent); }
+    .his-pt-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--view-accent);
+      background: linear-gradient(120deg, #ffffff, #f0f7ff);
+    }
+    .his-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, .35);
+      z-index: 950;
+    }
+    .his-drawer-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(460px, 94vw);
+      background: #ffffff;
+      border-left: 1px solid var(--his-line);
+      box-shadow: -10px 0 32px rgba(15, 23, 42, .16);
+      z-index: 960;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      overflow-y: auto;
+      gap: 12px;
+    }
+    .his-drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--his-line);
+    }
     .his-daily-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 9px;
+      margin-bottom: 10px;
     }
     .his-daily-card {
-      padding: 11px 12px;
+      padding: 9px 12px;
       border-radius: 10px;
       border: 1px solid var(--his-line);
       background: var(--his-surface);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, .03);
     }
-    .his-daily-card .lbl { font-size: 11px; color: var(--his-muted); margin-bottom: 4px; }
-    .his-daily-card .val { font-size: 19px; font-weight: 750; color: var(--his-ink); font-variant-numeric: tabular-nums; }
-    .his-daily-card .sub { font-size: 11px; color: var(--his-muted); margin-top: 3px; }
+    .his-daily-card .lbl { font-size: 11px; color: var(--his-muted); margin-bottom: 2px; }
+    .his-daily-card .val { font-size: 18px; font-weight: 750; color: var(--his-ink); font-variant-numeric: tabular-nums; }
+    .his-daily-card .sub { font-size: 11px; color: var(--his-muted); margin-top: 2px; }
     .vitals-chart-box {
-      margin: 10px 0;
+      margin: 8px 0;
       padding: 10px;
       border: 1px solid var(--his-line);
       border-radius: 8px;
       background: var(--his-field);
     }
-    #pageHis .his-step .cnt { margin-left: auto; background: #e8e0f2; color: #544080; padding: 2px 4px; font-size: 10px; white-space: nowrap; }
-    #pageHis .his-refresh { margin-top: 4px; min-height: 29px; text-align: center; }
+    #pageHis .his-step .cnt { margin-left: auto; flex: 0 0 auto; background: #e7f5ff; color: #1971c2; padding: 1px 5px; border-radius: 999px; font-size: 10px; white-space: nowrap; }
+    #pageHis .his-refresh { margin-top: 4px; min-height: 29px; width: 100%; text-align: center; }
     #hisLoadStatus { font-size: 12px; }
     #hisLoadStatus:empty { display: none; }
-    #pageHis .his-msg { color: #316f53; font-weight: 600; margin: 0 0 8px; }
+    #pageHis .his-msg { color: #0b7285; font-weight: 600; margin: 0 0 8px; font-size: 13px; }
     #pageHis .his-msg:empty { display: none; }
-    #pageHis .his-msg.is-error { color: #9e3546; }
+    #pageHis .his-msg.is-error { color: #c92a2a; }
     #pageHis .panel, #pageHis .invoice-modal {
       min-width: 0;
-      padding: 13px;
+      padding: 12px 14px;
       border: 1px solid var(--his-line);
       border-radius: 11px;
       background: var(--his-surface);
-      box-shadow: 0 2px 8px #30234708;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, .04);
     }
 
-    #pageHis h3 { font-size: 15px; line-height: 1.45; }
+    #pageHis h3 { font-size: 14px; line-height: 1.4; color: var(--his-ink); }
     #pageHis .his-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
-    .his-reg-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px; align-items: start; }
-    #pageHis #hisRegAdminBar { gap: 11px; margin: 0; }
+    .his-reg-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; }
     #pageHis .add-box {
-      padding: 9px;
+      padding: 9px 10px;
       border: 1px solid var(--his-line);
       border-radius: 8px;
       background: var(--his-field);
@@ -918,27 +1106,33 @@
       min-width: 0 !important;
       min-height: 32px;
       color: var(--his-ink);
-      background: var(--his-surface);
-      border-color: #d9cfc4;
+      background: #ffffff;
+      border-color: #cbd5e1;
     }
 
     #pageHis .add-box input::placeholder { color: var(--his-muted); }
-    #pageHis .btn-sm { color: #fff; background: var(--view-accent); padding: 5px 9px; }
-    #pageHis .btn-sm:hover { filter: brightness(.89); }
-    #pageHis .his-refresh, #pageHis .invoice-close { color: var(--view-accent); background: #eee6f5; }
-    .his-table-scroll { width: 100%; overflow-x: auto; }
-    #pageHis .mdm-table th, #pageHis .mdm-table td { padding: 8px 9px; border-color: var(--his-line); }
+    #pageHis .btn-sm { color: #fff; background: var(--view-accent); padding: 5px 10px; border-radius: 7px; }
+    #pageHis .btn-sm:hover { filter: brightness(.92); }
+    #pageHis .his-refresh, #pageHis .invoice-close { color: var(--view-accent); background: #e7f5ff; border: 1px solid #a5d8ff; }
+    .his-table-scroll { width: 100%; overflow-x: auto; max-height: clamp(340px, calc(100vh - 320px), 540px); overflow-y: auto; }
+    .his-table-scroll thead th { position: sticky; top: 0; z-index: 2; box-shadow: 0 1px 0 var(--his-line); }
+    #pageHis .mdm-table th, #pageHis .mdm-table td { padding: 7px 9px; border-color: var(--his-line); font-size: 12.5px; }
     #pageHis .mdm-table th { background: var(--his-field); color: var(--his-muted); white-space: nowrap; }
-    #pageHis .mdm-table td { min-width: 68px; }
-    #pageHis .mdm-table tr:hover td { background: #f4edf8; }
-    #pageHis .tag.on { color: #31684e; background: #e3efe5; }
-    #pageHis .tag.off { color: #913949; background: #f5e5e8; }
-    #pageHis .tag.warn { color: #805313; background: #f7edd9; }
-    #pageHis .tag.info { color: #554086; background: #ece5f5; }
-    #pageHis .bed-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 137px), 1fr)); gap: 7px; margin-bottom: 0; }
-    #pageHis .bed-card { background: #eeeaf4; border-color: #ded7e8; padding: 8px; }
-    #pageHis .bed-card.empty { background: #e8f1e6; border-color: #d1e3d2; }
-    #pageHis .bed-card.maintenance { background: #f7eee0; border-color: #e7d8be; }
+    #pageHis .mdm-table td { min-width: 64px; }
+    #pageHis .mdm-table tr:hover td { background: #f0f7ff; }
+    #pageHis .tag.on { color: #087f5b; background: #e6fcf5; }
+    #pageHis .tag.off { color: #c92a2a; background: #fff5f5; }
+    #pageHis .tag.warn { color: #b45309; background: #fffbeb; }
+    #pageHis .tag.info { color: #1971c2; background: #e7f5ff; }
+    #pageHis .bed-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); gap: 7px; margin-bottom: 0; max-height: 440px; overflow-y: auto; padding-right: 2px; }
+    #pageHis .bed-card { background: #eff6ff; border-color: #bfdbfe; padding: 8px; cursor: pointer; transition: border-color .15s, transform .1s; }
+    #pageHis .bed-card:hover { border-color: var(--view-accent); transform: translateY(-1px); }
+    #pageHis .bed-card.empty { background: #ecfdf5; border-color: #a7f3d0; }
+    #pageHis .bed-card.maintenance { background: #fffbeb; border-color: #fde68a; }
+    @media (max-width: 1080px) {
+      .his-md-grid { grid-template-columns: minmax(0, 1fr); }
+      .his-pt-rail { max-height: 240px; }
+    }
     .bed-meta { color: var(--his-muted); margin-top: 4px; }
     .bed-heading, .invoice-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 5px 11px; }
     #pageHis .invoice-modal { border-top: 3px solid var(--view-accent); }
@@ -975,7 +1169,7 @@
     #pageCdr .tab-btn.active, #pageMdm .tab-btn.active {
       color: var(--view-accent);
       background: var(--his-selection);
-      border-color: #8f7db2;
+      border-color: #74c0fc;
     }
 
     #pageCdr .filters, #pageMdm .filters {
@@ -992,7 +1186,7 @@
     #pageCdr .add-box select, #pageMdm .add-box select {
       background: var(--his-surface);
       color: var(--his-ink);
-      border: 1px solid #d9cfc4;
+      border: 1px solid #cbd5e1;
     }
 
     #pageCdr .filters input::placeholder, #pageMdm .filters input::placeholder,
@@ -1001,7 +1195,7 @@
     #pageCdr .filters button, #pageMdm .filters button {
       background: var(--his-surface);
       color: var(--his-ink);
-      border: 1px solid #d9cfc4;
+      border: 1px solid #cbd5e1;
     }
 
     #pageCdr .filters button.primary, #pageMdm .filters button.primary,
@@ -1013,8 +1207,8 @@
 
     #pageCdr .filters .btn-export, #pageMdm .filters .btn-export {
       color: var(--view-accent);
-      border-color: #c8b8df;
-      background: #f5f0fa;
+      border-color: #a5d8ff;
+      background: #e7f5ff;
     }
 
     #pageMdm .add-box {
@@ -1034,7 +1228,7 @@
       color: var(--his-muted);
     }
 
-    #pageCdr .mdm-table tr:hover td, #pageMdm .mdm-table tr:hover td { background: #f4edf8; }
+    #pageCdr .mdm-table tr:hover td, #pageMdm .mdm-table tr:hover td { background: #f0f7ff; }
     .cdr-split-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
@@ -1066,6 +1260,30 @@
       z-index: 2;
       box-shadow: 0 1px 0 var(--his-line);
     }
+    .cdr-timeline-query {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .cdr-timeline-query input {
+      min-width: 0;
+      max-width: 100%;
+      padding: 5px 7px;
+      border: 1px solid var(--his-line);
+      border-radius: 6px;
+      background: var(--his-surface);
+      color: var(--his-ink);
+      font: inherit;
+    }
+    .cdr-timeline-query input[type="search"] { flex: 1 1 140px; }
+    #cdrTimelineResult { color: var(--his-muted); font-size: 12px; margin-bottom: 8px; }
+    .cdr-visit-card { background: var(--his-field); border: 1px solid var(--his-line); border-left: 4px solid var(--view-accent); border-radius: 8px; padding: 12px 14px; }
+    .cdr-visit-heading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+    .cdr-visit-fee { color: #31684e; font-weight: 600; }
+    .cdr-visit-exams { font-size: 12px; color: var(--his-muted); }
     @media (max-width: 1030px) {
       .cdr-split-grid { grid-template-columns: minmax(0, 1fr); }
       .cdr-split-panel { height: 480px; }
@@ -1163,14 +1381,16 @@
     .ai-drawer-foot { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid #2b3d5a; background: #0c1425; }
     .ai-drawer-foot input { flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid #354c6e; background: #14223b; color: #edf5ff; }
 
-    @media (min-width: 1330px) {
-      .his-reg-layout:has(#hisRegAdminBar:not(.hidden)) { grid-template-columns: minmax(245px, .7fr) minmax(0, 1.3fr); }
-      #pageHis #hisRegAdminBar { grid-template-columns: minmax(0, 1fr); }
+    @media (max-width: 1180px) {
+      .his-daily-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     @media (max-width: 1030px) {
       #pageBi .chart-grid, #pageOps .chart-grid, #pageHis .his-grid-2, #pageCdr .chart-grid { grid-template-columns: minmax(0, 1fr); }
-      #pageHis { grid-template-columns: 142px minmax(0, 1fr); }
+      #pageHis { grid-template-columns: minmax(0, 1fr); }
+      #pageHis .his-flow { position: static; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 6px; }
+      #pageHis .his-dept-group { display: none; }
+      #pageHis .his-refresh { grid-column: 1 / -1; margin-top: 2px; }
       :is([data-page="his"], [data-page="cdr"], [data-page="mdm"]) .sidebar { width: 153px; }
     }
 
@@ -1186,12 +1406,12 @@
         border-bottom-width: 1px;
         border-bottom-style: solid;
       }
-      :is([data-page="bi"], [data-page="his"], [data-page="cdr"], [data-page="mdm"]) .brand {
+      :is([data-page="bi"], [data-page="ops"], [data-page="his"], [data-page="cdr"], [data-page="mdm"]) .brand {
         grid-column: 1 / -1;
         margin: 0;
         padding: 3px 5px 5px;
       }
-      :is([data-page="bi"], [data-page="his"], [data-page="cdr"], [data-page="mdm"]) .main { padding: 12px 11px 24px; }
+      :is([data-page="bi"], [data-page="ops"], [data-page="his"], [data-page="cdr"], [data-page="mdm"]) .main { padding: 12px 11px 68px; }
       [data-page="bi"] .header { min-height: 102px; }
       .bi-status { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .bi-status > div:nth-child(3) { border-left: 0; }
@@ -1199,9 +1419,7 @@
       #pageBi .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
       #pageBi .kpi-card { padding: 10px; }
       .bi-sparkline { width: 36px; }
-      #pageHis { grid-template-columns: minmax(0, 1fr); }
-      #pageHis .his-flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      #pageHis .his-refresh { grid-column: 1 / -1; }
+      #pageHis .his-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
 </head>
@@ -1273,17 +1491,18 @@
           <div><span>可用床位</span><strong id="biStatusBeds">—</strong></div>
         </div>
         <div class="filters">
-          <button onclick="setRange('2026-12-08', todayIso())">近7天</button>
-          <button onclick="setRange('2026-11-15', todayIso())">近30天</button>
-          <button onclick="setRange('2026-09-16', todayIso())">近90天</button>
-          <button onclick="setRange('2026-06-18', todayIso())">近180天全量</button>
-          <input type="date" id="startDate" aria-label="统计开始日期" value="2026-11-15" />
+          <button id="rng7" onclick="setRange('2026-12-08', todayIso(), 'rng7')">近7天</button>
+          <button id="rng30" class="is-active" onclick="setRange('2026-11-15', todayIso(), 'rng30')">近30天</button>
+          <button id="rng90" onclick="setRange('2026-09-16', todayIso(), 'rng90')">近90天</button>
+          <button id="rng180" onclick="setRange('2026-06-18', todayIso(), 'rng180')">近180天全量</button>
+          <input type="date" id="startDate" aria-label="统计开始日期" value="2026-11-15" onchange="clearRangeActive()" />
           <span>至</span>
-          <input type="date" id="endDate" aria-label="统计结束日期" value="2026-12-14" />
+          <input type="date" id="endDate" aria-label="统计结束日期" value="2026-12-14" onchange="clearRangeActive()" />
           <select id="deptSelect" aria-label="统计科室">
             <option value="">全院科室</option>
           </select>
-          <button class="primary" onclick="loadData()">查询</button>
+          <button class="primary" onclick="applyBiQuery()">查询</button>
+          <span id="biLoadBadge" role="status"></span>
           <button class="btn-export" onclick="exportCsv('bi_daily')">📥 导出日报 CSV</button>
         </div>
 
@@ -1419,6 +1638,15 @@
             </div>
             <div class="panel cdr-split-panel">
               <h2 id="cdrTlTitle">就诊概要时间轴</h2>
+              <form id="cdrTimelineQuery" class="cdr-timeline-query" aria-label="查询当前患者就诊记录" onsubmit="queryCdrTimeline(event)">
+                <input type="search" name="keyword" aria-label="就诊记录关键词" placeholder="就诊流水号、科室或检查项目" />
+                <input type="date" name="start" aria-label="就诊开始日期" />
+                <span aria-hidden="true">至</span>
+                <input type="date" name="end" aria-label="就诊结束日期" />
+                <button type="submit" class="btn-sm">查询</button>
+                <button type="button" class="btn-sm" onclick="resetCdrTimeline()">重置</button>
+              </form>
+              <p id="cdrTimelineResult" role="status"></p>
               <div id="cdrTimelineScroll" class="cdr-pane-scroll" tabindex="0" role="region" aria-label="患者就诊概要时间轴">
                 <div id="cdrTimeline" style="display:flex;flex-direction:column;gap:10px;"></div>
               </div>
@@ -1586,7 +1814,7 @@
         </div>
       </section>
 
-      <!-- Page 4: Integrated Mini HIS Workstation -->
+      <!-- Page 4: Integrated Mini HIS Workstation (Clinical Clarity Pro) -->
       <section id="pageHis" class="hidden">
         <nav class="his-flow" aria-label="HIS 部门功能导航">
           <div class="his-dept-group">门诊部</div>
@@ -1597,57 +1825,54 @@
           <div class="his-dept-group">财务收费</div>
           <button id="hisTabPay" class="his-step" aria-pressed="false" aria-controls="hisPayPane" onclick="switchHisTab('pay')"><span class="his-step-index" aria-hidden="true">04</span>收费发票日结 <span id="hisCntPay" class="cnt">—</span></button>
           <div class="his-dept-group">药学部</div>
-          <button id="hisTabPharm" class="his-step" aria-pressed="false" aria-controls="hisPharmPane" onclick="switchHisTab('pharm')"><span class="his-step-index" aria-hidden="true">05</span>药房退药药库 <span id="hisCntPharm" class="cnt">—</span></button>
+          <button id="hisTabPharm" class="his-step" aria-pressed="false" aria-controls="hisPharmPane" onclick="switchHisTab('pharm')"><span class="his-step-index" aria-hidden="true">05</span>药房与药库 <span id="hisCntPharm" class="cnt">—</span></button>
           <div class="his-dept-group">住院与护士站</div>
-          <button id="hisTabWard" class="his-step" aria-pressed="false" aria-controls="hisWardPane" onclick="switchHisTab('ward')"><span class="his-step-index" aria-hidden="true">06</span>病区医嘱三测 <span id="hisCntWard" class="cnt">—</span></button>
+          <button id="hisTabWard" class="his-step" aria-pressed="false" aria-controls="hisWardPane" onclick="switchHisTab('ward')"><span class="his-step-index" aria-hidden="true">06</span>病区与护理 <span id="hisCntWard" class="cnt">—</span></button>
           <button class="btn-sm his-refresh" onclick="loadHis()">立即同步全院</button>
           <p id="hisLoadStatus" class="bed-meta" role="status"></p>
         </nav>
 
         <div class="his-work hidden">
+        <!-- 1-Line Collapsible Cross-Department Live Ticker -->
         <div id="hisLiveBar" class="his-live-bar">
           <div class="his-live-head">
-            <div><span class="his-live-dot"></span><strong>跨部门实时联动动态</strong> <span style="color:var(--his-muted)">（任意部门变更自动广播至各工作站、多标签页与 BI/CDR，点击即可直达处理）</span></div>
-            <div style="display:flex;align-items:center;gap:8px">
-              <span id="hisLiveClock" style="color:var(--his-muted);font-variant-numeric:tabular-nums">实时监听中</span>
-              <button class="btn-sm" style="background:#eee6f5;color:var(--view-accent);padding:3px 8px" onclick="switchPage('bi')">查看 BI 实时营收 →</button>
+            <div class="his-live-latest">
+              <span class="his-live-dot"></span>
+              <strong style="flex:0 0 auto">实时联动</strong>
+              <span id="hisLiveLatest" style="color:var(--his-muted);overflow:hidden;text-overflow:ellipsis">监听跨部门业务变更中…</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex:0 0 auto">
+              <span id="hisLiveClock" style="color:var(--his-muted);font-variant-numeric:tabular-nums">—</span>
+              <button id="hisLiveToggleBtn" type="button" class="his-filter-pill" onclick="toggleHisLiveList()">展开动态 ▾</button>
+              <button type="button" class="btn-sm" style="background:#e7f5ff;color:var(--view-accent);border:1px solid #a5d8ff;padding:3px 8px" onclick="switchPage('bi')">查看 BI 营收 →</button>
             </div>
           </div>
-          <div id="hisLiveEvents" class="his-live-list"></div>
+          <div id="hisLiveEvents" class="his-live-list hidden"></div>
         </div>
         <p id="hisMsg" class="his-msg" role="status"></p>
 
-        <!-- 1. Outpatient Registration -->
+        <!-- 1. Outpatient Registration & Patient EMPI -->
         <div id="hisRegPane" class="his-reg-layout">
-          <div id="hisRegAdminBar" class="his-grid-2 hidden">
-            <div class="panel">
-              <h3>患者建档</h3>
-              <div class="add-box" style="margin-top:10px;margin-bottom:0">
-                <input id="ptName" placeholder="患者姓名(模拟)" style="width:110px" />
-                <select id="ptGender"><option value="男">男</option><option value="女">女</option></select>
-                <input id="ptAge" type="number" value="42" min="0" max="120" style="width:68px" />
-                <input id="ptPhone" placeholder="11位模拟手机号" style="width:130px" />
-                <select id="ptIns"><option value="01">职工医保(70%)</option><option value="02">居民医保(55%)</option><option value="03">全自费</option></select>
-                <button class="btn-sm" onclick="hisCreatePatient()">新增档案</button>
-              </div>
-            </div>
-            <div class="panel">
-              <h3>门诊挂号登记</h3>
-              <div class="add-box" style="margin-top:10px;margin-bottom:0">
-                <select id="regPtSel" style="min-width:150px"></select>
-                <select id="regDeptSel" onchange="syncRegDoctors()"></select>
-                <select id="regDocSel"></select>
-                <input id="regFee" type="number" value="25" min="0" step="5" style="width:74px" title="挂号费" />
-                <input id="regChief" placeholder="主诉(如: 胸闷3天)" style="width:140px" />
-                <button class="btn-sm" style="background:#31684e" onclick="hisCreateReg()">确认挂号</button>
-              </div>
+          <div id="hisRegKpi" class="his-daily-grid"></div>
+          <div class="his-subtabs" role="tablist" aria-label="挂号与患者档案子视图">
+            <button id="regSubQueue" class="his-subtab active" onclick="switchHisSubTab('reg','queue')">📋 门诊挂号与候诊队列 <span id="regQueueCnt" class="sub-cnt">0</span></button>
+            <button id="regSubPatients" class="his-subtab" onclick="switchHisSubTab('reg','patients')">🪪 患者主索引档案 (EMPI) <span id="regPtCnt" class="sub-cnt">0</span></button>
+            <div class="his-subtab-actions">
+              <button id="btnOpenRegDrawer" class="btn-sm hidden" onclick="openHisDrawer('hisRegDrawer')">+ 建档 / 门诊挂号</button>
             </div>
           </div>
 
-          <div class="panel">
-            <h3>门诊工作队列</h3>
-            <div class="his-table-scroll" tabindex="0" role="region" aria-label="门诊工作队列">
-  <table class="mdm-table" style="margin-top:10px">
+          <div id="regQueuePane" class="panel">
+            <div class="his-toolbar">
+              <input id="regSearch" type="search" placeholder="搜索患者姓名 / 挂号单 / 科室 / 医生..." oninput="renderRegTable()" />
+              <button class="his-filter-pill active" data-reg-filter="ALL" onclick="setRegFilter('ALL', this)">全部</button>
+              <button class="his-filter-pill" data-reg-filter="WAITING" onclick="setRegFilter('WAITING', this)">待接诊</button>
+              <button class="his-filter-pill" data-reg-filter="IN_CONSULT" onclick="setRegFilter('IN_CONSULT', this)">接诊中</button>
+              <button class="his-filter-pill" data-reg-filter="TO_PAY" onclick="setRegFilter('TO_PAY', this)">待收费</button>
+              <button class="his-filter-pill" data-reg-filter="DONE" onclick="setRegFilter('DONE', this)">已完成</button>
+            </div>
+            <div id="regQueueScroll" class="his-table-scroll" tabindex="0" role="region" aria-label="门诊工作队列">
+              <table class="mdm-table">
                 <thead>
                   <tr>
                     <th>挂号单号</th><th>患者</th><th>科室 / 接诊医生</th><th>主诉 / 诊断</th>
@@ -1658,55 +1883,99 @@
               </table>
             </div>
           </div>
+
+          <div id="regPatientsPane" class="panel hidden">
+            <div class="his-toolbar">
+              <h3 style="margin-right:8px">患者主索引档案库（最新建档置顶）</h3>
+              <input id="ptSearch" type="search" placeholder="搜索患者号 / 姓名 / 手机号..." oninput="renderPatientsTable()" />
+            </div>
+            <div class="his-table-scroll" tabindex="0" role="region" aria-label="患者主索引档案">
+              <table class="mdm-table">
+                <thead>
+                  <tr>
+                    <th>患者主索引号 (EMPI)</th><th>姓名</th><th>性别 / 年龄</th><th>联系电话</th><th>医保类型</th><th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="hisPtTbody"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
 
-        <!-- 2. Doctor Workstation -->
+        <!-- 2. Doctor Workstation (Master-Detail Patient Workbench) -->
         <div id="hisDocPane" class="hidden">
-          <div id="hisDocAdminBar" class="panel hidden" style="margin-bottom:14px">
-            <h3>🩺 门诊医生接诊台（ICD-10 标准诊断 · 协定处方套餐 · 化验回传 · 住院证）</h3>
-            <div class="add-box" style="margin-top:10px">
-              <label style="color:var(--his-muted);font-size:12px">选择接诊患者：</label>
-              <select id="docRegSel" onchange="renderDocContext()" style="min-width:240px"></select>
-              <select id="docIcdSel" onchange="applyIcdDiag()" style="min-width:200px" title="ICD-10 标准诊断快选"></select>
-              <input id="docChief" placeholder="主诉" style="width:160px" />
-              <input id="docDiag" placeholder="临床诊断(必填，可从ICD-10快选)" style="width:200px" />
-              <label style="color:#805313;font-size:12px;display:inline-flex;align-items:center;gap:4px">
-                <input type="checkbox" id="docNeedAdm" /> 开具住院证
-              </label>
-              <button class="btn-sm" onclick="hisSaveConsult()">保存接诊诊断</button>
-            </div>
-            <div id="docLabFeedback" style="font-size:12px;color:var(--his-muted);margin-bottom:10px"></div>
+          <div class="his-subtabs" role="tablist" aria-label="医生工作站子视图">
+            <button id="docSubWorkbench" class="his-subtab active" onclick="switchHisSubTab('doc','workbench')">🩺 接诊与开方工作台</button>
+            <button id="docSubRxList" class="his-subtab" onclick="switchHisSubTab('doc','rxlist')">📋 全院电子处方记录 <span id="docRxListCnt" class="sub-cnt">0</span></button>
+          </div>
 
-            <div class="his-grid-2" style="margin-bottom:0">
-              <div class="add-box" style="margin-bottom:0">
-                <strong style="color:var(--view-accent);width:100%">🧪 开具检验/检查申请（实时发往检验科）</strong>
-                <input id="labItemName" value="血常规 + 生化全套" style="width:170px" />
-                <select id="labExecDept">
-                  <option value="D09">D09 检验科</option>
-                  <option value="D07">D07 放射科</option>
-                  <option value="D08">D08 超声科</option>
-                </select>
-                <input id="labFee" type="number" value="120" min="0" style="width:76px" />
-                <button class="btn-sm" onclick="hisOrderLab()">下达检验单</button>
+          <div id="docWorkbenchPane" class="his-md-grid">
+            <div class="his-pt-rail">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <strong style="font-size:13px">候诊 / 接诊患者</strong>
+                <span id="docQueueCnt" class="tag info" style="font-size:11px">0 人</span>
               </div>
-              <div class="add-box" style="margin-bottom:0">
-                <strong style="color:#31684e;width:100%">💊 开具电子处方（支持协定套餐一键带入 &amp; 皮试标记）</strong>
-                <select id="rxPkgSel" style="min-width:200px"></select>
-                <button class="btn-sm" style="background:#7a5ea8" onclick="applyRxPackage()">一键带入协定处方</button>
-                <select id="rxDrugSel" style="min-width:180px"></select>
-                <input id="rxQty" type="number" value="1" min="1" max="20" style="width:60px" />
-                <input id="rxDosage" value="每日1次，每次1片" style="width:140px" />
-                <button class="btn-sm" style="background:#51466b" onclick="addRxDraftItem()">+ 加入药品</button>
-                <button class="btn-sm" style="background:#31684e" onclick="hisSubmitRx()">签发电子处方</button>
-                <div id="rxDraftList" style="width:100%;font-size:12px;color:var(--his-ink)"></div>
+              <input id="docQueueSearch" type="search" placeholder="搜姓名 / 科室 / 单号..." oninput="renderDocPatientRail()" />
+              <div id="docPatientList" class="his-pt-list"></div>
+            </div>
+
+            <div style="min-width:0">
+              <div id="docPatientBanner" class="his-pt-banner"></div>
+              <div id="hisDocAdminBar" class="panel hidden">
+                <select id="docRegSel" class="hidden" onchange="renderDocContext()"></select>
+                <div class="add-box" style="margin-bottom:10px">
+                  <strong style="color:var(--view-accent);width:100%;font-size:12px">📝 临床诊断与住院证（ICD-10 标准字典快选）</strong>
+                  <select id="docIcdSel" onchange="applyIcdDiag()" style="min-width:210px" title="ICD-10 标准诊断快选"></select>
+                  <input id="docChief" placeholder="主诉" style="width:170px" />
+                  <input id="docDiag" placeholder="临床诊断(必填，可从ICD-10快选)" style="width:210px" />
+                  <label style="color:#b45309;font-size:12px;display:inline-flex;align-items:center;gap:4px">
+                    <input type="checkbox" id="docNeedAdm" /> 开具住院证
+                  </label>
+                  <button class="btn-sm" onclick="hisSaveConsult()">保存接诊诊断</button>
+                </div>
+                <div id="docLabFeedback" style="font-size:12px;color:var(--his-muted);margin-bottom:10px;padding:7px 10px;border-radius:7px;background:var(--his-field);border:1px solid var(--his-line)"></div>
+
+                <div class="his-grid-2" style="margin-bottom:0">
+                  <div class="add-box" style="margin-bottom:0">
+                    <strong style="color:var(--view-accent);width:100%">🧪 开具检验/检查申请（发往检验科）</strong>
+                    <input id="labItemName" value="血常规 + 生化全套" style="width:170px" />
+                    <select id="labExecDept">
+                      <option value="D09">D09 检验科</option>
+                      <option value="D07">D07 放射科</option>
+                      <option value="D08">D08 超声科</option>
+                    </select>
+                    <input id="labFee" type="number" value="120" min="0" style="width:76px" />
+                    <button class="btn-sm" onclick="hisOrderLab()">下达检验单</button>
+                  </div>
+                  <div class="add-box" style="margin-bottom:0">
+                    <strong style="color:#087f5b;width:100%">💊 电子处方（协定套餐一键带入 · 自动皮试标记）</strong>
+                    <select id="rxPkgSel" style="min-width:190px"></select>
+                    <button class="btn-sm" style="background:#5c7cfa" onclick="applyRxPackage()">一键带入套餐</button>
+                    <select id="rxDrugSel" style="min-width:180px"></select>
+                    <input id="rxQty" type="number" value="1" min="1" max="20" style="width:58px" />
+                    <input id="rxDosage" value="每日1次，每次1片" style="width:135px" />
+                    <button class="btn-sm" style="background:#475569" onclick="addRxDraftItem()">+ 加入药品</button>
+                    <button class="btn-sm" style="background:#0ca678" onclick="hisSubmitRx()">签发处方</button>
+                    <div id="rxDraftList" style="width:100%;font-size:12px;color:var(--his-ink)"></div>
+                  </div>
+                </div>
+              </div>
+              <div id="docPatientRxPanel" class="panel" style="margin-top:10px">
+                <h3>该患者已开处方</h3>
+                <div class="his-table-scroll" style="max-height:220px;margin-top:6px">
+                  <table class="mdm-table">
+                    <thead><tr><th>处方号</th><th>药品明细 / 皮试</th><th>金额</th><th>缴费 / 发药状态</th></tr></thead>
+                    <tbody id="docCurrentRxTbody"></tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="panel">
-            <h3>电子处方记录</h3>
+          <div id="docRxListPane" class="panel hidden">
+            <h3>全院电子处方记录</h3>
             <div class="his-table-scroll" tabindex="0" role="region" aria-label="电子处方记录">
-  <table class="mdm-table" style="margin-top:10px">
+              <table class="mdm-table" style="margin-top:8px">
                 <thead>
                   <tr>
                     <th>处方号</th><th>挂号单</th><th>患者 / 科室医生</th><th>药品明细 / 皮试状态</th>
@@ -1721,22 +1990,29 @@
 
         <!-- 3. LIS Lab Workstation -->
         <div id="hisLabPane" class="hidden">
-          <div id="hisLabAdminBar" class="panel hidden" style="margin-bottom:14px">
-            <h3>🧪 检验科 (LIS) 化验结果录入与危急值实时回传</h3>
-            <div class="add-box" style="margin-top:10px;margin-bottom:0">
+          <div id="hisLabAdminBar" class="panel hidden" style="margin-bottom:10px">
+            <h3 style="margin-bottom:8px">🧪 检验科 (LIS) 化验结果录入与危急值回传</h3>
+            <div class="add-box" style="margin-bottom:0">
               <select id="lisLabSel" style="min-width:250px"></select>
               <input id="lisResult" placeholder="检验结果与报告结论(如: 肌钙蛋白I 0.48 ng/mL)" style="width:300px" />
-              <label style="color:#913949;font-size:12px;display:inline-flex;align-items:center;gap:4px">
+              <label style="color:#c92a2a;font-size:12px;display:inline-flex;align-items:center;gap:4px">
                 <input type="checkbox" id="lisCritical" /> 标记危急值
               </label>
-              <button class="btn-sm" style="background:#31684e" onclick="hisReportLab()">确认回传医生</button>
+              <button class="btn-sm" style="background:#0ca678" onclick="hisReportLab()">确认回传医生</button>
             </div>
           </div>
 
           <div class="panel">
-            <h3>全院检验 / 检查申请与回传清单</h3>
+            <div class="his-toolbar">
+              <h3 style="margin-right:8px">检验 / 检查申请与回传清单</h3>
+              <input id="labSearch" type="search" placeholder="搜索患者 / 检查项目 / 检验单号..." oninput="renderLabTable()" />
+              <button class="his-filter-pill active" data-lab-filter="ALL" onclick="setLabFilter('ALL', this)">全部</button>
+              <button class="his-filter-pill" data-lab-filter="ORDERED" onclick="setLabFilter('ORDERED', this)">待检验</button>
+              <button class="his-filter-pill" data-lab-filter="CRITICAL" onclick="setLabFilter('CRITICAL', this)">危急值</button>
+              <button class="his-filter-pill" data-lab-filter="COMPLETED" onclick="setLabFilter('COMPLETED', this)">已回传</button>
+            </div>
             <div class="his-table-scroll" tabindex="0" role="region" aria-label="检验回传清单">
-  <table class="mdm-table" style="margin-top:10px">
+              <table class="mdm-table">
                 <thead>
                   <tr>
                     <th>检验单号</th><th>挂号 / 患者</th><th>申请→执行科室</th><th>项目 / 费用</th>
@@ -1749,14 +2025,22 @@
           </div>
         </div>
 
-        <!-- 4. Cashier & Invoices -->
+        <!-- 4. Cashier & Invoices (Sub-tabbed: Pending vs Invoices/Refunds) -->
         <div id="hisPayPane" class="hidden">
           <div id="hisCashierDailyCard" class="his-daily-grid"></div>
-          <div id="hisInvoicePreview" class="invoice-modal hidden" style="margin-bottom:14px"></div>
-          <div class="panel" style="margin-bottom:14px">
-            <h3>门诊待收费队列</h3>
+          <div id="hisInvoicePreview" class="invoice-modal hidden" style="margin-bottom:10px"></div>
+
+          <div class="his-subtabs" role="tablist" aria-label="财务收费子视图">
+            <button id="paySubQueue" class="his-subtab active" onclick="switchHisSubTab('pay','queue')">💰 待收费队列 <span id="payQueueCnt" class="sub-cnt">0</span></button>
+            <button id="paySubInvoices" class="his-subtab" onclick="switchHisSubTab('pay','invoices')">🧾 门诊发票与按票退费 <span id="payInvCnt" class="sub-cnt">0</span></button>
+            <div class="his-subtab-actions">
+              <input id="paySearch" type="search" placeholder="搜索患者 / 单号 / 发票号..." style="padding:5px 9px;border:1px solid #cbd5e1;border-radius:7px;font-size:12px;background:#fff;color:var(--his-ink);width:210px" oninput="renderPayTables()" />
+            </div>
+          </div>
+
+          <div id="payQueuePane" class="panel">
             <div class="his-table-scroll" tabindex="0" role="region" aria-label="待收费队列">
-  <table class="mdm-table" style="margin-top:10px">
+              <table class="mdm-table">
                 <thead>
                   <tr>
                     <th>挂号单号</th><th>患者 / 医保类型</th><th>科室 / 医生</th><th>当前状态</th><th>操作</th>
@@ -1767,10 +2051,9 @@
             </div>
           </div>
 
-          <div class="panel">
-            <h3>门诊发票与按票退费</h3>
+          <div id="payInvoicesPane" class="panel hidden">
             <div class="his-table-scroll" tabindex="0" role="region" aria-label="门诊发票">
-  <table class="mdm-table" style="margin-top:10px">
+              <table class="mdm-table">
                 <thead>
                   <tr>
                     <th>发票号</th><th>挂号 / 患者</th><th>科室</th><th>总额 / 医保 / 自费</th>
@@ -1783,12 +2066,28 @@
           </div>
         </div>
 
-        <!-- 5. Pharmacy & Drug Warehouse -->
+        <!-- 5. Pharmacy & Drug Warehouse (3 Sub-tabs + Slide-Over Transfer Drawer) -->
         <div id="hisPharmPane" class="hidden">
-          <div class="panel" style="margin-bottom:14px">
-            <h3>💊 门诊药房发药核对（含抗菌药皮试门禁 &amp; 已发药退药回库冲正）</h3>
+          <div id="hisPharmKpi" class="his-daily-grid"></div>
+          <div class="his-subtabs" role="tablist" aria-label="药学部子视图">
+            <button id="pharmSubDispense" class="his-subtab active" onclick="switchHisSubTab('pharm','dispense')">💊 门诊发药与皮试门禁 <span id="pharmDispCnt" class="sub-cnt">0</span></button>
+            <button id="pharmSubStock" class="his-subtab" onclick="switchHisSubTab('pharm','stock')">📦 药库三库存看板 <span id="pharmLowCnt" class="sub-cnt">0</span></button>
+            <button id="pharmSubLogs" class="his-subtab" onclick="switchHisSubTab('pharm','logs')">↩ 退药冲正与调拨流水</button>
+            <div class="his-subtab-actions">
+              <button id="btnOpenWarehouseDrawer" class="btn-sm hidden" onclick="openHisDrawer('hisWarehouseDrawer')">+ 药库调拨 / 采购入库</button>
+            </div>
+          </div>
+
+          <div id="pharmDispensePane" class="panel">
+            <div class="his-toolbar">
+              <input id="pharmSearch" type="search" placeholder="搜索处方号 / 患者 / 药品名..." oninput="renderPharmDispenseTable()" />
+              <button class="his-filter-pill active" data-pharm-filter="ALL" onclick="setPharmFilter('ALL', this)">全部</button>
+              <button class="his-filter-pill" data-pharm-filter="TO_DISPENSE" onclick="setPharmFilter('TO_DISPENSE', this)">待发药</button>
+              <button class="his-filter-pill" data-pharm-filter="SKIN_TEST" onclick="setPharmFilter('SKIN_TEST', this)">需皮试</button>
+              <button class="his-filter-pill" data-pharm-filter="DISPENSED" onclick="setPharmFilter('DISPENSED', this)">已发药(可退药)</button>
+            </div>
             <div class="his-table-scroll" tabindex="0" role="region" aria-label="药房待发药队列">
-  <table class="mdm-table" style="margin-top:10px">
+              <table class="mdm-table">
                 <thead>
                   <tr>
                     <th>处方号</th><th>患者 / 科室</th><th>药品、数量与皮试核对</th><th>缴费状态</th><th>发药状态</th><th>操作</th>
@@ -1799,37 +2098,40 @@
             </div>
           </div>
 
-          <div id="hisWarehouseAdminBar" class="panel hidden" style="margin-bottom:14px">
-            <h3>🏭 药库调拨与采购入库（药库 → 门诊药房 / 住院药房）</h3>
-            <div class="add-box" style="margin-top:10px;margin-bottom:0">
-              <select id="tfDrugSel" style="min-width:200px"></select>
-              <select id="tfType">
-                <option value="TO_OP_PHARMACY">药库 → 门诊药房补货</option>
-                <option value="TO_IP_PHARMACY">药库 → 住院药房补货</option>
-                <option value="PROCURE_IN">药库采购入库</option>
-              </select>
-              <input id="tfQty" type="number" value="50" min="1" max="5000" style="width:80px" />
-              <input id="tfNote" placeholder="备注(如: 低库存紧急补货)" style="width:180px" />
-              <button class="btn-sm" onclick="hisTransferStock()">执行调拨/入库</button>
+          <div id="pharmStockPane" class="panel hidden">
+            <div class="his-toolbar">
+              <h3 style="margin-right:8px">全院药品三库存看板（中心药库 / 门诊药房 / 住院药房）</h3>
+              <input id="drugSearch" type="search" placeholder="搜索药品编码 / 名称 / 分类..." oninput="renderDrugStockTable()" />
+              <button class="his-filter-pill active" data-drug-filter="ALL" onclick="setDrugFilter('ALL', this)">全部药品</button>
+              <button class="his-filter-pill" data-drug-filter="LOW" onclick="setDrugFilter('LOW', this)">仅看低库存预警</button>
+              <button class="his-filter-pill" data-drug-filter="SKIN" onclick="setDrugFilter('SKIN', this)">需皮试抗菌药</button>
+            </div>
+            <div class="his-table-scroll" tabindex="0" role="region" aria-label="药品库存">
+              <table class="mdm-table">
+                <thead>
+                  <tr><th>编码 / 药品</th><th>单价</th><th>药库</th><th>门诊药房</th><th>住院药房</th><th>预警</th></tr>
+                </thead>
+                <tbody id="hisDrugTbody"></tbody>
+              </table>
             </div>
           </div>
 
-          <div class="his-grid-2" style="margin-bottom:14px">
+          <div id="pharmLogsPane" class="his-grid-2 hidden">
             <div class="panel">
-              <h3>📦 全院药品三库存看板（药库 / 门诊药房 / 住院药房）</h3>
-              <div class="his-table-scroll" tabindex="0" role="region" aria-label="药品库存">
-  <table class="mdm-table" style="margin-top:10px">
+              <h3>↩ 门诊已发药退药回库与财务冲正</h3>
+              <div class="his-table-scroll" tabindex="0" role="region" aria-label="退药回库流水">
+                <table class="mdm-table" style="margin-top:8px">
                   <thead>
-                    <tr><th>编码 / 药品</th><th>单价</th><th>药库</th><th>门诊药房</th><th>住院药房</th><th>预警</th></tr>
+                    <tr><th>时间</th><th>处方号 / 发票号</th><th>科室</th><th>冲正金额</th><th>退药原因</th><th>操作员</th></tr>
                   </thead>
-                  <tbody id="hisDrugTbody"></tbody>
+                  <tbody id="hisReturnTbody"></tbody>
                 </table>
               </div>
             </div>
             <div class="panel">
               <h3>📋 药库入库与发药调拨流水</h3>
               <div class="his-table-scroll" tabindex="0" role="region" aria-label="药库调拨流水">
-  <table class="mdm-table" style="margin-top:10px">
+                <table class="mdm-table" style="margin-top:8px">
                   <thead>
                     <tr><th>时间</th><th>药品</th><th>方向</th><th>数量</th><th>备注</th></tr>
                   </thead>
@@ -1838,52 +2140,28 @@
               </div>
             </div>
           </div>
-
-          <div class="panel">
-            <h3>↩ 门诊已发药退药回库与财务冲正流水</h3>
-            <div class="his-table-scroll" tabindex="0" role="region" aria-label="退药回库流水">
-  <table class="mdm-table" style="margin-top:10px">
-                <thead>
-                  <tr><th>时间</th><th>处方号 / 发票号</th><th>科室</th><th>冲正金额</th><th>退药原因</th><th>操作员</th></tr>
-                </thead>
-                <tbody id="hisReturnTbody"></tbody>
-              </table>
-            </div>
-          </div>
         </div>
 
-        <!-- 6. Inpatient Admission, Nurse Station, Ward Orders, Vitals & Transfers -->
+        <!-- 6. Inpatient Ward & Nurse Station (4 Sub-tabs + Master-Detail Workbench + Drawers) -->
         <div id="hisWardPane" class="hidden">
-          <div id="hisAdmitAdminBar" class="panel hidden" style="margin-bottom:14px">
-            <h3>🛏️ 住院处入院登记 &amp; 预交押金 &amp; 分配床位</h3>
-            <div class="add-box" style="margin-top:10px;margin-bottom:0">
-              <select id="admOrderSel" onchange="prefillFromAdmOrder()" style="min-width:200px"></select>
-              <select id="admPtSel" style="min-width:140px"></select>
-              <select id="admDeptSel" onchange="syncAdmBedsAndDocs()"></select>
-              <select id="admDocSel"></select>
-              <select id="admBedSel"></select>
-              <input id="admDiag" placeholder="入院诊断" style="width:150px" />
-              <input id="admDeposit" type="number" value="5000" min="0" step="500" style="width:90px" title="预交押金" />
-              <button class="btn-sm" style="background:#31684e" onclick="hisAdmitPatient()">办理入院分配床位</button>
+          <div id="hisWardKpi" class="his-daily-grid"></div>
+          <div class="his-subtabs" role="tablist" aria-label="住院与护士站子视图">
+            <button id="wardSubBeds" class="his-subtab active" onclick="switchHisSubTab('ward','beds')">🛏️ 病区床位矩阵 <span id="wardBedsCnt" class="sub-cnt">0/0</span></button>
+            <button id="wardSubPatient" class="his-subtab" onclick="switchHisSubTab('ward','patient')">👩‍⚕️ 在院患者工作台（医嘱 &amp; 三测单） <span id="wardOrdCnt" class="sub-cnt">0</span></button>
+            <button id="wardSubAdms" class="his-subtab" onclick="switchHisSubTab('ward','adms')">📑 全院在院与出院结算</button>
+            <button id="wardSubLogs" class="his-subtab" onclick="switchHisSubTab('ward','logs')">💰 押金与转床流水</button>
+            <div class="his-subtab-actions">
+              <button id="btnOpenAdmitDrawer" class="btn-sm hidden" style="background:#0ca678" onclick="openHisDrawer('hisAdmitDrawer')">+ 办理入院</button>
+              <button id="btnOpenTransferDrawer" class="btn-sm hidden" style="background:#475569" onclick="openHisDrawer('hisTransferDrawer')">🔀 转床 / 转科</button>
             </div>
           </div>
 
-          <div id="hisBedTransferAdminBar" class="panel hidden" style="margin-bottom:14px">
-            <h3>🔀 病区转床 / 跨科转科（原子释放原床位并同步床位矩阵）</h3>
-            <div class="add-box" style="margin-top:10px;margin-bottom:0">
-              <select id="btAdmSel" style="min-width:210px"></select>
-              <select id="btToDeptSel" onchange="syncTransferBeds()"></select>
-              <select id="btToBedSel" style="min-width:140px"></select>
-              <input id="btReason" placeholder="转床/转科原因(如: 病情稳定转普通床)" style="width:200px" />
-              <button class="btn-sm" style="background:#51466b" onclick="hisTransferBed()">确认转床/转科</button>
-            </div>
-          </div>
-
-          <div class="panel" style="margin-bottom:14px">
+          <!-- 6.1 Bed Matrix -->
+          <div id="wardBedsPane" class="panel">
             <div class="bed-heading">
-              <h3>病区床位矩阵</h3>
+              <h3>病区床位矩阵 <span style="font-size:12px;font-weight:400;color:var(--his-muted)">（点击在院床位直达该患者医嘱/三测单，点击空床直接办理入院）</span></h3>
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                <select id="bedDeptFilter" onchange="renderBedGrid()" style="min-height:28px;padding:3px 8px;border-radius:6px;border:1px solid #d9cfc4;background:var(--his-surface);color:var(--his-ink);font-size:12px">
+                <select id="bedDeptFilter" onchange="renderBedGrid()" style="min-height:28px;padding:3px 8px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;color:var(--his-ink);font-size:12px">
                   <option value="">全部病区</option>
                 </select>
                 <span id="hisBedSummary" class="bed-meta"></span>
@@ -1892,63 +2170,79 @@
             <div id="hisBedGrid" class="bed-grid" style="margin-top:10px"></div>
           </div>
 
-          <div class="his-grid-2" style="margin-bottom:14px">
-            <div class="panel">
-              <h3>👩‍⚕️ 住院医嘱下达 &amp; 护士站待执行队列</h3>
-              <div id="hisWardOrderAdminBar" class="add-box hidden" style="margin-top:10px;margin-bottom:10px">
-                <select id="woAdmSel" style="min-width:160px"></select>
-                <select id="woTypeSel" onchange="toggleWoType()">
-                  <option value="DRUG">药品医嘱(扣住院药房)</option>
-                  <option value="CURE">护理/治疗医嘱</option>
-                  <option value="LAB">床旁检验医嘱</option>
-                </select>
-                <select id="woDrugSel" style="min-width:150px"></select>
-                <input id="woItemName" placeholder="诊疗/检验项目名" class="hidden" style="width:140px" />
-                <input id="woQty" type="number" value="1" min="1" max="50" style="width:58px" title="数量" />
-                <input id="woFee" type="number" value="100" min="0" class="hidden" style="width:74px" title="费用" />
-                <input id="woDosage" value="按住院护理规范执行" style="width:130px" />
-                <button class="btn-sm" onclick="hisCreateWardOrder()">下达医嘱</button>
+          <!-- 6.2 Master-Detail Inpatient Workbench (Orders + Vitals for selected patient) -->
+          <div id="wardPatientPane" class="his-md-grid hidden">
+            <div class="his-pt-rail">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <strong style="font-size:13px">在院患者列表</strong>
+                <span id="wardRailCnt" class="tag info" style="font-size:11px">0 人</span>
               </div>
-              <div class="his-table-scroll" tabindex="0" role="region" aria-label="护士站待执行医嘱">
-  <table class="mdm-table">
-                  <thead>
-                    <tr><th>住院号 / 患者</th><th>医嘱内容</th><th>费用</th><th>状态</th><th>操作</th></tr>
-                  </thead>
-                  <tbody id="hisWardOrdersTbody"></tbody>
-                </table>
-              </div>
+              <input id="wardPtSearch" type="search" placeholder="搜床位 / 姓名 / 科室..." oninput="renderWardPatientRail()" />
+              <div id="wardPatientList" class="his-pt-list"></div>
             </div>
 
-            <div class="panel">
-              <h3>📈 生命体征简易三测单（体温 / 血压 / 心率）</h3>
-              <div class="add-box" style="margin-top:10px;margin-bottom:8px">
-                <label style="font-size:12px;color:var(--his-muted)">查看患者：</label>
-                <select id="vitalAdmSel" onchange="renderVitalsChart()" style="min-width:200px"></select>
-              </div>
-              <div id="hisVitalsChart" class="vitals-chart-box"></div>
-              <div id="hisVitalsAdminBar" class="add-box hidden" style="margin-bottom:10px">
-                <input id="vtTemp" type="number" step="0.1" value="36.8" min="34" max="43" style="width:72px" title="体温℃" placeholder="体温℃" />
-                <input id="vtSbp" type="number" value="126" min="50" max="260" style="width:72px" title="收缩压" placeholder="收缩压" />
-                <input id="vtDbp" type="number" value="78" min="30" max="160" style="width:72px" title="舒张压" placeholder="舒张压" />
-                <input id="vtHr" type="number" value="76" min="30" max="220" style="width:70px" title="心率" placeholder="心率" />
-                <input id="vtNote" placeholder="护理备注" style="width:120px" />
-                <button class="btn-sm" style="background:#31684e" onclick="hisRecordVitals()">录入三测单</button>
-              </div>
-              <div class="his-table-scroll" tabindex="0" role="region" aria-label="生命体征记录">
-  <table class="mdm-table">
-                  <thead>
-                    <tr><th>时间</th><th>体温</th><th>血压</th><th>心率</th><th>备注</th></tr>
-                  </thead>
-                  <tbody id="hisVitalsTbody"></tbody>
-                </table>
+            <div style="min-width:0">
+              <div id="wardPatientBanner" class="his-pt-banner"></div>
+              <select id="woAdmSel" class="hidden"></select>
+              <select id="vitalAdmSel" class="hidden" onchange="renderVitalsChart()"></select>
+              <div class="his-grid-2">
+                <div class="panel">
+                  <h3>👩‍⚕️ 该患者住院医嘱 &amp; 护士站执行</h3>
+                  <div id="hisWardOrderAdminBar" class="add-box hidden" style="margin-top:8px;margin-bottom:8px">
+                    <select id="woTypeSel" onchange="toggleWoType()">
+                      <option value="DRUG">药品医嘱(扣住院药房)</option>
+                      <option value="CURE">护理/治疗医嘱</option>
+                      <option value="LAB">床旁检验医嘱</option>
+                    </select>
+                    <select id="woDrugSel" style="min-width:150px"></select>
+                    <input id="woItemName" placeholder="诊疗/检验项目名" class="hidden" style="width:140px" />
+                    <input id="woQty" type="number" value="1" min="1" max="50" style="width:56px" title="数量" />
+                    <input id="woFee" type="number" value="100" min="0" class="hidden" style="width:72px" title="费用" />
+                    <input id="woDosage" value="按住院护理规范执行" style="width:125px" />
+                    <button class="btn-sm" onclick="hisCreateWardOrder()">下达医嘱</button>
+                  </div>
+                  <div class="his-table-scroll" style="max-height:330px" tabindex="0" role="region" aria-label="护士站待执行医嘱">
+                    <table class="mdm-table">
+                      <thead>
+                        <tr><th>住院号 / 患者</th><th>医嘱内容</th><th>费用</th><th>状态</th><th>操作</th></tr>
+                      </thead>
+                      <tbody id="hisWardOrdersTbody"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="panel">
+                  <h3>📈 该患者生命体征三测单（体温 / 血压 / 心率）</h3>
+                  <div id="hisVitalsChart" class="vitals-chart-box"></div>
+                  <div id="hisVitalsAdminBar" class="add-box hidden" style="margin-bottom:8px">
+                    <input id="vtTemp" type="number" step="0.1" value="36.8" min="34" max="43" style="width:68px" title="体温℃" placeholder="体温℃" />
+                    <input id="vtSbp" type="number" value="126" min="50" max="260" style="width:68px" title="收缩压" placeholder="收缩压" />
+                    <input id="vtDbp" type="number" value="78" min="30" max="160" style="width:68px" title="舒张压" placeholder="舒张压" />
+                    <input id="vtHr" type="number" value="76" min="30" max="220" style="width:64px" title="心率" placeholder="心率" />
+                    <input id="vtNote" placeholder="护理备注" style="width:110px" />
+                    <button class="btn-sm" style="background:#0ca678" onclick="hisRecordVitals()">录入</button>
+                  </div>
+                  <div class="his-table-scroll" style="max-height:200px" tabindex="0" role="region" aria-label="生命体征记录">
+                    <table class="mdm-table">
+                      <thead>
+                        <tr><th>时间</th><th>体温</th><th>血压</th><th>心率</th><th>备注</th></tr>
+                      </thead>
+                      <tbody id="hisVitalsTbody"></tbody>
+                    </table>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="panel" style="margin-bottom:14px">
-            <h3>📑 在院与出院结算管理（出院结算自动释放床位并实时同步 BI 住院统计）</h3>
+          <!-- 6.3 Admissions & Discharge Settlement Table -->
+          <div id="wardAdmsPane" class="panel hidden">
+            <div class="his-toolbar">
+              <h3 style="margin-right:8px">在院与出院结算管理（出院自动释放床位并同步 BI 住院统计）</h3>
+              <input id="admSearch" type="search" placeholder="搜索住院号 / 患者 / 床位 / 科室..." oninput="renderAdmTable()" />
+            </div>
             <div class="his-table-scroll" tabindex="0" role="region" aria-label="在院与出院结算">
-  <table class="mdm-table" style="margin-top:10px">
+              <table class="mdm-table">
                 <thead>
                   <tr>
                     <th>住院号 / 床位</th><th>患者 / 科室医生</th><th>诊断 / 入院日</th>
@@ -1960,11 +2254,12 @@
             </div>
           </div>
 
-          <div class="his-grid-2">
+          <!-- 6.4 Deposit Logs & Bed Transfers -->
+          <div id="wardLogsPane" class="his-grid-2 hidden">
             <div class="panel">
               <h3>💰 住院押金与记账流水</h3>
               <div class="his-table-scroll" tabindex="0" role="region" aria-label="住院押金流水">
-  <table class="mdm-table" style="margin-top:10px">
+                <table class="mdm-table" style="margin-top:8px">
                   <thead>
                     <tr><th>时间</th><th>住院号</th><th>类型</th><th>金额</th><th>说明</th></tr>
                   </thead>
@@ -1975,7 +2270,7 @@
             <div class="panel">
               <h3>🔀 病区转床 / 转科流转记录</h3>
               <div class="his-table-scroll" tabindex="0" role="region" aria-label="转床转科流水">
-  <table class="mdm-table" style="margin-top:10px">
+                <table class="mdm-table" style="margin-top:8px">
                   <thead>
                     <tr><th>时间</th><th>住院号 / 患者</th><th>原床位 → 新床位</th><th>原因</th></tr>
                   </thead>
@@ -1986,6 +2281,95 @@
           </div>
         </div>
         </div>
+
+        <!-- Slide-Over Drawers for Clean Data Entry (Medplum / O3 Workspace Pattern) -->
+        <div id="hisDrawerBackdrop" class="his-drawer-backdrop hidden" onclick="closeHisDrawers()"></div>
+
+        <aside id="hisRegDrawer" class="his-drawer-panel hidden" aria-label="患者建档与门诊挂号">
+          <div class="his-drawer-head">
+            <h3>➕ 患者建档与门诊挂号</h3>
+            <button class="btn-sm" style="background:#e2e8f0;color:var(--his-ink)" onclick="closeHisDrawers()">关闭</button>
+          </div>
+          <div id="hisRegDrawerMsg" class="his-msg" role="status" style="margin:0"></div>
+          <div id="hisRegAdminBar" style="display:flex;flex-direction:column;gap:12px">
+            <div class="add-box" style="flex-direction:column;align-items:stretch">
+              <strong style="color:var(--view-accent);font-size:13px">1. 新增患者主索引档案 (EMPI)</strong>
+              <input id="ptName" placeholder="患者姓名(模拟)" />
+              <div style="display:flex;gap:6px">
+                <select id="ptGender" style="flex:1"><option value="男">男</option><option value="女">女</option></select>
+                <input id="ptAge" type="number" value="42" min="0" max="120" style="width:90px" placeholder="年龄" />
+              </div>
+              <input id="ptPhone" placeholder="11位模拟手机号" />
+              <select id="ptIns"><option value="01">职工医保(70%)</option><option value="02">居民医保(55%)</option><option value="03">全自费</option></select>
+              <button class="btn-sm" onclick="hisCreatePatient()">确认新增档案</button>
+            </div>
+            <div class="add-box" style="flex-direction:column;align-items:stretch">
+              <strong style="color:#087f5b;font-size:13px">2. 门诊挂号登记</strong>
+              <select id="regPtSel"></select>
+              <select id="regDeptSel" onchange="syncRegDoctors()"></select>
+              <select id="regDocSel"></select>
+              <input id="regFee" type="number" value="25" min="0" step="5" title="挂号费" placeholder="挂号费" />
+              <input id="regChief" placeholder="主诉(如: 胸闷3天)" />
+              <button class="btn-sm" style="background:#0ca678" onclick="hisCreateReg()">确认挂号并推送至医生站</button>
+            </div>
+          </div>
+        </aside>
+
+        <aside id="hisWarehouseDrawer" class="his-drawer-panel hidden" aria-label="药库调拨与采购入库">
+          <div class="his-drawer-head">
+            <h3>🏭 药库调拨与采购入库</h3>
+            <button class="btn-sm" style="background:#e2e8f0;color:var(--his-ink)" onclick="closeHisDrawers()">关闭</button>
+          </div>
+          <div id="hisWarehouseAdminBar" class="add-box" style="flex-direction:column;align-items:stretch">
+            <label style="font-size:12px;color:var(--his-muted)">选择药品（显示 药库/门诊/住院 三库存）：</label>
+            <select id="tfDrugSel"></select>
+            <label style="font-size:12px;color:var(--his-muted)">调拨方向：</label>
+            <select id="tfType">
+              <option value="TO_OP_PHARMACY">药库 → 门诊药房补货</option>
+              <option value="TO_IP_PHARMACY">药库 → 住院药房补货</option>
+              <option value="PROCURE_IN">药库采购入库</option>
+            </select>
+            <label style="font-size:12px;color:var(--his-muted)">数量：</label>
+            <input id="tfQty" type="number" value="50" min="1" max="5000" />
+            <input id="tfNote" placeholder="备注(如: 低库存紧急补货)" />
+            <button class="btn-sm" onclick="hisTransferStock()">执行调拨 / 入库</button>
+          </div>
+        </aside>
+
+        <aside id="hisAdmitDrawer" class="his-drawer-panel hidden" aria-label="住院处入院登记">
+          <div class="his-drawer-head">
+            <h3>🛏️ 住院处入院登记 &amp; 分配床位</h3>
+            <button class="btn-sm" style="background:#e2e8f0;color:var(--his-ink)" onclick="closeHisDrawers()">关闭</button>
+          </div>
+          <div id="hisAdmitAdminBar" class="add-box" style="flex-direction:column;align-items:stretch">
+            <label style="font-size:12px;color:var(--his-muted)">从医生开具的住院证快速带入（可选）：</label>
+            <select id="admOrderSel" onchange="prefillFromAdmOrder()"></select>
+            <label style="font-size:12px;color:var(--his-muted)">住院患者 / 病区科室 / 管床医生 / 空床位：</label>
+            <select id="admPtSel"></select>
+            <select id="admDeptSel" onchange="syncAdmBedsAndDocs()"></select>
+            <select id="admDocSel"></select>
+            <select id="admBedSel"></select>
+            <input id="admDiag" placeholder="入院诊断" />
+            <input id="admDeposit" type="number" value="5000" min="0" step="500" title="预交押金" placeholder="预交押金(元)" />
+            <button class="btn-sm" style="background:#0ca678" onclick="hisAdmitPatient()">办理入院并分配床位</button>
+          </div>
+        </aside>
+
+        <aside id="hisTransferDrawer" class="his-drawer-panel hidden" aria-label="病区转床与跨科转科">
+          <div class="his-drawer-head">
+            <h3>🔀 病区转床 / 跨科转科</h3>
+            <button class="btn-sm" style="background:#e2e8f0;color:var(--his-ink)" onclick="closeHisDrawers()">关闭</button>
+          </div>
+          <div id="hisBedTransferAdminBar" class="add-box" style="flex-direction:column;align-items:stretch">
+            <label style="font-size:12px;color:var(--his-muted)">选择在院患者：</label>
+            <select id="btAdmSel"></select>
+            <label style="font-size:12px;color:var(--his-muted)">目标病区科室 &amp; 空闲床位：</label>
+            <select id="btToDeptSel" onchange="syncTransferBeds()"></select>
+            <select id="btToBedSel"></select>
+            <input id="btReason" placeholder="转床/转科原因(如: 病情稳定转普通床)" />
+            <button class="btn-sm" onclick="hisTransferBed()">确认转床 / 转科</button>
+          </div>
+        </aside>
       </section>
 
       <!-- Page 5: Ops Platform Continuity & Health Overview -->
@@ -2063,6 +2447,9 @@
   <script>
     const fmt = n => Number(n || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const fmtInt = n => Number(n || 0).toLocaleString('zh-CN');
+    const escHtml = val => String(val == null ? '' : val)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     const todayIso = () => {
       const d = new Date();
       const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -2071,6 +2458,8 @@
     let currentUser = null;
     let currentPage = 'bi';
     let currentHisTab = 'reg';
+    let hisSubTabs = { reg: 'queue', doc: 'workbench', pay: 'queue', pharm: 'dispense', ward: 'beds' };
+    let hisFilters = { reg: 'ALL', lab: 'ALL', pharm: 'ALL', drug: 'ALL' };
     let hisCache = null;
     let rxDraft = [];
     let hisPollTimer = null;
@@ -2110,6 +2499,10 @@
     let biSubTab = 'overview';
     let exploreCache = null;
     let biRequest = 0;
+    let biDates = { start: document.getElementById('startDate').value, end: todayIso() };
+    let cdrRequest = 0;
+    let cdrTimeline = { key: '', visits: [], masked: true };
+    let cdrTimelineMatch = () => true;
     const biColors = { teal: '#63e8d7', mint: '#78ddb3', violet: '#a5aaff', blue: '#77b1fc', text: '#b3c4df', grid: '#293b57' };
 
     function initCharts() {
@@ -2257,10 +2650,13 @@
     }
 
     async function loadCdrPatients(selectedKey) {
+      const user = currentUser;
+      const request = ++cdrRequest;
       const q = encodeURIComponent(document.getElementById('cdrSearch').value || '');
       const res = await fetch(`/api/cdr/patients?q=${q}&hzbh=${encodeURIComponent(selectedKey || '')}`);
       if (!res.ok) return;
       const d = await res.json();
+      if (currentUser !== user || request !== cdrRequest) return;
       const activeKey = d.selected_key || d.selected_hzbh || '';
       document.getElementById('cdrPtTbody').innerHTML = d.patients.map(p => {
         const key = p.patient_key || p.raw_hzbh || '';
@@ -2277,19 +2673,73 @@
       document.getElementById('cdrTlTitle').textContent = cur
         ? `就诊概要时间轴 — 患者 ${cur.hzbh_display}（共 ${fmtInt(d.timeline.length)} 次就诊）`
         : '就诊概要时间轴';
-      const tlScroll = document.getElementById('cdrTimelineScroll');
-      if (tlScroll) tlScroll.scrollTop = 0;
-      document.getElementById('cdrTimeline').innerHTML = d.timeline.map(v => `
-     <div style="background:var(--his-field);border:1px solid var(--his-line);border-left:4px solid var(--view-accent);border-radius:8px;padding:12px 14px;">
-       <div style="display:flex;justify-content:space-between;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
-         <strong style="color:var(--his-ink)">📅 ${v.visit_date} · ${v.ksmc}（${v.jzlsh}）</strong>
-         <span style="color:#31684e;font-weight:600;">${d.masked ? '费用已脱敏' : '总费 ¥' + fmt(v.zfy) + '（医保 ¥' + fmt(v.ybje) + '）'}</span>
-       </div>
-       <div style="font-size:12px;color:var(--his-muted);">
-         ${v.exams.length ? '🔬 关联检查：' + v.exams.map(e => `${e.jcxm}[${e.zxksmc}${d.masked ? '' : ' ¥' + fmt(e.jcfy)}]`).join('、') : '无门诊检查记录'}
-       </div>
-     </div>
-   `).join('') || '<div style="color:var(--his-muted);font-size:13px;">暂无就诊记录</div>';
+      const changed = cdrTimeline.key !== activeKey;
+      cdrTimeline = { key: activeKey, visits: d.timeline, masked: d.masked };
+      if (changed) resetCdrTimeline();
+      else renderCdrTimeline();
+    }
+
+    function queryCdrTimeline(event) {
+      event.preventDefault();
+      const { keyword, start, end } = event.currentTarget.elements;
+      if (start.value && end.value && start.value > end.value) {
+        document.getElementById('cdrTimelineResult').textContent = '开始日期不能晚于结束日期。';
+        return;
+      }
+      const from = start.value;
+      const through = end.value;
+      const terms = keyword.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      cdrTimelineMatch = visit => {
+        if ((from && visit.visit_date < from) || (through && visit.visit_date > through)) return false;
+        const text = [visit.jzlsh, visit.ksmc, visit.ksdm, visit.visit_date,
+          ...visit.exams.flatMap(exam => [exam.jcxm, exam.zxksmc])].join(' ').toLowerCase();
+        return terms.every(term => text.includes(term));
+      };
+      renderCdrTimeline();
+    }
+
+    function resetCdrTimeline() {
+      document.getElementById('cdrTimelineQuery').reset();
+      cdrTimelineMatch = () => true;
+      renderCdrTimeline();
+    }
+
+    function renderCdrTimeline() {
+      const { key, visits, masked } = cdrTimeline;
+      const matches = visits.filter(cdrTimelineMatch);
+      const list = document.getElementById('cdrTimeline');
+      const result = document.getElementById('cdrTimelineResult');
+      document.getElementById('cdrTimelineScroll').scrollTop = 0;
+      list.replaceChildren();
+      result.textContent = key ? `显示 ${fmtInt(matches.length)} / ${fmtInt(visits.length)} 条就诊记录` : '';
+      if (!matches.length) {
+        const empty = document.createElement('p');
+        empty.className = 'cdr-visit-exams';
+        empty.textContent = visits.length ? '没有符合条件的就诊记录。' : '暂无就诊记录。';
+        list.append(empty);
+        return;
+      }
+      const fragment = document.createDocumentFragment();
+      for (const visit of matches) {
+        const card = document.createElement('article');
+        card.className = 'cdr-visit-card';
+        const header = document.createElement('div');
+        header.className = 'cdr-visit-heading';
+        const title = document.createElement('strong');
+        title.textContent = `${visit.visit_date} · ${visit.ksmc}（${visit.jzlsh}）`;
+        const fee = document.createElement('span');
+        fee.className = 'cdr-visit-fee';
+        fee.textContent = masked ? '费用已脱敏' : `总费 ¥${fmt(visit.zfy)}（医保 ¥${fmt(visit.ybje)}）`;
+        const exams = document.createElement('p');
+        exams.className = 'cdr-visit-exams';
+        exams.textContent = visit.exams.length
+          ? '关联检查：' + visit.exams.map(exam => `${exam.jcxm}[${exam.zxksmc}${masked ? '' : ' ¥' + fmt(exam.jcfy)}]`).join('、')
+          : '无门诊检查记录';
+        header.append(title, fee);
+        card.append(header, exams);
+        fragment.append(card);
+      }
+      list.append(fragment);
     }
 
     async function addMapping() {
@@ -2328,12 +2778,15 @@
       if (hisPollTimer) { clearInterval(hisPollTimer); hisPollTimer = null; }
       currentUser = null;
       hisCache = null;
+      cdrTimeline = { key: '', visits: [], masked: true };
+      resetCdrTimeline();
       rxDraft = [];
       setHisMsg('');
       document.getElementById('hisLoadStatus').textContent = '';
       document.querySelectorAll('.his-step .cnt').forEach(count => { count.textContent = '—'; });
       document.getElementById('kpiGrid').replaceChildren();
       document.getElementById('hisInvoicePreview').classList.add('hidden');
+      closeHisDrawers();
       document.querySelector('.his-work').classList.add('hidden');
       [cDaily, cDept, cExam, cPay, cExplore, cOpsPulse].forEach(chart => chart && chart.clear());
       document.getElementById('aiFab').classList.add('hidden');
@@ -2429,11 +2882,33 @@
       showLogin();
     }
 
-    function setRange(s, e) {
+    function clearRangeActive() {
+      ['rng7', 'rng30', 'rng90', 'rng180'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('is-active');
+      });
+    }
+
+    function setRange(s, e, btnId = '') {
+      clearRangeActive();
+      if (btnId) {
+        const el = document.getElementById(btnId);
+        if (el) el.classList.add('is-active');
+      }
       document.getElementById('startDate').value = s;
       document.getElementById('endDate').value = e;
+    }
+
+    function applyBiQuery() {
+      const start = document.getElementById('startDate').value;
+      const end = document.getElementById('endDate').value;
+      if (!start || !end || start > end) {
+        alert('请选择有效的统计日期，开始日期不能晚于结束日期。');
+        return;
+      }
+      biDates = { start, end };
+      loadData();
       if (biSubTab === 'explore') loadBiExplore();
-      else loadData(false);
     }
 
     async function loadBiStatus() {
@@ -2518,13 +2993,24 @@
       if (!user) return;
       const request = ++biRequest;
       const isCurrent = () => currentUser === user && request === biRequest;
-      const s = document.getElementById('startDate').value;
-      const e = document.getElementById('endDate').value;
+      const { start: s, end: e } = biDates;
       const dept = document.getElementById('deptSelect').value || '';
-      const res = await fetch('/api/overview?' + new URLSearchParams({ start: s, end: e, dept }));
-      if (!isCurrent()) return;
-      if (res.status === 401) { showLogin(); return; }
-      const data = await res.json();
+      const pageBi = document.getElementById('pageBi');
+      const loadBadge = document.getElementById('biLoadBadge');
+      pageBi.classList.add('is-loading');
+      if (loadBadge) loadBadge.textContent = '⏳ 查询中…';
+      let res, data;
+      try {
+        res = await fetch('/api/overview?' + new URLSearchParams({ start: s, end: e, dept }));
+        if (!isCurrent()) return;
+        if (res.status === 401) { showLogin(); return; }
+        data = await res.json();
+      } finally {
+        if (isCurrent()) {
+          pageBi.classList.remove('is-loading');
+          if (loadBadge) loadBadge.textContent = '';
+        }
+      }
       if (!isCurrent()) return;
       if (data.error) { alert('查询出错：' + data.error); return; }
 
@@ -2543,6 +3029,7 @@
       renderBiSignals(data.signals || []);
       if (currentPage !== 'bi' || typeof echarts === 'undefined') return;
       initCharts();
+      const round2 = v => Math.round(Number(v || 0) * 100) / 100;
       const escHtml = val => String(val == null ? '' : val)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -2557,19 +3044,25 @@
       (data.daily || []).forEach(r => { curMap[r.biz_date] = r; });
       const prevMap = Object.create(null);
       prevDaily.forEach(r => { prevMap[r.biz_date] = r; });
-      const calendarIsos = (spanDays > 0 && spanDays <= 400)
+      let calendarIsos = (spanDays > 0 && spanDays <= 400)
         ? Array.from({ length: spanDays }, (_, i) => new Date(fromMs + i * dayMs).toISOString().slice(0, 10))
         : (data.daily || []).map(r => r.biz_date);
+      // Trim trailing empty future/today days after last actual data date to avoid artificial drop-to-0 cliffs
+      if ((data.daily || []).length) {
+        const lastDataIso = data.daily[data.daily.length - 1].biz_date;
+        const trimmed = calendarIsos.filter(iso => iso <= lastDataIso);
+        if (trimmed.length) calendarIsos = trimmed;
+      }
       const shiftIso = (iso, deltaDays) => {
         const ms = Date.parse(iso + 'T00:00:00Z');
         return Number.isFinite(ms) ? new Date(ms + deltaDays * dayMs).toISOString().slice(0, 10) : '';
       };
-      const readCur = getter => calendarIsos.map(iso => curMap[iso] ? Number(getter(curMap[iso]) || 0) : 0);
+      const readCur = getter => calendarIsos.map(iso => curMap[iso] ? round2(getter(curMap[iso])) : 0);
       const alignPrev = getter => {
         if (!prevDaily.length || !spanDays) return [];
         return calendarIsos.map(iso => {
           const prevIso = shiftIso(iso, -spanDays);
-          return prevMap[prevIso] ? Number(getter(prevMap[prevIso]) || 0) : 0;
+          return prevMap[prevIso] ? round2(getter(prevMap[prevIso])) : 0;
         });
       };
       const buildExamOption = (items, isGuest) => {
@@ -2677,7 +3170,7 @@
       }
       cDaily.setOption({
         animationDurationUpdate: 500,
-        tooltip: { trigger: 'axis' }, legend: { textStyle: { color: '#cbd5e1' }, top: 0 },
+        tooltip: { trigger: 'axis', valueFormatter: v => '¥' + fmt(v) }, legend: { textStyle: { color: '#cbd5e1' }, top: 0 },
         grid: { left: 16, right: 20, top: 36, bottom: 28, containLabel: true },
         xAxis: { type: 'category', data: dates, axisLabel: { color: '#94a3b8' } },
         yAxis: { type: 'value', axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: '#334155' } } },
@@ -2710,7 +3203,7 @@
 
       cDept.setOption({
         animationDurationUpdate: 500,
-        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { textStyle: { color: '#cbd5e1' }, top: 0 },
+        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: v => '¥' + fmt(v) }, legend: { textStyle: { color: '#cbd5e1' }, top: 0 },
         grid: { left: 12, right: 20, top: 36, bottom: 16, containLabel: true },
         xAxis: { type: 'value', axisLabel: { color: biColors.text }, splitLine: { lineStyle: { color: biColors.grid, type: 'dashed' } } },
         yAxis: { type: 'category', inverse: true, data: data.dept_rank.map(r => r.dept_name), axisLabel: { color: biColors.text, width: 78, overflow: 'truncate' } },
@@ -2797,8 +3290,7 @@
       syncExploreDims();
       const metric = document.getElementById('expMetric').value;
       const dim = document.getElementById('expDim').value;
-      const start = document.getElementById('startDate').value;
-      const end = document.getElementById('endDate').value;
+      const { start, end } = biDates;
       const dept = document.getElementById('deptSelect').value || '';
       const res = await fetch('/api/bi/explore?' + new URLSearchParams({ metric, dim, start, end, dept }));
       if (res.status === 401) { showLogin(); return; }
@@ -2848,7 +3340,11 @@
         const showRows = isLine ? rows : rows.slice(0, 12);
         cExplore.setOption({
           animationDurationUpdate: 450,
-          tooltip: { trigger: 'axis', axisPointer: { type: isLine ? 'line' : 'shadow' } },
+          tooltip: {
+            trigger: 'axis',
+            axisPointer: { type: isLine ? 'line' : 'shadow' },
+            valueFormatter: v => d.is_currency ? '¥' + fmt(v) : (d.metric === 'avg_stay_days' ? Number(v).toFixed(1) + ' 天' : fmtInt(v))
+          },
           grid: { left: 16, right: 28, top: 20, bottom: 26, containLabel: true },
           xAxis: isLine
             ? { type: 'category', data: showRows.map(r => r.label), axisLabel: { color: '#94a3b8' } }
@@ -3107,8 +3603,7 @@
           body: JSON.stringify({
             question: q,
             context: {
-              start: document.getElementById('startDate').value,
-              end: document.getElementById('endDate').value,
+              ...biDates,
               dept: document.getElementById('deptSelect').value || '',
               page: currentPage
             }
@@ -3315,8 +3810,8 @@
     function exportCsv(type) {
       const params = new URLSearchParams({ type });
       if (type === 'bi_daily') {
-        params.set('start', document.getElementById('startDate').value);
-        params.set('end', document.getElementById('endDate').value);
+        params.set('start', biDates.start);
+        params.set('end', biDates.end);
         params.set('dept', document.getElementById('deptSelect').value || '');
       } else if (type === 'cdr_patients') {
         params.set('q', document.getElementById('cdrSearch').value || '');
@@ -3330,6 +3825,12 @@
       const el = document.getElementById('hisMsg');
       el.classList.toggle('is-error', !ok);
       el.textContent = text || '';
+      const drawer = document.getElementById('hisRegDrawer');
+      const dMsg = document.getElementById('hisRegDrawerMsg');
+      if (dMsg && drawer && !drawer.classList.contains('hidden')) {
+        dMsg.classList.toggle('is-error', !ok);
+        dMsg.textContent = text || '';
+      }
     }
 
     const HIS_STATUS_MAP = {
@@ -3362,32 +3863,638 @@
       return data;
     }
 
-    function jumpFromEvent(targetMod) {
+    const HIS_SUBTAB_MAP = {
+      reg: { queue: ['regSubQueue', 'regQueuePane'], patients: ['regSubPatients', 'regPatientsPane'] },
+      doc: { workbench: ['docSubWorkbench', 'docWorkbenchPane'], rxlist: ['docSubRxList', 'docRxListPane'] },
+      pay: { queue: ['paySubQueue', 'payQueuePane'], invoices: ['paySubInvoices', 'payInvoicesPane'] },
+      pharm: { dispense: ['pharmSubDispense', 'pharmDispensePane'], stock: ['pharmSubStock', 'pharmStockPane'], logs: ['pharmSubLogs', 'pharmLogsPane'] },
+      ward: { beds: ['wardSubBeds', 'wardBedsPane'], patient: ['wardSubPatient', 'wardPatientPane'], adms: ['wardSubAdms', 'wardAdmsPane'], logs: ['wardSubLogs', 'wardLogsPane'] },
+    };
+    const HIS_DRAWER_IDS = ['hisRegDrawer', 'hisWarehouseDrawer', 'hisAdmitDrawer', 'hisTransferDrawer'];
+
+    function switchHisSubTab(mod, sub) {
+      const group = HIS_SUBTAB_MAP[mod];
+      if (!group || !group[sub]) return;
+      hisSubTabs[mod] = sub;
+      Object.entries(group).forEach(([key, [btnId, paneId]]) => {
+        const btn = document.getElementById(btnId);
+        const pane = document.getElementById(paneId);
+        if (btn) btn.classList.toggle('active', key === sub);
+        if (pane) pane.classList.toggle('hidden', key !== sub);
+      });
+      if (mod === 'ward' && sub === 'patient') renderWardPatientDetail();
+      if (mod === 'doc' && sub === 'workbench') renderDocContext();
+    }
+
+    function openHisDrawer(drawerId) {
+      if (!hisCache || !hisCache.can_edit) return;
+      const dMsg = document.getElementById('hisRegDrawerMsg');
+      if (dMsg) dMsg.textContent = '';
+      const backdrop = document.getElementById('hisDrawerBackdrop');
+      if (backdrop) backdrop.classList.remove('hidden');
+      HIS_DRAWER_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', id !== drawerId);
+      });
+    }
+
+    function closeHisDrawers() {
+      const backdrop = document.getElementById('hisDrawerBackdrop');
+      if (backdrop) backdrop.classList.add('hidden');
+      HIS_DRAWER_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
+    window.addEventListener('keydown', ev => {
+      if (ev.key === 'Escape') closeHisDrawers();
+    });
+
+    function toggleHisLiveList() {
+      const box = document.getElementById('hisLiveEvents');
+      const btn = document.getElementById('hisLiveToggleBtn');
+      if (!box || !btn) return;
+      const hidden = box.classList.toggle('hidden');
+      btn.textContent = hidden ? '展开动态 ▾' : '收起动态 ▴';
+    }
+
+    function jumpFromEvent(targetMod, eventType = '') {
       if (targetMod === 'bi') { switchPage('bi'); return; }
       if (['reg', 'doc', 'lab', 'pay', 'pharm', 'ward'].includes(targetMod)) {
         switchHisTab(targetMod);
+        if (targetMod === 'pay') {
+          switchHisSubTab('pay', ['REFUND', 'DRUG_RETURN'].includes(eventType) ? 'invoices' : 'queue');
+        } else if (targetMod === 'pharm') {
+          if (eventType === 'LOW_STOCK') switchHisSubTab('pharm', 'stock');
+          else if (eventType === 'DRUG_RETURN') switchHisSubTab('pharm', 'logs');
+          else switchHisSubTab('pharm', 'dispense');
+        } else if (targetMod === 'ward') {
+          if (['WARD_ORDER', 'VITALS_LOG'].includes(eventType)) switchHisSubTab('ward', 'patient');
+          else if (eventType === 'BED_TRANSFER') switchHisSubTab('ward', 'beds');
+        } else if (targetMod === 'doc') {
+          switchHisSubTab('doc', 'workbench');
+        }
         loadHis(true);
       }
     }
 
     function renderLiveEvents(events) {
       const box = document.getElementById('hisLiveEvents');
+      const latestEl = document.getElementById('hisLiveLatest');
       const now = new Date();
       document.getElementById('hisLiveClock').textContent = '已同步 ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ':' + String(now.getSeconds()).padStart(2, '0');
+      box.replaceChildren();
       if (!events || !events.length) {
-        box.innerHTML = '<span style="font-size:12px;color:var(--his-muted)">暂无最新跨部门动态</span>';
+        if (latestEl) latestEl.textContent = '暂无最新跨部门业务动态';
+        const empty = document.createElement('span');
+        empty.style.cssText = 'font-size:12px;color:var(--his-muted)';
+        empty.textContent = '暂无最新跨部门动态';
+        box.appendChild(empty);
         return;
       }
-      box.innerHTML = events.slice(0, 6).map(ev => {
-        const src = MOD_NAME[ev.source_module] || ev.source_module;
-        const tgt = MOD_NAME[ev.target_module] || ev.target_module;
-        const alertCls = ev.is_alert ? 'is-alert' : '';
-        return `<button type="button" class="his-evt-pill ${alertCls}" onclick="jumpFromEvent('${ev.target_module}')" title="点击直达 ${tgt}">
-          <span class="tag ${ev.is_alert ? 'off' : 'info'}" style="font-size:10px">${src}→${tgt}</span>
-          <span>${ev.summary}</span>
-          <span style="color:var(--his-muted);font-size:10px">${ev.created_at}</span>
-        </button>`;
-      }).join('');
+      const first = events[0];
+      const alertCnt = events.filter(e => e.is_alert).length;
+      if (latestEl) {
+        const src0 = MOD_NAME[first.source_module] || first.source_module || 'HIS';
+        const tgt0 = MOD_NAME[first.target_module] || first.target_module || 'HIS';
+        latestEl.replaceChildren();
+        const badge = document.createElement('span');
+        badge.className = 'tag ' + (first.is_alert ? 'off' : 'info');
+        badge.style.cssText = 'font-size:10px;margin-right:6px';
+        badge.textContent = `${src0}→${tgt0}`;
+        const txt = document.createElement('span');
+        txt.style.cursor = 'pointer';
+        txt.title = '点击直达 ' + tgt0;
+        txt.textContent = `${first.summary || ''} (${first.created_at || ''})`;
+        txt.addEventListener('click', () => jumpFromEvent(first.target_module, first.event_type || ''));
+        latestEl.appendChild(badge);
+        latestEl.appendChild(txt);
+        if (alertCnt > 0) {
+          const al = document.createElement('span');
+          al.className = 'tag off';
+          al.style.cssText = 'font-size:10px;margin-left:6px';
+          al.textContent = `⚠ ${alertCnt} 条告警`;
+          latestEl.appendChild(al);
+        }
+      }
+      events.slice(0, 8).forEach(ev => {
+        const src = MOD_NAME[ev.source_module] || ev.source_module || 'HIS';
+        const tgt = MOD_NAME[ev.target_module] || ev.target_module || 'HIS';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'his-evt-pill' + (ev.is_alert ? ' is-alert' : '');
+        btn.title = '点击直达 ' + tgt;
+        btn.addEventListener('click', () => jumpFromEvent(ev.target_module, ev.event_type || ''));
+        const tag = document.createElement('span');
+        tag.className = 'tag ' + (ev.is_alert ? 'off' : 'info');
+        tag.style.fontSize = '10px';
+        tag.textContent = `${src}→${tgt}`;
+        const sum = document.createElement('span');
+        sum.textContent = ev.summary || '';
+        const tm = document.createElement('span');
+        tm.style.cssText = 'color:var(--his-muted);font-size:10px';
+        tm.textContent = ev.created_at || '';
+        btn.appendChild(tag);
+        btn.appendChild(sum);
+        btn.appendChild(tm);
+        box.appendChild(btn);
+      });
+    }
+
+    function renderHisModuleKpis(d) {
+      const s = d.summary || {};
+      const regs = d.registrations || [];
+      const rxs = d.prescriptions || [];
+      const drugs = d.drugs || [];
+      const beds = d.beds || [];
+      const adms = d.admissions || [];
+      const inConsult = regs.filter(r => r.status === 'IN_CONSULT').length;
+      const admOrderCnt = regs.filter(r => r.need_admission === 1 && !['ADMITTED', 'CANCELLED'].includes(r.status)).length;
+      document.getElementById('hisRegKpi').innerHTML = `
+        <div class="his-daily-card"><div class="lbl">门诊待接诊</div><div class="val" style="color:#b45309">${fmtInt(s.waiting_count || 0)}</div><div class="sub">候诊队列待医生接诊</div></div>
+        <div class="his-daily-card"><div class="lbl">当前接诊中</div><div class="val" style="color:var(--view-accent)">${fmtInt(inConsult)}</div><div class="sub">已进入医生工作站诊疗</div></div>
+        <div class="his-daily-card"><div class="lbl">待收费挂号</div><div class="val" style="color:#087f5b">${fmtInt(s.to_pay_count || 0)}</div><div class="sub">含开单/开方待划价队列</div></div>
+        <div class="his-daily-card"><div class="lbl">总挂号 / 住院证</div><div class="val">${fmtInt(regs.length)}</div><div class="sub">待办理入院住院证 ${fmtInt(admOrderCnt)} 张</div></div>
+      `;
+
+      const pendingSkinCnt = rxs.filter(p => p.dispense_status === 'PENDING' && (p.items || []).some(it => it.skin_test_required && it.skin_test_result !== 'NEGATIVE')).length;
+      const retCnt = (d.drug_returns || []).length;
+      document.getElementById('hisPharmKpi').innerHTML = `
+        <div class="his-daily-card"><div class="lbl">待核对发药处方</div><div class="val" style="color:var(--view-accent)">${fmtInt(s.to_dispense_count || 0)}</div><div class="sub">已收费待门诊药房发药</div></div>
+        <div class="his-daily-card"><div class="lbl">待皮试阻断处方</div><div class="val" style="color:#b45309">${fmtInt(pendingSkinCnt)}</div><div class="sub">抗菌药需皮试阴性放行</div></div>
+        <div class="his-daily-card"><div class="lbl">低库存预警品规</div><div class="val" style="color:${(s.low_stock_drugs || 0) > 0 ? '#c92a2a' : '#087f5b'}">${fmtInt(s.low_stock_drugs || 0)}</div><div class="sub">门诊/住院药房低于警戒线</div></div>
+        <div class="his-daily-card"><div class="lbl">在用药品品规</div><div class="val">${fmtInt(drugs.length)}</div><div class="sub">累计退药回库 ${fmtInt(retCnt)} 笔</div></div>
+      `;
+
+      const occ = Number(s.occupied_beds || 0);
+      const tot = Number(s.total_beds || beds.length || 0);
+      const occRate = tot > 0 ? ((occ / tot) * 100).toFixed(1) : '0.0';
+      const emptyBeds = beds.filter(b => b.status === 'EMPTY').length;
+      const activeAdmsCnt = adms.filter(a => a.status === 'ADMITTED').length;
+      document.getElementById('hisWardKpi').innerHTML = `
+        <div class="his-daily-card"><div class="lbl">床位占用 / 总床位</div><div class="val" style="color:var(--view-accent)">${occ} / ${tot}</div><div class="sub">当前床位使用率 ${occRate}%</div></div>
+        <div class="his-daily-card"><div class="lbl">空闲可用床位</div><div class="val" style="color:#087f5b">${fmtInt(emptyBeds)}</div><div class="sub">点击空床卡可一键办入院</div></div>
+        <div class="his-daily-card"><div class="lbl">护士站待执行医嘱</div><div class="val" style="color:${(s.pending_ward_orders || 0) > 0 ? '#b45309' : '#087f5b'}">${fmtInt(s.pending_ward_orders || 0)}</div><div class="sub">执行后实时扣库存并记账</div></div>
+        <div class="his-daily-card"><div class="lbl">当前在院患者</div><div class="val">${fmtInt(activeAdmsCnt)}</div><div class="sub">转床/转科流水 ${fmtInt((d.bed_transfers || []).length)} 条</div></div>
+      `;
+    }
+
+    function setRegFilter(filter, btn) {
+      hisFilters.reg = filter;
+      document.querySelectorAll('[data-reg-filter]').forEach(el => el.classList.toggle('active', el === btn));
+      renderRegTable();
+    }
+
+    function renderRegTable() {
+      if (!hisCache) return;
+      const canEdit = !!hisCache.can_edit;
+      const masked = !!hisCache.masked;
+      const allRegs = hisCache.registrations || [];
+      const regCntEl = document.getElementById('regQueueCnt');
+      if (regCntEl) regCntEl.textContent = allRegs.length;
+      const q = (document.getElementById('regSearch').value || '').trim().toLowerCase();
+      const f = hisFilters.reg || 'ALL';
+      const rows = allRegs.filter(r => {
+        if (f !== 'ALL' && r.status !== f) return false;
+        if (!q) return true;
+        return [r.reg_no, r.patient_name, r.hzbh, r.dept_name, r.doctor_name, r.chief_complaint, r.diagnosis].join(' ').toLowerCase().includes(q);
+      });
+      document.getElementById('hisRegTbody').innerHTML = rows.length ? rows.map(r => {
+        const [cls, txt] = HIS_STATUS_MAP[r.status] || ['info', r.status];
+        const admTag = r.need_admission === 1 ? ' <span class="tag warn">住院证</span>' : '';
+        const actionBtn = canEdit && ['WAITING', 'IN_CONSULT'].includes(r.status)
+          ? `<button class="btn-sm" onclick="jumpToDoc('${escHtml(r.reg_no)}')">接诊/开方</button>`
+          : (canEdit && r.status === 'TO_PAY' ? `<button class="btn-sm" onclick="switchHisTab('pay');switchHisSubTab('pay','queue')">去收费</button>` : '-');
+        return `<tr>
+          <td><code>${escHtml(r.reg_no)}</code><div style="font-size:11px;color:var(--his-muted)">${escHtml(r.reg_date)}</div></td>
+          <td><strong>${escHtml(r.patient_name)}</strong><div style="font-size:11px;color:var(--his-muted)">${escHtml(r.hzbh)} · ${escHtml(r.gender)}/${escHtml(r.age)}岁</div></td>
+          <td>${escHtml(r.dept_name)} · ${escHtml(r.doctor_name)}</td>
+          <td><div>${escHtml(r.chief_complaint || '-')}</div><div style="font-size:11px;color:var(--view-accent)">${r.diagnosis ? '诊断: ' + escHtml(r.diagnosis) : ''}${admTag}</div></td>
+          <td>${masked ? '已脱敏' : '¥' + fmt(r.reg_fee)}</td>
+          <td><span class="tag ${cls}">${escHtml(txt)}</span></td>
+          <td>${actionBtn}</td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="7" style="color:var(--his-muted);text-align:center">暂无符合条件的挂号记录</td></tr>';
+    }
+
+    function openRegForPatient(rawHzbh) {
+      if (!hisCache || !hisCache.can_edit) return;
+      openHisDrawer('hisRegDrawer');
+      const sel = document.getElementById('regPtSel');
+      if (sel && rawHzbh && Array.from(sel.options).some(o => o.value === rawHzbh)) {
+        sel.value = rawHzbh;
+      }
+      const dMsg = document.getElementById('hisRegDrawerMsg');
+      if (dMsg) {
+        dMsg.classList.remove('is-error');
+        dMsg.textContent = '已自动选中患者 ' + rawHzbh + '，选择科室/医生后直接点下方「确认挂号」即可。';
+      }
+    }
+
+    function renderPatientsTable() {
+      if (!hisCache) return;
+      const canEdit = !!hisCache.can_edit;
+      const allPts = hisCache.patients || [];
+      const cntEl = document.getElementById('regPtCnt');
+      if (cntEl) cntEl.textContent = allPts.length;
+      const q = (document.getElementById('ptSearch').value || '').trim().toLowerCase();
+      const rows = q
+        ? allPts.filter(p => [p.hzbh, p.patient_name, p.phone, INS_NAME[p.insurance_type] || p.insurance_type].join(' ').toLowerCase().includes(q))
+        : allPts;
+      document.getElementById('hisPtTbody').innerHTML = rows.length ? rows.map(p => `<tr>
+        <td><code>${escHtml(p.hzbh)}</code></td>
+        <td><strong>${escHtml(p.patient_name)}</strong></td>
+        <td>${escHtml(p.gender)} / ${escHtml(p.age)}岁</td>
+        <td style="color:var(--his-muted)">${escHtml(p.phone || '-')}</td>
+        <td><span class="tag info">${escHtml(INS_NAME[p.insurance_type] || p.insurance_type)}</span></td>
+        <td>${canEdit && p.raw_hzbh ? `<button class="btn-sm" style="background:#0ca678" onclick="openRegForPatient('${escHtml(p.raw_hzbh)}')">为其挂号</button>` : '只读'}</td>
+      </tr>`).join('') : '<tr><td colspan="6" style="color:var(--his-muted);text-align:center">暂无匹配患者档案</td></tr>';
+    }
+
+    function setLabFilter(filter, btn) {
+      hisFilters.lab = filter;
+      document.querySelectorAll('[data-lab-filter]').forEach(el => el.classList.toggle('active', el === btn));
+      renderLabTable();
+    }
+
+    function renderLabTable() {
+      if (!hisCache) return;
+      const masked = !!hisCache.masked;
+      const q = (document.getElementById('labSearch').value || '').trim().toLowerCase();
+      const f = hisFilters.lab || 'ALL';
+      const rows = (hisCache.lab_orders || []).filter(l => {
+        if (f === 'ORDERED' && l.lab_status !== 'ORDERED') return false;
+        if (f === 'COMPLETED' && l.lab_status !== 'COMPLETED') return false;
+        if (f === 'CRITICAL' && !l.is_critical) return false;
+        if (!q) return true;
+        return [l.lab_no, l.reg_no, l.patient_name, l.item_name, l.req_dept_name, l.exec_dept_name, l.result_summary].join(' ').toLowerCase().includes(q);
+      });
+      document.getElementById('hisLabTbody').innerHTML = rows.length ? rows.map(l => `<tr>
+        <td><code>${escHtml(l.lab_no)}</code></td>
+        <td><code>${escHtml(l.reg_no)}</code><div style="font-size:11px;color:var(--his-muted)">${escHtml(l.patient_name)}</div></td>
+        <td>${escHtml(l.req_dept_name)} → ${escHtml(l.exec_dept_name)}</td>
+        <td><strong>${escHtml(l.item_name)}</strong><div style="font-size:11px;color:var(--his-muted)">${masked ? '已脱敏' : '¥' + fmt(l.fee)}</div></td>
+        <td><span class="tag ${l.lab_status === 'COMPLETED' ? 'on' : 'warn'}">${l.lab_status === 'COMPLETED' ? '已回传' : '待检验'}</span>${l.is_critical ? ' <span class="tag off">危急值</span>' : ''}</td>
+        <td style="color:${l.is_critical ? '#c92a2a' : 'var(--his-ink)'};font-weight:${l.is_critical ? '700' : '400'}">${escHtml(l.result_summary || '-')}</td>
+        <td style="color:var(--his-muted)">${escHtml(l.reported_at || '-')}</td>
+      </tr>`).join('') : '<tr><td colspan="7" style="color:var(--his-muted);text-align:center">暂无符合条件的检验申请</td></tr>';
+    }
+
+    function renderPayTables() {
+      if (!hisCache) return;
+      const canEdit = !!hisCache.can_edit;
+      const masked = !!hisCache.masked;
+      const q = (document.getElementById('paySearch').value || '').trim().toLowerCase();
+      const allPayable = (hisCache.registrations || []).filter(r => ['WAITING', 'IN_CONSULT', 'TO_PAY'].includes(r.status));
+      const allInvoices = hisCache.invoices || [];
+      document.getElementById('payQueueCnt').textContent = allPayable.length;
+      document.getElementById('payInvCnt').textContent = allInvoices.length;
+
+      const payableRegs = q
+        ? allPayable.filter(r => [r.reg_no, r.patient_name, r.dept_name, r.doctor_name].join(' ').toLowerCase().includes(q))
+        : allPayable;
+      document.getElementById('hisToPayTbody').innerHTML = payableRegs.length ? payableRegs.map(r => `<tr>
+        <td><code>${escHtml(r.reg_no)}</code></td>
+        <td><strong>${escHtml(r.patient_name)}</strong> (${escHtml(INS_NAME[r.insurance_type] || r.insurance_type)})</td>
+        <td>${escHtml(r.dept_name)} · ${escHtml(r.doctor_name)}</td>
+        <td><span class="tag warn">${escHtml((HIS_STATUS_MAP[r.status] || ['', r.status])[1])}</span></td>
+        <td>${canEdit ? `<button class="btn-sm" style="background:#0ca678" onclick="hisPayInvoice('${escHtml(r.reg_no)}')">划价收费 &amp; 开票</button>` : '只读'}</td>
+      </tr>`).join('') : '<tr><td colspan="5" style="color:var(--his-muted);text-align:center">当前无匹配的待缴费挂号单</td></tr>';
+
+      const invoices = q
+        ? allInvoices.filter(i => [i.invoice_no, i.reg_no, i.patient_name, i.dept_name, i.ods_jzlsh].join(' ').toLowerCase().includes(q))
+        : allInvoices;
+      document.getElementById('hisInvTbody').innerHTML = invoices.length ? invoices.map(i => `<tr>
+        <td><code>${escHtml(i.invoice_no)}</code></td>
+        <td><code>${escHtml(i.reg_no)}</code> · ${escHtml(i.patient_name)}</td>
+        <td>${escHtml(i.dept_name)}</td>
+        <td><strong>¥${fmt(i.total_amount)}</strong> <span style="font-size:11px;color:var(--his-muted)">(医保¥${fmt(i.insurance_pay)} / 自费¥${fmt(i.self_pay)})</span></td>
+        <td><code>${escHtml(i.ods_jzlsh || '-')}</code></td>
+        <td><span class="tag ${i.status === 'PAID' ? 'on' : 'off'}">${i.status === 'PAID' ? '已收费' : '已退费'}</span></td>
+        <td>${canEdit && i.status === 'PAID' ? `<button class="btn-sm" style="background:#c92a2a" onclick="hisRefundInvoice('${escHtml(i.invoice_no)}')">退费</button>` : '-'}</td>
+      </tr>`).join('') : `<tr><td colspan="7" style="color:var(--his-muted);text-align:center">${masked ? '访客权限已隐藏财务与发票明细' : '暂无匹配发票记录'}</td></tr>`;
+    }
+
+    function setPharmFilter(filter, btn) {
+      hisFilters.pharm = filter;
+      document.querySelectorAll('[data-pharm-filter]').forEach(el => el.classList.toggle('active', el === btn));
+      renderPharmDispenseTable();
+    }
+
+    function renderPharmDispenseTable() {
+      if (!hisCache) return;
+      const canEdit = !!hisCache.can_edit;
+      const q = (document.getElementById('pharmSearch').value || '').trim().toLowerCase();
+      const f = hisFilters.pharm || 'ALL';
+      const allRx = hisCache.prescriptions || [];
+      const toDispenseCnt = allRx.filter(p => p.pay_status === 'PAID' && p.dispense_status === 'PENDING').length;
+      document.getElementById('pharmDispCnt').textContent = toDispenseCnt;
+      const rows = allRx.filter(p => {
+        const hasSkin = (p.items || []).some(it => it.skin_test_required);
+        if (f === 'TO_DISPENSE' && !(p.pay_status === 'PAID' && p.dispense_status === 'PENDING')) return false;
+        if (f === 'SKIN_TEST' && !hasSkin) return false;
+        if (f === 'DISPENSED' && p.dispense_status !== 'DISPENSED') return false;
+        if (!q) return true;
+        const itemTxt = (p.items || []).map(it => it.drug_name).join(' ');
+        return [p.rx_no, p.reg_no, p.patient_name, p.dept_name, itemTxt].join(' ').toLowerCase().includes(q);
+      });
+      document.getElementById('hisDispenseTbody').innerHTML = rows.length ? rows.map(p => {
+        const itemsHtml = (p.items || []).map(it => {
+          let stHtml = '';
+          if (it.skin_test_required) {
+            stHtml = ' ' + (SKIN_TAG[it.skin_test_result] || SKIN_TAG.PENDING);
+            if (canEdit && p.dispense_status === 'PENDING') {
+              stHtml += ` <button class="btn-sm" style="background:#0ca678;padding:2px 6px;font-size:11px" onclick="hisSkinTest(${Number(it.item_id)},'NEGATIVE')">阴性(-)</button>`
+                + ` <button class="btn-sm" style="background:#c92a2a;padding:2px 6px;font-size:11px" onclick="hisSkinTest(${Number(it.item_id)},'POSITIVE')">阳性(+)</button>`;
+            }
+          }
+          return `<div>${escHtml(it.drug_name)}×${escHtml(it.quantity)}${stHtml}</div>`;
+        }).join('');
+        const skinBlocked = (p.items || []).some(it => it.skin_test_required && it.skin_test_result !== 'NEGATIVE');
+        let btn = '-';
+        if (canEdit && p.pay_status === 'PAID' && p.dispense_status === 'PENDING') {
+          btn = skinBlocked
+            ? '<span class="tag off">需先核对皮试阴性</span>'
+            : `<button class="btn-sm" style="background:#0ca678" onclick="hisDispense('${escHtml(p.rx_no)}')">核对发药</button>`;
+        } else if (canEdit && p.pay_status === 'PAID' && p.dispense_status === 'DISPENSED') {
+          btn = `<button class="btn-sm" style="background:#c92a2a" onclick="hisReturnDrug('${escHtml(p.rx_no)}')">退药回库</button>`;
+        }
+        return `<tr>
+          <td><code>${escHtml(p.rx_no)}</code></td>
+          <td>${escHtml(p.patient_name)} (${escHtml(p.dept_name)})</td>
+          <td style="font-size:12px">${itemsHtml}</td>
+          <td><span class="tag ${p.pay_status === 'PAID' ? 'on' : (p.pay_status === 'REFUNDED' ? 'off' : 'warn')}">${escHtml(p.pay_status)}</span></td>
+          <td><span class="tag ${p.dispense_status === 'DISPENSED' ? 'on' : (p.dispense_status === 'RETURNED' ? 'off' : 'info')}">${escHtml(p.dispense_status)}</span></td>
+          <td>${btn}</td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="6" style="color:var(--his-muted);text-align:center">暂无符合条件的发药处方</td></tr>';
+    }
+
+    function setDrugFilter(filter, btn) {
+      hisFilters.drug = filter;
+      document.querySelectorAll('[data-drug-filter]').forEach(el => el.classList.toggle('active', el === btn));
+      renderDrugStockTable();
+    }
+
+    function renderDrugStockTable() {
+      if (!hisCache) return;
+      const masked = !!hisCache.masked;
+      const q = (document.getElementById('drugSearch').value || '').trim().toLowerCase();
+      const f = hisFilters.drug || 'ALL';
+      const allDrugs = hisCache.drugs || [];
+      document.getElementById('pharmLowCnt').textContent = allDrugs.filter(dr => dr.low_stock_alert).length;
+      const rows = allDrugs.filter(dr => {
+        if (f === 'LOW' && !dr.low_stock_alert) return false;
+        if (f === 'SKIN' && !dr.skin_test_required) return false;
+        if (!q) return true;
+        return [dr.drug_code, dr.drug_name, dr.spec, dr.category].join(' ').toLowerCase().includes(q);
+      });
+      document.getElementById('hisDrugTbody').innerHTML = rows.length ? rows.map(dr => `<tr>
+        <td><code>${escHtml(dr.drug_code)}</code> <strong>${escHtml(dr.drug_name)}</strong>${dr.skin_test_required ? ' <span class="tag warn">需皮试</span>' : ''}<div style="font-size:11px;color:var(--his-muted)">${escHtml(dr.spec)} · ${escHtml(dr.category)}</div></td>
+        <td>${masked ? '已脱敏' : '¥' + fmt(dr.unit_price)}</td>
+        <td><strong>${escHtml(dr.warehouse_stock)}</strong> ${escHtml(dr.unit)}</td>
+        <td style="color:${dr.op_pharmacy_stock < dr.min_stock_alert ? '#c92a2a' : '#087f5b'}"><strong>${escHtml(dr.op_pharmacy_stock)}</strong></td>
+        <td style="color:${dr.ip_pharmacy_stock < dr.min_stock_alert ? '#c92a2a' : 'var(--view-accent)'}"><strong>${escHtml(dr.ip_pharmacy_stock)}</strong></td>
+        <td>${dr.low_stock_alert ? '<span class="tag off">低库存预警</span>' : '<span class="tag on">充足</span>'}</td>
+      </tr>`).join('') : '<tr><td colspan="6" style="color:var(--his-muted);text-align:center">暂无符合条件的药品</td></tr>';
+    }
+
+    function renderAdmTable() {
+      if (!hisCache) return;
+      const canEdit = !!hisCache.can_edit;
+      const masked = !!hisCache.masked;
+      const q = (document.getElementById('admSearch').value || '').trim().toLowerCase();
+      const rows = (hisCache.admissions || []).filter(a => {
+        if (!q) return true;
+        return [a.adm_no, a.patient_name, a.bed_no, a.dept_name, a.doctor_name, a.diagnosis].join(' ').toLowerCase().includes(q);
+      });
+      document.getElementById('hisAdmTbody').innerHTML = rows.length ? rows.map(a => {
+        const ops = canEdit && a.status === 'ADMITTED'
+          ? `<button class="btn-sm" onclick="openWardPatient('${escHtml(a.adm_no)}')">医嘱/三测</button>
+             <button class="btn-sm" style="background:#475569" onclick="hisAddDeposit('${escHtml(a.adm_no)}')">+押金</button>
+             <button class="btn-sm" style="background:#5c7cfa" onclick="prefillBedTransfer('${escHtml(a.adm_no)}')">转床/科</button>
+             <button class="btn-sm" style="background:#0b7285" onclick="hisIpDrug('${escHtml(a.adm_no)}')">住院发药</button>
+             <button class="btn-sm" style="background:#0ca678" onclick="hisDischarge('${escHtml(a.adm_no)}')">出院结算</button>`
+          : (a.ods_zylsh ? `<code>${escHtml(a.ods_zylsh)}</code>` : '-');
+        return `<tr>
+          <td><code>${escHtml(a.adm_no)}</code><div style="font-size:11px;color:var(--view-accent)">床位 ${escHtml(a.bed_no)}</div></td>
+          <td><strong>${escHtml(a.patient_name)}</strong><div style="font-size:11px;color:var(--his-muted)">${escHtml(a.dept_name)} · ${escHtml(a.doctor_name)}</div></td>
+          <td>${escHtml(a.diagnosis)}<div style="font-size:11px;color:var(--his-muted)">入:${escHtml(a.admit_date)} / 出:${escHtml(a.discharge_date)}</div></td>
+          <td>${masked ? '已脱敏' : `押¥${fmt(a.deposit_total)} / 费¥${fmt(a.incurred_fee)}`}</td>
+          <td>${masked ? '已脱敏' : `医¥${fmt(a.insurance_pay)} / 自¥${fmt(a.self_pay)}`}</td>
+          <td><span class="tag ${a.status === 'ADMITTED' ? 'warn' : 'on'}">${a.status === 'ADMITTED' ? '在院' : '已出院'}</span></td>
+          <td style="display:flex;gap:4px;flex-wrap:wrap">${ops}</td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="7" style="color:var(--his-muted);text-align:center">暂无符合条件的在院/出院记录</td></tr>';
+    }
+
+    function renderDocPatientRail() {
+      if (!hisCache) return;
+      const listEl = document.getElementById('docPatientList');
+      const q = (document.getElementById('docQueueSearch').value || '').trim().toLowerCase();
+      const allRegs = hisCache.registrations || [];
+      const activeRegs = allRegs.filter(r => !['DONE', 'CANCELLED', 'ADMITTED'].includes(r.status));
+      const baseList = activeRegs.length ? activeRegs : allRegs;
+      const critSet = new Set((hisCache.lab_orders || []).filter(l => l.is_critical).map(l => l.reg_no));
+      document.getElementById('docQueueCnt').textContent = activeRegs.length + ' 人';
+      document.getElementById('docRxListCnt').textContent = (hisCache.prescriptions || []).length;
+
+      const filtered = q
+        ? baseList.filter(r => [r.patient_name, r.dept_name, r.doctor_name, r.reg_no, r.chief_complaint].join(' ').toLowerCase().includes(q))
+        : baseList;
+      const selectedReg = document.getElementById('docRegSel').value;
+      listEl.replaceChildren();
+      if (!filtered.length) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'font-size:12px;color:var(--his-muted);padding:10px;text-align:center';
+        empty.textContent = '无匹配候诊患者';
+        listEl.appendChild(empty);
+        return;
+      }
+      filtered.forEach(r => {
+        const [cls, txt] = HIS_STATUS_MAP[r.status] || ['info', r.status];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'his-pt-item' + (r.reg_no === selectedReg ? ' active' : '');
+        btn.dataset.regNo = r.reg_no;
+        btn.addEventListener('click', () => selectDocPatient(r.reg_no));
+        const top = document.createElement('div');
+        top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:4px';
+        const nm = document.createElement('strong');
+        nm.style.fontSize = '13px';
+        nm.textContent = r.patient_name || '';
+        const st = document.createElement('span');
+        st.className = 'tag ' + cls;
+        st.style.fontSize = '10px';
+        st.textContent = txt;
+        top.appendChild(nm);
+        top.appendChild(st);
+        const meta = document.createElement('div');
+        meta.style.cssText = 'font-size:11px;color:var(--his-muted);margin-top:3px';
+        meta.textContent = `${r.dept_name || ''} · ${r.doctor_name || ''}`;
+        const sub = document.createElement('div');
+        sub.style.cssText = 'font-size:11px;color:var(--his-muted);margin-top:2px;display:flex;justify-content:space-between;gap:4px';
+        const regSpan = document.createElement('code');
+        regSpan.textContent = r.reg_no || '';
+        sub.appendChild(regSpan);
+        if (critSet.has(r.reg_no)) {
+          const cr = document.createElement('span');
+          cr.className = 'tag off';
+          cr.style.fontSize = '10px';
+          cr.textContent = '⚠危急值';
+          sub.appendChild(cr);
+        }
+        btn.appendChild(top);
+        btn.appendChild(meta);
+        btn.appendChild(sub);
+        listEl.appendChild(btn);
+      });
+    }
+
+    function selectDocPatient(regNo) {
+      const sel = document.getElementById('docRegSel');
+      if (sel && Array.from(sel.options).some(o => o.value === regNo)) {
+        sel.value = regNo;
+      }
+      document.querySelectorAll('#docPatientList .his-pt-item').forEach(el => {
+        el.classList.toggle('active', el.dataset.regNo === regNo);
+      });
+      renderDocContext();
+    }
+
+    function openWardPatient(admNo) {
+      switchHisTab('ward');
+      switchHisSubTab('ward', 'patient');
+      selectWardPatient(admNo);
+    }
+
+    function openAdmitForBed(deptCode, bedNo) {
+      if (!hisCache || !hisCache.can_edit) return;
+      document.getElementById('admDeptSel').value = deptCode;
+      syncAdmBedsAndDocs();
+      document.getElementById('admBedSel').value = bedNo;
+      openHisDrawer('hisAdmitDrawer');
+    }
+
+    function renderWardPatientRail() {
+      if (!hisCache) return;
+      const listEl = document.getElementById('wardPatientList');
+      const q = (document.getElementById('wardPtSearch').value || '').trim().toLowerCase();
+      const activeAdms = (hisCache.admissions || []).filter(a => a.status === 'ADMITTED');
+      const pendingByAdm = {};
+      (hisCache.ward_orders || []).forEach(o => {
+        if (o.status === 'PENDING') pendingByAdm[o.adm_no] = (pendingByAdm[o.adm_no] || 0) + 1;
+      });
+      document.getElementById('wardRailCnt').textContent = activeAdms.length + ' 人';
+      document.getElementById('wardOrdCnt').textContent = (hisCache.summary && hisCache.summary.pending_ward_orders) || 0;
+
+      const filtered = q
+        ? activeAdms.filter(a => [a.bed_no, a.patient_name, a.dept_name, a.adm_no, a.diagnosis].join(' ').toLowerCase().includes(q))
+        : activeAdms;
+      const selectedAdm = document.getElementById('woAdmSel').value;
+      listEl.replaceChildren();
+      if (!filtered.length) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'font-size:12px;color:var(--his-muted);padding:10px;text-align:center';
+        empty.textContent = '暂无匹配的在院患者';
+        listEl.appendChild(empty);
+        return;
+      }
+      filtered.forEach(a => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'his-pt-item' + (a.adm_no === selectedAdm ? ' active' : '');
+        btn.dataset.admNo = a.adm_no;
+        btn.addEventListener('click', () => selectWardPatient(a.adm_no));
+        const top = document.createElement('div');
+        top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:4px';
+        const nm = document.createElement('strong');
+        nm.style.fontSize = '13px';
+        nm.textContent = `${a.bed_no} · ${a.patient_name}`;
+        top.appendChild(nm);
+        const pend = pendingByAdm[a.adm_no] || 0;
+        if (pend > 0) {
+          const badge = document.createElement('span');
+          badge.className = 'tag warn';
+          badge.style.fontSize = '10px';
+          badge.textContent = `待执行 ${pend}`;
+          top.appendChild(badge);
+        }
+        const meta = document.createElement('div');
+        meta.style.cssText = 'font-size:11px;color:var(--his-muted);margin-top:3px';
+        meta.textContent = `${a.dept_name || ''} · ${a.doctor_name || ''}`;
+        const diag = document.createElement('div');
+        diag.style.cssText = 'font-size:11px;color:var(--his-muted);margin-top:2px';
+        diag.textContent = a.diagnosis || a.adm_no;
+        btn.appendChild(top);
+        btn.appendChild(meta);
+        btn.appendChild(diag);
+        listEl.appendChild(btn);
+      });
+    }
+
+    function selectWardPatient(admNo) {
+      const wo = document.getElementById('woAdmSel');
+      const vt = document.getElementById('vitalAdmSel');
+      if (wo && Array.from(wo.options).some(o => o.value === admNo)) wo.value = admNo;
+      if (vt && Array.from(vt.options).some(o => o.value === admNo)) vt.value = admNo;
+      document.querySelectorAll('#wardPatientList .his-pt-item').forEach(el => {
+        el.classList.toggle('active', el.dataset.admNo === admNo);
+      });
+      renderWardPatientDetail();
+    }
+
+    function renderWardPatientDetail() {
+      if (!hisCache) return;
+      const canEdit = !!hisCache.can_edit;
+      const masked = !!hisCache.masked;
+      const admNo = document.getElementById('woAdmSel').value;
+      const a = (hisCache.admissions || []).find(x => x.adm_no === admNo);
+      const banner = document.getElementById('wardPatientBanner');
+      if (banner) {
+        if (!a) {
+          banner.innerHTML = '<div style="font-size:13px;color:var(--his-muted)">当前暂无在院患者，可点击右上角「+ 办理入院」或从床位矩阵点击空床登记。</div>';
+        } else {
+          const finTxt = masked ? '金额已脱敏' : `预交押金 ¥${fmt(a.deposit_total)} · 已发生 ¥${fmt(a.incurred_fee)}`;
+          const quickBtns = canEdit && a.status === 'ADMITTED'
+            ? `<div style="display:flex;gap:6px;flex-wrap:wrap">
+                 <button class="btn-sm" style="background:#475569" onclick="hisAddDeposit('${escHtml(a.adm_no)}')">+ 补缴押金</button>
+                 <button class="btn-sm" style="background:#5c7cfa" onclick="prefillBedTransfer('${escHtml(a.adm_no)}')">转床/转科</button>
+                 <button class="btn-sm" style="background:#0b7285" onclick="hisIpDrug('${escHtml(a.adm_no)}')">住院发药</button>
+                 <button class="btn-sm" style="background:#0ca678" onclick="hisDischarge('${escHtml(a.adm_no)}')">出院结算</button>
+               </div>`
+            : '';
+          banner.innerHTML = `
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <strong style="font-size:16px">${escHtml(a.patient_name)}</strong>
+                <span class="tag info">床位 ${escHtml(a.bed_no)}</span>
+                <span class="tag warn">${a.status === 'ADMITTED' ? '在院' : '已出院'}</span>
+                <code>${escHtml(a.adm_no)}</code>
+              </div>
+              <div style="font-size:12px;color:var(--his-muted);margin-top:4px">
+                ${escHtml(a.dept_name)} · 管床 ${escHtml(a.doctor_name)} · 入院日 ${escHtml(a.admit_date)} · 诊断：${escHtml(a.diagnosis || '-')} · ${finTxt}
+              </div>
+            </div>
+            ${quickBtns}
+          `;
+        }
+      }
+      const orders = (hisCache.ward_orders || []).filter(o => !admNo || o.adm_no === admNo);
+      document.getElementById('hisWardOrdersTbody').innerHTML = orders.length ? orders.map(o => {
+        const opBtn = canEdit && o.status === 'PENDING'
+          ? `<button class="btn-sm" style="background:#0ca678" onclick="hisExecuteWardOrder('${escHtml(o.order_id)}')">护士执行记账</button>`
+          : (o.nurse_operator ? `<span style="font-size:11px;color:var(--his-muted)">${escHtml(o.nurse_operator)} ${escHtml(o.executed_at)}</span>` : '-');
+        return `<tr>
+          <td><code>${escHtml(o.adm_no)}</code><div style="font-size:11px;color:var(--his-muted)">${escHtml(o.patient_name)} · ${escHtml(o.dept_name)}</div></td>
+          <td><span class="tag info">${escHtml(o.order_type)}</span> <strong>${escHtml(o.item_name)}</strong>×${escHtml(o.quantity)}<div style="font-size:11px;color:var(--his-muted)">${escHtml(o.dosage)}</div></td>
+          <td>${masked ? '已脱敏' : '¥' + fmt(o.fee)}</td>
+          <td><span class="tag ${o.status === 'EXECUTED' ? 'on' : 'warn'}">${o.status === 'EXECUTED' ? '已执行' : '待执行'}</span></td>
+          <td>${opBtn}</td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="5" style="color:var(--his-muted);text-align:center">该在院患者暂无住院医嘱</td></tr>';
+      renderVitalsChart();
     }
 
     function renderCashierDaily(cd, masked) {
@@ -3409,25 +4516,46 @@
     function renderBedGrid() {
       if (!hisCache) return;
       const masked = !!hisCache.masked;
+      const canEdit = !!hisCache.can_edit;
       const filterDept = document.getElementById('bedDeptFilter').value;
       const allBeds = hisCache.beds || [];
+      const admByNo = Object.fromEntries((hisCache.admissions || []).map(a => [a.adm_no, a]));
       const beds = filterDept ? allBeds.filter(b => b.dept_code === filterDept) : allBeds;
       const bedStatus = {
         EMPTY: ['empty', 'on', '空闲'],
         OCCUPIED: ['occupied', 'info', '在院'],
         MAINTENANCE: ['maintenance', 'warn', '维护'],
       };
+      const occAll = allBeds.filter(b => b.status === 'OCCUPIED').length;
+      const bedsCntEl = document.getElementById('wardBedsCnt');
+      if (bedsCntEl) bedsCntEl.textContent = `${occAll}/${allBeds.length}`;
       document.getElementById('hisBedSummary').textContent = Object.entries(bedStatus).map(([state, [, , label]]) =>
         beds.filter(b => b.status === state).length + ' ' + label
       ).join(' · ') + '（共 ' + beds.length + ' 床）';
-      document.getElementById('hisBedGrid').innerHTML = beds.map(b => {
+      const grid = document.getElementById('hisBedGrid');
+      grid.replaceChildren();
+      beds.forEach(b => {
         const [card, tag, label] = bedStatus[b.status] || ['', 'info', '状态未知'];
-        return `<div class="bed-card ${card}">
-          <div class="bed-heading"><strong>${b.bed_no}</strong><span class="tag ${tag}">${label}</span></div>
-          <div class="bed-meta">${b.ward_name} · ${masked ? '床位费已脱敏' : '¥' + fmt(b.bed_fee_per_day) + ' / 日'}</div>
-          <div class="bed-meta">${b.status === 'EMPTY' ? '可分配' : b.current_adm_no || '暂不可分配'}</div>
-        </div>`;
-      }).join('');
+        const adm = b.current_adm_no ? admByNo[b.current_adm_no] : null;
+        const div = document.createElement('div');
+        div.className = 'bed-card ' + card;
+        if (b.status === 'OCCUPIED' && b.current_adm_no) {
+          div.title = '点击打开该在院患者医嘱与三测单';
+          div.addEventListener('click', () => openWardPatient(b.current_adm_no));
+        } else if (b.status === 'EMPTY' && canEdit) {
+          div.title = '点击为此空床办理入院';
+          div.addEventListener('click', () => openAdmitForBed(b.dept_code, b.bed_no));
+        }
+        const subLine = b.status === 'EMPTY'
+          ? (canEdit ? '空闲 · 点击办入院' : '空闲可分配')
+          : (adm ? `${adm.patient_name} · ${b.current_adm_no}` : (b.current_adm_no || '暂不可分配'));
+        div.innerHTML = `
+          <div class="bed-heading"><strong>${escHtml(b.bed_no)}</strong><span class="tag ${tag}">${label}</span></div>
+          <div class="bed-meta">${escHtml(b.ward_name)} · ${masked ? '床位费已脱敏' : '¥' + fmt(b.bed_fee_per_day) + ' / 日'}</div>
+          <div class="bed-meta" style="color:${b.status === 'OCCUPIED' ? 'var(--view-accent)' : 'var(--his-muted)'};font-weight:${b.status === 'OCCUPIED' ? '600' : '400'}">${escHtml(subLine)}</div>
+        `;
+        grid.appendChild(div);
+      });
     }
 
     function renderVitalsChart() {
@@ -3447,28 +4575,28 @@
         const tempPts = ordered.map((v, i) => `${xAt(i).toFixed(1)},${yTemp(v.temperature).toFixed(1)}`).join(' ');
         const hrPts = ordered.map((v, i) => `${xAt(i).toFixed(1)},${yHr(v.heart_rate).toFixed(1)}`).join(' ');
         const latest = ordered[ordered.length - 1];
-        const tempDots = ordered.map((v, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yTemp(v.temperature).toFixed(1)}" r="3.2" fill="${Number(v.temperature) >= 38.0 ? '#913949' : '#654c96'}"><title>${v.recorded_at} 体温 ${v.temperature}℃</title></circle>`).join('');
-        const hrDots = ordered.map((v, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yHr(v.heart_rate).toFixed(1)}" r="2.8" fill="#31684e"><title>${v.recorded_at} 心率 ${v.heart_rate}次/分</title></circle>`).join('');
-        const xLabels = ordered.map((v, i) => (i === 0 || i === n - 1 || i === Math.floor(n / 2)) ? `<text x="${xAt(i).toFixed(1)}" y="${h - 4}" text-anchor="middle" font-size="9" fill="#6f657e">${v.recorded_at.slice(6)}</text>` : '').join('');
+        const tempDots = ordered.map((v, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yTemp(v.temperature).toFixed(1)}" r="3.2" fill="${Number(v.temperature) >= 38.0 ? '#c92a2a' : '#1971c2'}"><title>${escHtml(v.recorded_at)} 体温 ${escHtml(v.temperature)}℃</title></circle>`).join('');
+        const hrDots = ordered.map((v, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yHr(v.heart_rate).toFixed(1)}" r="2.8" fill="#0ca678"><title>${escHtml(v.recorded_at)} 心率 ${escHtml(v.heart_rate)}次/分</title></circle>`).join('');
+        const xLabels = ordered.map((v, i) => (i === 0 || i === n - 1 || i === Math.floor(n / 2)) ? `<text x="${xAt(i).toFixed(1)}" y="${h - 4}" text-anchor="middle" font-size="9" fill="#64748b">${escHtml((v.recorded_at || '').slice(6))}</text>` : '').join('');
         chartBox.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:6px;flex-wrap:wrap;gap:6px">
-            <span><strong style="color:#654c96">● 体温</strong> ${latest.temperature}℃ · <strong style="color:#31684e">● 心率</strong> ${latest.heart_rate}次/分 · <strong>血压</strong> ${latest.systolic_bp}/${latest.diastolic_bp} mmHg</span>
+            <span><strong style="color:#1971c2">● 体温</strong> ${escHtml(latest.temperature)}℃ · <strong style="color:#0ca678">● 心率</strong> ${escHtml(latest.heart_rate)}次/分 · <strong>血压</strong> ${escHtml(latest.systolic_bp)}/${escHtml(latest.diastolic_bp)} mmHg</span>
             <span style="color:var(--his-muted)">最近 ${ordered.length} 次趋势</span>
           </div>
           <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:110px;display:block" aria-label="生命体征三测趋势图">
-            <line x1="${padL}" y1="${yTemp(37.3).toFixed(1)}" x2="${w - padR}" y2="${yTemp(37.3).toFixed(1)}" stroke="#d68c9a" stroke-dasharray="3,3" stroke-width="1"/>
-            <text x="4" y="${yTemp(37.3).toFixed(1)}" font-size="9" fill="#913949">37.3℃</text>
-            <polyline fill="none" stroke="#654c96" stroke-width="2" points="${tempPts}"/>
-            <polyline fill="none" stroke="#31684e" stroke-width="1.6" stroke-dasharray="4,2" points="${hrPts}"/>
+            <line x1="${padL}" y1="${yTemp(37.3).toFixed(1)}" x2="${w - padR}" y2="${yTemp(37.3).toFixed(1)}" stroke="#fca5a5" stroke-dasharray="3,3" stroke-width="1"/>
+            <text x="4" y="${yTemp(37.3).toFixed(1)}" font-size="9" fill="#c92a2a">37.3℃</text>
+            <polyline fill="none" stroke="#1971c2" stroke-width="2" points="${tempPts}"/>
+            <polyline fill="none" stroke="#0ca678" stroke-width="1.6" stroke-dasharray="4,2" points="${hrPts}"/>
             ${tempDots}${hrDots}${xLabels}
           </svg>`;
       }
       document.getElementById('hisVitalsTbody').innerHTML = rows.slice(0, 8).map(v => `<tr>
-        <td style="color:var(--his-muted)">${v.recorded_at}</td>
-        <td style="color:${Number(v.temperature) >= 38.0 ? '#913949' : 'var(--his-ink)'};font-weight:600">${v.temperature}℃</td>
-        <td>${v.systolic_bp}/${v.diastolic_bp}</td>
-        <td>${v.heart_rate}</td>
-        <td style="color:var(--his-muted)">${v.note || '-'}</td>
+        <td style="color:var(--his-muted)">${escHtml(v.recorded_at)}</td>
+        <td style="color:${Number(v.temperature) >= 38.0 ? '#c92a2a' : 'var(--his-ink)'};font-weight:600">${escHtml(v.temperature)}℃</td>
+        <td>${escHtml(v.systolic_bp)}/${escHtml(v.diastolic_bp)}</td>
+        <td>${escHtml(v.heart_rate)}</td>
+        <td style="color:var(--his-muted)">${escHtml(v.note || '-')}</td>
       </tr>`).join('') || '<tr><td colspan="5" style="color:var(--his-muted)">暂无体征记录</td></tr>';
     }
 
@@ -3501,10 +4629,15 @@
       hisCache = d;
       const canEdit = !!d.can_edit;
       const masked = !!d.masked;
-      ['hisRegAdminBar', 'hisDocAdminBar', 'hisLabAdminBar', 'hisWarehouseAdminBar', 'hisAdmitAdminBar', 'hisBedTransferAdminBar', 'hisWardOrderAdminBar', 'hisVitalsAdminBar'].forEach(id => {
+      [
+        'btnOpenRegDrawer', 'btnOpenWarehouseDrawer', 'btnOpenAdmitDrawer', 'btnOpenTransferDrawer',
+        'hisRegAdminBar', 'hisDocAdminBar', 'hisLabAdminBar', 'hisWarehouseAdminBar',
+        'hisAdmitAdminBar', 'hisBedTransferAdminBar', 'hisWardOrderAdminBar', 'hisVitalsAdminBar'
+      ].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle('hidden', !canEdit);
       });
+      if (!canEdit) closeHisDrawers();
 
       const s = d.summary || {};
       document.getElementById('hisCntReg').textContent = s.waiting_count || 0;
@@ -3515,6 +4648,7 @@
       document.getElementById('hisCntWard').textContent = (s.occupied_beds || 0) + '/' + (s.total_beds || 0) + (s.pending_ward_orders ? '·待' + s.pending_ward_orders : '');
 
       renderLiveEvents(d.live_events || []);
+      renderHisModuleKpis(d);
       renderCashierDaily(d.cashier_daily_summary, masked);
 
       // Populate dropdowns
@@ -3551,8 +4685,6 @@
       document.getElementById('rxPkgSel').innerHTML = '<option value="">-- 选择协定处方套餐 --</option>' +
         (d.rx_packages || []).map(pk => `<option value="${pk.pkg_code}">[${pk.dept_code}] ${pk.pkg_name}</option>`).join('');
 
-      if (!silent) renderDocContext();
-
       document.getElementById('rxDrugSel').innerHTML = (d.drugs || []).map(dr =>
         `<option value="${dr.drug_code}">${dr.drug_name}${dr.skin_test_required ? '[需皮试]' : ''} (${dr.spec} · ¥${dr.unit_price == null ? '--' : fmt(dr.unit_price)} · 门诊余${dr.op_pharmacy_stock})</option>`
       ).join('');
@@ -3581,177 +4713,74 @@
       if (prevSel.woAdmSel && activeAdms.some(a => a.adm_no === prevSel.woAdmSel)) document.getElementById('woAdmSel').value = prevSel.woAdmSel;
       if (prevSel.vitalAdmSel && activeAdms.some(a => a.adm_no === prevSel.vitalAdmSel)) document.getElementById('vitalAdmSel').value = prevSel.vitalAdmSel;
 
-      // 1. Registrations table
-      document.getElementById('hisRegTbody').innerHTML = (d.registrations || []).map(r => {
-        const [cls, txt] = HIS_STATUS_MAP[r.status] || ['info', r.status];
-        const admTag = r.need_admission === 1 ? ' <span class="tag warn">住院证</span>' : '';
-        const actionBtn = canEdit && ['WAITING', 'IN_CONSULT'].includes(r.status)
-          ? `<button class="btn-sm" onclick="jumpToDoc('${r.reg_no}')">接诊/开方</button>`
-          : (canEdit && r.status === 'TO_PAY' ? `<button class="btn-sm" onclick="switchHisTab('pay')">去收费</button>` : '-');
-        return `<tr>
-          <td><code>${r.reg_no}</code><div style="font-size:11px;color:var(--his-muted)">${r.reg_date}</div></td>
-          <td><strong>${r.patient_name}</strong><div style="font-size:11px;color:var(--his-muted)">${r.hzbh} · ${r.gender}/${r.age}岁</div></td>
-          <td>${r.dept_name} · ${r.doctor_name}</td>
-          <td><div>${r.chief_complaint || '-'}</div><div style="font-size:11px;color:var(--view-accent)">${r.diagnosis ? '诊断: ' + r.diagnosis : ''}${admTag}</div></td>
-          <td>${masked ? '已脱敏' : '¥' + fmt(r.reg_fee)}</td>
-          <td><span class="tag ${cls}">${txt}</span></td>
-          <td>${actionBtn}</td>
-        </tr>`;
-      }).join('');
+      // 1. Registrations & Patient EMPI tables (searchable + status pills)
+      renderRegTable();
+      renderPatientsTable();
 
-      // 2. Prescriptions table
+      // 2. Doctor patient rail, current patient context, & full prescriptions table
+      renderDocPatientRail();
+      renderDocContext(!silent);
       document.getElementById('hisRxTbody').innerHTML = (d.prescriptions || []).map(p => {
         const itemStr = (p.items || []).map(it => {
           const st = it.skin_test_required ? ' ' + (SKIN_TAG[it.skin_test_result] || SKIN_TAG.PENDING) : '';
-          return `${it.drug_name}×${it.quantity} (${it.dosage})${st}`;
+          return `${escHtml(it.drug_name)}×${escHtml(it.quantity)} (${escHtml(it.dosage)})${st}`;
         }).join('<br>');
         return `<tr>
-          <td><code>${p.rx_no}</code></td>
-          <td><code>${p.reg_no}</code></td>
-          <td>${p.patient_name} · ${p.dept_name}/${p.doctor_name}</td>
+          <td><code>${escHtml(p.rx_no)}</code></td>
+          <td><code>${escHtml(p.reg_no)}</code></td>
+          <td>${escHtml(p.patient_name)} · ${escHtml(p.dept_name)}/${escHtml(p.doctor_name)}</td>
           <td style="font-size:12px">${itemStr || '-'}</td>
           <td>${masked ? '已脱敏' : '¥' + fmt(p.total_amount)}</td>
-          <td><span class="tag ${p.pay_status === 'PAID' ? 'on' : (p.pay_status === 'REFUNDED' ? 'off' : 'warn')}">${p.pay_status}</span> <span class="tag ${p.dispense_status === 'DISPENSED' ? 'on' : (p.dispense_status === 'RETURNED' ? 'off' : 'info')}">${p.dispense_status}</span></td>
+          <td><span class="tag ${p.pay_status === 'PAID' ? 'on' : (p.pay_status === 'REFUNDED' ? 'off' : 'warn')}">${escHtml(p.pay_status)}</span> <span class="tag ${p.dispense_status === 'DISPENSED' ? 'on' : (p.dispense_status === 'RETURNED' ? 'off' : 'info')}">${escHtml(p.dispense_status)}</span></td>
         </tr>`;
       }).join('');
 
-      // 3. Lab orders table
-      document.getElementById('hisLabTbody').innerHTML = (d.lab_orders || []).map(l => `<tr>
-        <td><code>${l.lab_no}</code></td>
-        <td><code>${l.reg_no}</code><div style="font-size:11px;color:var(--his-muted)">${l.patient_name}</div></td>
-        <td>${l.req_dept_name} → ${l.exec_dept_name}</td>
-        <td><strong>${l.item_name}</strong><div style="font-size:11px;color:var(--his-muted)">${masked ? '已脱敏' : '¥' + fmt(l.fee)}</div></td>
-        <td><span class="tag ${l.lab_status === 'COMPLETED' ? 'on' : 'warn'}">${l.lab_status === 'COMPLETED' ? '已回传' : '待检验'}</span>${l.is_critical ? ' <span class="tag off">危急值</span>' : ''}</td>
-        <td style="color:${l.is_critical ? '#913949' : 'var(--his-ink)'};font-weight:${l.is_critical ? '700' : '400'}">${l.result_summary || '-'}</td>
-        <td style="color:var(--his-muted)">${l.reported_at}</td>
-      </tr>`).join('');
+      // 3. Lab orders table (searchable + filter pills)
+      renderLabTable();
 
-      // 4. Cashier tables
-      const payableRegs = (d.registrations || []).filter(r => ['WAITING', 'IN_CONSULT', 'TO_PAY'].includes(r.status));
-      document.getElementById('hisToPayTbody').innerHTML = payableRegs.length ? payableRegs.map(r => `<tr>
-        <td><code>${r.reg_no}</code></td>
-        <td><strong>${r.patient_name}</strong> (${INS_NAME[r.insurance_type] || r.insurance_type})</td>
-        <td>${r.dept_name} · ${r.doctor_name}</td>
-        <td><span class="tag warn">${(HIS_STATUS_MAP[r.status] || ['', r.status])[1]}</span></td>
-        <td>${canEdit ? `<button class="btn-sm" style="background:#31684e" onclick="hisPayInvoice('${r.reg_no}')">划价收费 &amp; 开票</button>` : '只读'}</td>
-      </tr>`).join('') : '<tr><td colspan="5" style="color:var(--his-muted)">当前无待缴费挂号单</td></tr>';
-
-      document.getElementById('hisInvTbody').innerHTML = (d.invoices || []).length ? (d.invoices || []).map(i => `<tr>
-        <td><code>${i.invoice_no}</code></td>
-        <td><code>${i.reg_no}</code> · ${i.patient_name}</td>
-        <td>${i.dept_name}</td>
-        <td><strong>¥${fmt(i.total_amount)}</strong> <span style="font-size:11px;color:var(--his-muted)">(医保¥${fmt(i.insurance_pay)} / 自费¥${fmt(i.self_pay)})</span></td>
-        <td><code>${i.ods_jzlsh || '-'}</code></td>
-        <td><span class="tag ${i.status === 'PAID' ? 'on' : 'off'}">${i.status === 'PAID' ? '已收费' : '已退费'}</span></td>
-        <td>${canEdit && i.status === 'PAID' ? `<button class="btn-sm" style="background:#913949" onclick="hisRefundInvoice('${i.invoice_no}')">退费</button>` : '-'}</td>
-      </tr>`).join('') : `<tr><td colspan="7" style="color:var(--his-muted)">${masked ? '访客权限已隐藏财务与发票明细' : '暂无发票记录'}</td></tr>`;
+      // 4. Cashier tables (searchable + sub-tab badges)
+      renderPayTables();
 
       // 5. Pharmacy, Skin Test, Return-to-Stock & Warehouse
-      document.getElementById('hisDispenseTbody').innerHTML = (d.prescriptions || []).map(p => {
-        const itemsHtml = (p.items || []).map(it => {
-          let stHtml = '';
-          if (it.skin_test_required) {
-            stHtml = ' ' + (SKIN_TAG[it.skin_test_result] || SKIN_TAG.PENDING);
-            if (canEdit && p.dispense_status === 'PENDING') {
-              stHtml += ` <button class="btn-sm" style="background:#31684e;padding:2px 6px;font-size:11px" onclick="hisSkinTest(${it.item_id},'NEGATIVE')">阴性(-)</button>`
-                + ` <button class="btn-sm" style="background:#913949;padding:2px 6px;font-size:11px" onclick="hisSkinTest(${it.item_id},'POSITIVE')">阳性(+)</button>`;
-            }
-          }
-          return `<div>${it.drug_name}×${it.quantity}${stHtml}</div>`;
-        }).join('');
-        const skinBlocked = (p.items || []).some(it => it.skin_test_required && it.skin_test_result !== 'NEGATIVE');
-        let btn = '-';
-        if (canEdit && p.pay_status === 'PAID' && p.dispense_status === 'PENDING') {
-          btn = skinBlocked
-            ? '<span class="tag off">需先核对皮试阴性</span>'
-            : `<button class="btn-sm" style="background:#31684e" onclick="hisDispense('${p.rx_no}')">核对发药</button>`;
-        } else if (canEdit && p.pay_status === 'PAID' && p.dispense_status === 'DISPENSED') {
-          btn = `<button class="btn-sm" style="background:#913949" onclick="hisReturnDrug('${p.rx_no}')">退药回库</button>`;
-        }
-        return `<tr>
-          <td><code>${p.rx_no}</code></td>
-          <td>${p.patient_name} (${p.dept_name})</td>
-          <td style="font-size:12px">${itemsHtml}</td>
-          <td><span class="tag ${p.pay_status === 'PAID' ? 'on' : (p.pay_status === 'REFUNDED' ? 'off' : 'warn')}">${p.pay_status}</span></td>
-          <td><span class="tag ${p.dispense_status === 'DISPENSED' ? 'on' : (p.dispense_status === 'RETURNED' ? 'off' : 'info')}">${p.dispense_status}</span></td>
-          <td>${btn}</td>
-        </tr>`;
-      }).join('');
-
-      document.getElementById('hisDrugTbody').innerHTML = (d.drugs || []).map(dr => `<tr>
-        <td><code>${dr.drug_code}</code> <strong>${dr.drug_name}</strong>${dr.skin_test_required ? ' <span class="tag warn">需皮试</span>' : ''}<div style="font-size:11px;color:var(--his-muted)">${dr.spec} · ${dr.category}</div></td>
-        <td>${masked ? '已脱敏' : '¥' + fmt(dr.unit_price)}</td>
-        <td><strong>${dr.warehouse_stock}</strong> ${dr.unit}</td>
-        <td style="color:${dr.op_pharmacy_stock < dr.min_stock_alert ? '#913949' : '#31684e'}"><strong>${dr.op_pharmacy_stock}</strong></td>
-        <td style="color:${dr.ip_pharmacy_stock < dr.min_stock_alert ? '#913949' : 'var(--view-accent)'}"><strong>${dr.ip_pharmacy_stock}</strong></td>
-        <td>${dr.low_stock_alert ? '<span class="tag off">低库存预警</span>' : '<span class="tag on">充足</span>'}</td>
-      </tr>`).join('');
+      renderPharmDispenseTable();
+      renderDrugStockTable();
 
       document.getElementById('hisTransferTbody').innerHTML = (d.transfers || []).length ? (d.transfers || []).map(t => `<tr>
-        <td style="color:var(--his-muted)">${t.created_at}</td>
-        <td>${t.drug_name}</td>
-        <td><span class="tag info">${TF_NAME[t.transfer_type] || t.transfer_type}</span></td>
-        <td><strong>+${t.quantity}</strong></td>
-        <td style="color:var(--his-muted)">${t.note}</td>
+        <td style="color:var(--his-muted)">${escHtml(t.created_at)}</td>
+        <td>${escHtml(t.drug_name)}</td>
+        <td><span class="tag info">${escHtml(TF_NAME[t.transfer_type] || t.transfer_type)}</span></td>
+        <td><strong>+${escHtml(t.quantity)}</strong></td>
+        <td style="color:var(--his-muted)">${escHtml(t.note)}</td>
       </tr>`).join('') : `<tr><td colspan="5" style="color:var(--his-muted)">${masked ? '访客权限不展示调拨流水' : '暂无调拨记录'}</td></tr>`;
 
       document.getElementById('hisReturnTbody').innerHTML = (d.drug_returns || []).length ? (d.drug_returns || []).map(rt => `<tr>
-        <td style="color:var(--his-muted)">${rt.created_at}</td>
-        <td><code>${rt.rx_no}</code><div style="font-size:11px;color:var(--his-muted)">${rt.invoice_no || '-'}</div></td>
-        <td>${rt.dept_name}</td>
-        <td style="color:#913949;font-weight:700">¥${fmt(rt.refund_amount)}</td>
-        <td>${rt.reason}</td>
-        <td>${rt.operator}</td>
+        <td style="color:var(--his-muted)">${escHtml(rt.created_at)}</td>
+        <td><code>${escHtml(rt.rx_no)}</code><div style="font-size:11px;color:var(--his-muted)">${escHtml(rt.invoice_no || '-')}</div></td>
+        <td>${escHtml(rt.dept_name)}</td>
+        <td style="color:#c92a2a;font-weight:700">¥${fmt(rt.refund_amount)}</td>
+        <td>${escHtml(rt.reason)}</td>
+        <td>${escHtml(rt.operator)}</td>
       </tr>`).join('') : `<tr><td colspan="6" style="color:var(--his-muted)">${masked ? '访客权限已隐藏退药与冲正流水' : '暂无退药回库记录'}</td></tr>`;
 
-      // 6. Ward beds, Nurse Orders, Vitals, Admissions & Transfers
+      // 6. Ward beds, Master-Detail patient rail/orders/vitals, Admissions & Transfers
       renderBedGrid();
-      renderVitalsChart();
-
-      document.getElementById('hisWardOrdersTbody').innerHTML = (d.ward_orders || []).length ? (d.ward_orders || []).map(o => {
-        const opBtn = canEdit && o.status === 'PENDING'
-          ? `<button class="btn-sm" style="background:#31684e" onclick="hisExecuteWardOrder('${o.order_id}')">护士执行记账</button>`
-          : (o.nurse_operator ? `<span style="font-size:11px;color:var(--his-muted)">${o.nurse_operator} ${o.executed_at}</span>` : '-');
-        return `<tr>
-          <td><code>${o.adm_no}</code><div style="font-size:11px;color:var(--his-muted)">${o.patient_name} · ${o.dept_name}</div></td>
-          <td><span class="tag info">${o.order_type}</span> <strong>${o.item_name}</strong>×${o.quantity}<div style="font-size:11px;color:var(--his-muted)">${o.dosage}</div></td>
-          <td>${masked ? '已脱敏' : '¥' + fmt(o.fee)}</td>
-          <td><span class="tag ${o.status === 'EXECUTED' ? 'on' : 'warn'}">${o.status === 'EXECUTED' ? '已执行' : '待执行'}</span></td>
-          <td>${opBtn}</td>
-        </tr>`;
-      }).join('') : '<tr><td colspan="5" style="color:var(--his-muted)">暂无住院医嘱</td></tr>';
-
-      document.getElementById('hisAdmTbody').innerHTML = (d.admissions || []).map(a => {
-        const ops = canEdit && a.status === 'ADMITTED'
-          ? `<button class="btn-sm" onclick="hisAddDeposit('${a.adm_no}')">+押金</button>
-             <button class="btn-sm" style="background:#51466b" onclick="prefillBedTransfer('${a.adm_no}')">转床/科</button>
-             <button class="btn-sm" onclick="hisIpDrug('${a.adm_no}')">住院发药</button>
-             <button class="btn-sm" style="background:#31684e" onclick="hisDischarge('${a.adm_no}')">出院结算</button>`
-          : (a.ods_zylsh ? `<code>${a.ods_zylsh}</code>` : '-');
-        return `<tr>
-          <td><code>${a.adm_no}</code><div style="font-size:11px;color:var(--view-accent)">床位 ${a.bed_no}</div></td>
-          <td><strong>${a.patient_name}</strong><div style="font-size:11px;color:var(--his-muted)">${a.dept_name} · ${a.doctor_name}</div></td>
-          <td>${a.diagnosis}<div style="font-size:11px;color:var(--his-muted)">入:${a.admit_date} / 出:${a.discharge_date}</div></td>
-          <td>${masked ? '已脱敏' : `押¥${fmt(a.deposit_total)} / 费¥${fmt(a.incurred_fee)}`}</td>
-          <td>${masked ? '已脱敏' : `医¥${fmt(a.insurance_pay)} / 自¥${fmt(a.self_pay)}`}</td>
-          <td><span class="tag ${a.status === 'ADMITTED' ? 'warn' : 'on'}">${a.status === 'ADMITTED' ? '在院' : '已出院'}</span></td>
-          <td style="display:flex;gap:4px;flex-wrap:wrap">${ops}</td>
-        </tr>`;
-      }).join('');
+      renderWardPatientRail();
+      renderWardPatientDetail();
+      renderAdmTable();
 
       document.getElementById('hisDepLogTbody').innerHTML = (d.deposit_logs || []).length ? (d.deposit_logs || []).map(l => `<tr>
-        <td style="color:var(--his-muted)">${l.created_at}</td>
-        <td><code>${l.adm_no}</code></td>
-        <td><span class="tag info">${DEP_NAME[l.log_type] || l.log_type}</span></td>
+        <td style="color:var(--his-muted)">${escHtml(l.created_at)}</td>
+        <td><code>${escHtml(l.adm_no)}</code></td>
+        <td><span class="tag info">${escHtml(DEP_NAME[l.log_type] || l.log_type)}</span></td>
         <td><strong>¥${fmt(l.amount)}</strong></td>
-        <td style="color:var(--his-muted)">${l.note}</td>
+        <td style="color:var(--his-muted)">${escHtml(l.note)}</td>
       </tr>`).join('') : `<tr><td colspan="5" style="color:var(--his-muted)">${masked ? '访客权限已隐藏押金与结算流水' : '暂无流水'}</td></tr>`;
 
       document.getElementById('hisBedTransferTbody').innerHTML = (d.bed_transfers || []).length ? (d.bed_transfers || []).map(bt => `<tr>
-        <td style="color:var(--his-muted)">${bt.created_at}</td>
-        <td><code>${bt.adm_no}</code> · ${bt.patient_name}</td>
-        <td><strong>${bt.from_bed_no}</strong> → <strong style="color:var(--view-accent)">${bt.to_bed_no}</strong></td>
-        <td style="color:var(--his-muted)">${bt.reason}</td>
+        <td style="color:var(--his-muted)">${escHtml(bt.created_at)}</td>
+        <td><code>${escHtml(bt.adm_no)}</code> · ${escHtml(bt.patient_name)}</td>
+        <td><strong>${escHtml(bt.from_bed_no)}</strong> → <strong style="color:var(--view-accent)">${escHtml(bt.to_bed_no)}</strong></td>
+        <td style="color:var(--his-muted)">${escHtml(bt.reason)}</td>
       </tr>`).join('') : '<tr><td colspan="4" style="color:var(--his-muted)">暂无转床/转科记录</td></tr>';
 
       document.querySelector('.his-work').classList.remove('hidden');
@@ -3777,26 +4806,72 @@
 
     function jumpToDoc(regNo) {
       switchHisTab('doc');
-      document.getElementById('docRegSel').value = regNo;
-      renderDocContext();
+      switchHisSubTab('doc', 'workbench');
+      selectDocPatient(regNo);
     }
 
-    function renderDocContext() {
+    function renderDocContext(syncInputs = true) {
       if (!hisCache) return;
+      const canEdit = !!hisCache.can_edit;
+      const masked = !!hisCache.masked;
       const regNo = document.getElementById('docRegSel').value;
       const r = (hisCache.registrations || []).find(x => x.reg_no === regNo);
-      if (!r) return;
-      document.getElementById('docChief').value = r.chief_complaint || '';
-      document.getElementById('docDiag').value = r.diagnosis || '';
-      document.getElementById('docNeedAdm').checked = r.need_admission === 1;
+      const banner = document.getElementById('docPatientBanner');
+      const rxBody = document.getElementById('docCurrentRxTbody');
+      if (!r) {
+        if (banner) banner.innerHTML = '<div style="font-size:13px;color:var(--his-muted)">请从左侧候诊列表选择一位患者开始接诊或开方。</div>';
+        if (rxBody) rxBody.innerHTML = '<tr><td colspan="4" style="color:var(--his-muted);text-align:center">未选择患者</td></tr>';
+        return;
+      }
+      if (banner) {
+        const [cls, txt] = HIS_STATUS_MAP[r.status] || ['info', r.status];
+        const payQuick = canEdit && r.status === 'TO_PAY'
+          ? `<button class="btn-sm" style="background:#0ca678" onclick="switchHisTab('pay');switchHisSubTab('pay','queue')">前往收费处 →</button>`
+          : '';
+        banner.innerHTML = `
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <strong style="font-size:16px">${escHtml(r.patient_name)}</strong>
+              <span style="font-size:12px;color:var(--his-muted)">${escHtml(r.gender)} / ${escHtml(r.age)}岁 · ${escHtml(INS_NAME[r.insurance_type] || r.insurance_type)}</span>
+              <span class="tag ${cls}">${escHtml(txt)}</span>
+              ${r.need_admission === 1 ? '<span class="tag warn">已开住院证</span>' : ''}
+            </div>
+            <div style="font-size:12px;color:var(--his-muted);margin-top:4px">
+              挂号单 <code>${escHtml(r.reg_no)}</code> · ${escHtml(r.dept_name)} / ${escHtml(r.doctor_name)} · 主诉：${escHtml(r.chief_complaint || '未录入')}${r.diagnosis ? ' · 诊断：' + escHtml(r.diagnosis) : ''}
+            </div>
+          </div>
+          ${payQuick}
+        `;
+      }
+      if (syncInputs) {
+        document.getElementById('docChief').value = r.chief_complaint || '';
+        document.getElementById('docDiag').value = r.diagnosis || '';
+        document.getElementById('docNeedAdm').checked = r.need_admission === 1;
+      }
       const labs = (hisCache.lab_orders || []).filter(l => l.reg_no === regNo);
       document.getElementById('docLabFeedback').innerHTML = labs.length
         ? '🧪 该患者化验联动：' + labs.map(l =>
             l.lab_status === 'COMPLETED'
-              ? `<span class="tag ${l.is_critical ? 'off' : 'on'}">${l.item_name}: ${l.result_summary}</span>`
-              : `<span class="tag warn">${l.item_name}: 检验科化验中...</span>`
+              ? `<span class="tag ${l.is_critical ? 'off' : 'on'}">${escHtml(l.item_name)}: ${escHtml(l.result_summary)}</span>`
+              : `<span class="tag warn">${escHtml(l.item_name)}: 检验科化验中...</span>`
           ).join(' ')
         : '🧪 该患者当前暂无检验记录，可直接下达检验申请或开具电子处方。';
+
+      if (rxBody) {
+        const ptRxs = (hisCache.prescriptions || []).filter(p => p.reg_no === regNo);
+        rxBody.innerHTML = ptRxs.length ? ptRxs.map(p => {
+          const itemStr = (p.items || []).map(it => {
+            const st = it.skin_test_required ? ' ' + (SKIN_TAG[it.skin_test_result] || SKIN_TAG.PENDING) : '';
+            return `${escHtml(it.drug_name)}×${escHtml(it.quantity)} (${escHtml(it.dosage)})${st}`;
+          }).join('<br>');
+          return `<tr>
+            <td><code>${escHtml(p.rx_no)}</code></td>
+            <td style="font-size:12px">${itemStr || '-'}</td>
+            <td>${masked ? '已脱敏' : '¥' + fmt(p.total_amount)}</td>
+            <td><span class="tag ${p.pay_status === 'PAID' ? 'on' : (p.pay_status === 'REFUNDED' ? 'off' : 'warn')}">${escHtml(p.pay_status)}</span> <span class="tag ${p.dispense_status === 'DISPENSED' ? 'on' : (p.dispense_status === 'RETURNED' ? 'off' : 'info')}">${escHtml(p.dispense_status)}</span></td>
+          </tr>`;
+        }).join('') : '<tr><td colspan="4" style="color:var(--his-muted);text-align:center">该患者暂未开具电子处方</td></tr>';
+      }
     }
 
     function applyIcdDiag() {
@@ -3867,8 +4942,7 @@
 
     function prefillBedTransfer(admNo) {
       document.getElementById('btAdmSel').value = admNo;
-      const bar = document.getElementById('hisBedTransferAdminBar');
-      if (bar) bar.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      openHisDrawer('hisTransferDrawer');
     }
 
     async function hisTransferBed() {
@@ -3885,6 +4959,7 @@
       if (!data) return;
       setHisMsg(`✅ 住院号 ${admNo} 已完成转床/转科至 ${toDept} · ${toBed}，原床位已释放`);
       document.getElementById('btReason').value = '';
+      closeHisDrawers();
       loadHis();
     }
 
@@ -3944,18 +5019,23 @@
     }
 
     async function hisCreatePatient() {
+      const ptName = document.getElementById('ptName').value.trim();
       const data = await hisPost('/api/his/patients', {
-        patient_name: document.getElementById('ptName').value,
+        patient_name: ptName,
         gender: document.getElementById('ptGender').value,
         age: document.getElementById('ptAge').value,
         phone: document.getElementById('ptPhone').value,
         insurance_type: document.getElementById('ptIns').value,
       });
       if (!data) return;
-      setHisMsg('✅ 已建档患者：' + data.hzbh);
       document.getElementById('ptName').value = '';
       document.getElementById('ptPhone').value = '';
-      loadHis();
+      await loadHis();
+      const regSel = document.getElementById('regPtSel');
+      const admSel = document.getElementById('admPtSel');
+      if (regSel && Array.from(regSel.options).some(o => o.value === data.hzbh)) regSel.value = data.hzbh;
+      if (admSel && Array.from(admSel.options).some(o => o.value === data.hzbh)) admSel.value = data.hzbh;
+      setHisMsg(`✅ 已建档【${ptName || data.hzbh}】(${data.hzbh})，已自动带入下方「2. 门诊挂号登记」，直接点下方挂号即可！`);
     }
 
     async function hisCreateReg() {
@@ -3967,9 +5047,16 @@
         chief_complaint: document.getElementById('regChief').value,
       });
       if (!data) return;
-      setHisMsg('✅ 门诊挂号成功：' + data.reg_no + '（已进入候诊队列）');
       document.getElementById('regChief').value = '';
-      loadHis();
+      document.getElementById('regSearch').value = '';
+      hisFilters.reg = 'ALL';
+      document.querySelectorAll('[data-reg-filter]').forEach(el => el.classList.toggle('active', el.dataset.regFilter === 'ALL'));
+      switchHisSubTab('reg', 'queue');
+      closeHisDrawers();
+      setHisMsg('✅ 门诊挂号成功：' + data.reg_no + '（已置顶进入候诊队列）');
+      await loadHis();
+      const sc = document.getElementById('regQueueScroll');
+      if (sc) sc.scrollTop = 0;
     }
 
     async function hisSaveConsult() {
@@ -4074,6 +5161,7 @@
       if (!data) return;
       setHisMsg('✅ 药库库存操作完成');
       document.getElementById('tfNote').value = '';
+      closeHisDrawers();
       loadHis();
     }
 
@@ -4104,6 +5192,7 @@
       });
       if (!data) return;
       setHisMsg('✅ 办理入院成功：' + data.adm_no + '（已分配床位 ' + bedNo + '）');
+      closeHisDrawers();
       loadHis();
     }
 
