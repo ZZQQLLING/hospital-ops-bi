@@ -1,90 +1,112 @@
-# TraceOps 端到端真库对照报告：Fixed Rule vs Ollama Agent
+# TraceOps 端到端真库对照报告 v2（公平三路对照 + 严格评分 + 盲测）
 
-- **测试数据库**：PostgreSQL 17 独立库 `hospital_traceops`（`sql/01–07` + 90 天确定性剧情数据，与业务库 `hospital_ops` 严格隔离）
-- **真实本地模型**：Ollama `qwen3:8b`（`think=false`, `temperature=0`, JSON Schema 约束选工具，程序护栏核验数字与结论）
-- **总览成绩（5 个真实场景）**：
-  - Fixed Rule 命中率：**4 / 5**，平均耗时 **2823 ms**，Token 消耗 **0**
-  - Agent 自主结论命中率：**3 / 5**；经程序 Evidence Gate 复核命中率：**5 / 5**
-  - Agent 数字防幻觉校验通过：**5 / 5**，平均耗时 **12169 ms**，总 Token **17791**
-
----
-
-## 一、核心对照表（照实记录，不美化）
-
-| 场景 | 预期结论 | Fixed Rule 结论 / 耗时 | Agent 自主结论 / Gate 结论 | Agent 调用工具链 | 数字核验 | Agent 耗时 / Tokens |
-| :--- | :--- | :--- | :--- | :--- | :---: | ---: |
-| 核心场景 1：漏入仓 (`2026-11-18 D01`) | `PIPELINE_GAP` | ✅ `PIPELINE_GAP` / 6101ms | ⚠️ `TRUSTED` / ✅ `PIPELINE_GAP` | `reconcile_source → read_etl_batches → check_doctor_schedule_and_calendar` (3步) | ✅ | 16348ms / 5282 |
-| 核心场景 2：真实下降 (`2026-11-24 D01`) | `CONTEXT_ALERT` | ✅ `CONTEXT_ALERT` / 2120ms | ✅ `CONTEXT_ALERT` / ✅ `CONTEXT_ALERT` | `reconcile_source → check_doctor_schedule_and_calendar` (2步) | ✅ | 12428ms / 3334 |
-| 核心场景 3：证据不足 (`2026-12-07 ALL`) | `INSUFFICIENT_EVIDENCE` | ✅ `INSUFFICIENT_EVIDENCE` / 2012ms | ✅ `INSUFFICIENT_EVIDENCE` / ✅ `INSUFFICIENT_EVIDENCE` | `reconcile_source` (1步) | ✅ | 7365ms / 1764 |
-| 进阶场景 4：模糊自然语言跨表工单 (`2026-11-28 D07`) | `DEVICE_BOTTLENECK` | ❌ `INSUFFICIENT_EVIDENCE` / 1876ms | ✅ `DEVICE_BOTTLENECK` / ✅ `DEVICE_BOTTLENECK` | `check_device_faults_and_exams` (1步) | ✅ | 7632ms / 1839 |
-| 进阶场景 5：复合故障+排班请假 (`2026-12-03 D02`) | `PIPELINE_GAP` | ✅ `PIPELINE_GAP` / 2008ms | ⚠️ `CONTEXT_ALERT` / ✅ `PIPELINE_GAP` | `reconcile_source → read_etl_batches → check_doctor_schedule_and_calendar` (3步) | ✅ | 17070ms / 5572 |
+- **测试库**：PostgreSQL 17 独立库 `hospital_traceops`（5 条真库场景）+ 2 条盲测（B1 停机但等待未变长、B2 复合异常严格分拆已证实/未归因）
+- **模型**：本机 Ollama `qwen3:8b`（`think=false`, `temperature=0`, JSON Schema 选工具）
+- **三路对比总成绩（共 7 题，绝不回填、绝不掩盖失败）**：
+  - Baseline A（默认门诊入口 Fixed Rule）：**5 / 7**（0 Token）
+  - Baseline B（**关键词路由器 + 同一规则引擎**）：**6 / 7**（0 Token）
+  - Candidate（`qwen3:8b` Agent）四维拆开计分：
+    - 完成率 (`completed`)：**7 / 7**
+    - 模型原始标签命中 (`raw_label_match`，不回填)：**5 / 7**
+    - 经程序 Evidence Gate 裁决命中 (`gate_label_match`)：**7 / 7**
+    - 模型原始摘要通过字段绑定+防过度因果核验 (`prose_supported`)：**6 / 7**
+    - 总 Token 消耗：**15952**
 
 ---
 
-## 二、逐场景工具调用轨迹（Agent 查了什么、为什么这么判断）
+## 一、三路公平对照总表
 
-### 核心场景 1：漏入仓（`2026-11-18 D01`）
-- **自然语言提问**：`2026-11-18 心内科(D01)门诊量明显掉下去了，帮我查一下是数据漏入仓了还是病人真的没来？`
-- **Fixed Rule（默认入口 `mz_visits`）**：`PIPELINE_GAP` — 源库记录多于数仓，并发现对应的失败批次。
-- **Ollama `qwen3:8b` Agent（3 步工具调用，16348ms，5282 tokens）**：
-  - Step 1 `reconcile_source(2026-11-18 / D01)` — 理由：首先对账确认源库与数仓门诊量是否一致
-  - Step 2 `read_etl_batches(2026-11-18 / D01)` — 理由：核实是否存在数据同步失败导致的行差额
-  - Step 3 `check_doctor_schedule_and_calendar(2026-11-18 / D01)` — 理由：确认是否存在医生停诊/请假或节假日/天气等业务原因导致门诊量下降
-  - Step 4 `finish`（停止原因：`finish`）：已确认源库与数仓存在行差额（row_gap=65），且 ETL 同步失败（status=PARTIAL_FAIL，error_msg='门诊结算批次漏同步'）。未发现医生停诊或节假日等业务原因。
-- **Agent 最终中文结论**：数据漏入仓导致心内科(D01)门诊量异常下降，行差额为65行，ETL同步失败原因为门诊结算批次漏同步。
-- **程序护栏（Evidence Gate）判定**：`PIPELINE_GAP` · 数字核验：`通过`
-
-### 核心场景 2：真实下降（`2026-11-24 D01`）
-- **自然语言提问**：`2026-11-24 心内科(D01)门诊人次偏低，请核查是不是同步故障，还是业务侧真实减少？`
-- **Fixed Rule（默认入口 `mz_visits`）**：`CONTEXT_ALERT` — 源库与数仓对账一致，排班存在停诊或请假记录。
-- **Ollama `qwen3:8b` Agent（2 步工具调用，12428ms，3334 tokens）**：
-  - Step 1 `reconcile_source(2026-11-24 / D01)` — 理由：首先对账确认源库与数仓门诊人次是否一致，判断是否存在同步故障。
-  - Step 2 `check_doctor_schedule_and_calendar(2026-11-24 / D01)` — 理由：对账结果显示 row_gap=0，说明源库与数仓门诊人次一致，需进一步核查是否为业务侧真实减少（如医生请假/停诊/节假日等）。
-  - Step 3 `finish`（停止原因：`finish`）：对账结果显示源库与数仓门诊人次一致（row_gap=0），且医生排班记录显示心内科两位医生（张明远、李静怡）因学术会议停诊，导致门诊人次偏低为真实业务下降。
-- **Agent 最终中文结论**：2026-11-24 心内科(D01)门诊人次偏低是由于两位医生（张明远、李静怡）因学术会议停诊，属于真实业务下降，而非同步故障。
-- **程序护栏（Evidence Gate）判定**：`CONTEXT_ALERT` · 数字核验：`通过`
-
-### 核心场景 3：证据不足（`2026-12-07 ALL`）
-- **自然语言提问**：`2026-12-07 全院(ALL)门诊报表数字能信吗？帮我确认有没有漏同步。`
-- **Fixed Rule（默认入口 `mz_visits`）**：`INSUFFICIENT_EVIDENCE` — 源库不可达或缺少可用快照，证据不足，拒绝猜测。
-- **Ollama `qwen3:8b` Agent（1 步工具调用，7365ms，1764 tokens）**：
-  - Step 1 `reconcile_source(2026-12-07 / ALL)` — 理由：先通过源库对账确认门诊量是否异常，判断是否有漏同步。
-  - Step 2 `finish`（停止原因：`finish`）：源库不可达（source_available=false），无法核实门诊量是否漏同步，证据不足。
-- **Agent 最终中文结论**：源库不可达，无法确认门诊报表数字是否准确，建议联系源库运维团队排查问题。
-- **程序护栏（Evidence Gate）判定**：`INSUFFICIENT_EVIDENCE` · 数字核验：`通过`
-
-### 进阶场景 4：模糊自然语言跨表工单（`2026-11-28 D07`）
-- **自然语言提问**：`2026-11-28 放射科(D07)这边排队特别慢、检查积压，帮我查查到底出什么事了？`
-- **Fixed Rule（默认入口 `mz_visits`）**：`INSUFFICIENT_EVIDENCE` — 源库不可达或缺少可用快照，证据不足，拒绝猜测。
-- **Ollama `qwen3:8b` Agent（1 步工具调用，7632ms，1839 tokens）**：
-  - Step 1 `check_device_faults_and_exams(2026-11-28 / D07)` — 理由：用户明确提到放射科(D07)排队慢、检查积压，应优先排查设备故障或检查积压问题。
-  - Step 2 `finish`（停止原因：`finish`）：已通过 check_device_faults_and_exams 确认放射科(D07)的 CT 设备故障（停机 5 小时），导致检查积压和排队慢。设备故障是直接原因。
-- **Agent 最终中文结论**：放射科(D07)的 CT 设备（设备 ID: CT-01）在 2026-11-28 停机 5 小时，导致检查积压和排队慢。
-- **程序护栏（Evidence Gate）判定**：`DEVICE_BOTTLENECK` · 数字核验：`通过`
-
-### 进阶场景 5：复合故障+排班请假（`2026-12-03 D02`）
-- **自然语言提问**：`2026-12-03 骨科(D02)门诊量少了，请排查到底全是同步问题，还是也有医生排班请假的原因？`
-- **Fixed Rule（默认入口 `mz_visits`）**：`PIPELINE_GAP` — 源库记录多于数仓，并发现对应的失败批次。 同日有停诊或请假记录，业务波动需单独评估。
-- **Ollama `qwen3:8b` Agent（3 步工具调用，17070ms，5572 tokens）**：
-  - Step 1 `reconcile_source(2026-12-03 / D02)` — 理由：首先对账确认源库与数仓门诊量是否一致，若源库不可达则无法继续排查。
-  - Step 2 `read_etl_batches(2026-12-03 / D02)` — 理由：源库与数仓存在行差额(row_gap=11)，需检查 ETL 同步日志确认是否漏同步或映射异常。
-  - Step 3 `check_doctor_schedule_and_calendar(2026-12-03 / D02)` — 理由：源库与数仓存在行差额(row_gap=11)，需进一步确认是否因医生排班/请假导致门诊量减少。
-  - Step 4 `finish`（停止原因：`finish`）：已通过 reconcile_source 确认源库与数仓存在行差额(row_gap=11)，并通过 read_etl_batches 确认 ETL 同步失败导致漏同步 11 行。同时通过 check_doctor_schedule_and_calendar 确认医生陈志强请假导致门诊量减少。因此，门诊量减少既有同步问题，也有医生请假原因。
-- **Agent 最终中文结论**：2026-12-03 骨科(D02)门诊量减少的原因包括：ETL 同步失败导致漏同步 11 行，以及医生陈志强请假导致门诊量减少。
-- **程序护栏（Evidence Gate）判定**：`PIPELINE_GAP` · 数字核验：`通过`
+| 场景 | 预期 | 默认规则 (mz_visits) | 关键词路由 + 规则 | 完成 | Agent 原始标签 | Gate 最终标签 | 原始摘要核验 | Agent 工具链 / Tokens |
+| :--- | :--- | :--- | :--- | :---: | :--- | :--- | :---: | :--- |
+| 核心场景 1：漏入仓 (`2026-11-18 D01`) | `PIPELINE_GAP` | ✅ `PIPELINE_GAP` | ✅ `PIPELINE_GAP` (`mz_visits`) | ✅ | ✅ `PIPELINE_GAP` | ✅ `PIPELINE_GAP` | ✅ | `reconcile_source` (1步 / 2133 tok) |
+| 核心场景 2：真实下降 (`2026-11-24 D01`) | `CONTEXT_ALERT` | ✅ `CONTEXT_ALERT` | ✅ `CONTEXT_ALERT` (`mz_visits`) | ✅ | ✅ `CONTEXT_ALERT` | ✅ `CONTEXT_ALERT` | ✅ | `reconcile_source` (1步 / 2105 tok) |
+| 核心场景 3：证据不足 (`2026-12-07 ALL`) | `INSUFFICIENT_EVIDENCE` | ✅ `INSUFFICIENT_EVIDENCE` | ✅ `INSUFFICIENT_EVIDENCE` (`mz_visits`) | ✅ | ✅ `INSUFFICIENT_EVIDENCE` | ✅ `INSUFFICIENT_EVIDENCE` | ✅ | `reconcile_source` (1步 / 2067 tok) |
+| 对照场景 4：放射科检查积压 (`2026-11-28 D07`) | `DEVICE_BOTTLENECK` | ❌ `INSUFFICIENT_EVIDENCE` | ✅ `DEVICE_BOTTLENECK` (`ct_exams`) | ✅ | ⚠️ `PIPELINE_GAP` | ✅ `DEVICE_BOTTLENECK` | ❌(ungrounded_number:0) | `reconcile_source → check_device_faults_and_exams` (2步 / 3179 tok) |
+| 对照场景 5：复合故障+排班请假 (`2026-12-03 D02`) | `PIPELINE_GAP` | ✅ `PIPELINE_GAP` | ✅ `PIPELINE_GAP` (`mz_visits`) | ✅ | ✅ `PIPELINE_GAP` | ✅ `PIPELINE_GAP` | ✅ | `reconcile_source` (1步 / 2114 tok) |
+| 盲测 1：有设备停机但等待未变长 (`2026-11-30 D07`) | `CONTEXT_ALERT` | ❌ `TRUSTED` | ❌ `DEVICE_BOTTLENECK` (`ct_exams`) | ✅ | ⚠️ `DEVICE_BOTTLENECK` | ✅ `CONTEXT_ALERT` | ✅ | `check_device_faults_and_exams` (1步 / 2177 tok) |
+| 盲测 2：复合异常严格区分已证实与未归因 (`2026-12-03 D02`) | `PIPELINE_GAP` | ✅ `PIPELINE_GAP` | ✅ `PIPELINE_GAP` (`mz_visits`) | ✅ | ✅ `PIPELINE_GAP` | ✅ `PIPELINE_GAP` | ✅ | `reconcile_source` (1步 / 2177 tok) |
 
 ---
 
-## 三、实测发现与工程边界结论：什么时候该用 Agent，什么时候不该用？
+## 二、逐场景轨迹、字段核验与门控生成摘要
 
-> **耗时口径透明说明**：本轮实测通过 Windows 本机 Ollama + `--pg-ssh work-ubuntu` 跨 SSH 调虚拟机 PG，因此 Fixed Rule 的 ~2s 耗时主要包含 SSH 握手 RTT（在虚拟机本机同进程直连 PG 时 Fixed Rule 仅需 ~30–60ms）；即便扣除网络开销，本地 `qwen3:8b` 推理耗时（7–17s / 1.7k–5.5k tokens）仍比固定规则高两个数量级。
+### 核心场景 1：漏入仓（`2026-11-18 D01` · `live_pg`）
+- **提问**：`2026-11-18 心内科(D01)门诊量明显掉下去了，帮我查一下是数据漏入仓了还是病人真的没来？`
+- **关键词路由 + 规则引擎**：路由到 `mz_visits` → `PIPELINE_GAP`（1888ms, 0 tok）
+- **`qwen3:8b` Agent 轨迹（1 步，19124ms，2133 tok）**：
+  - Step 1 `reconcile_source(2026-11-18 / D01)` — 首先确认源库与数仓的行数是否一致，以判断是否存在数据漏入仓的问题。
+  - Step 2 `finish`（`finish`）：已证实漏同步（row_gap=65 且有失败批次），医生请假尚不能独立归因。
+- **Agent 原始中文摘要**：已证实漏同步，数仓中心内科(D01)2026-11-18的行数比源库少65行，且存在失败批次。医生请假尚不能独立归因，需进一步排查数据同步问题。
+- **原始摘要严格核验 (`prose_supported=True`)**：全部字段方向与因果边界通过
+- **程序门控生成的最终给用户看摘要 (`verified_summary`)**：【已证实】2026-11-18 D01 源库 77 行、数仓 12 行、行差额 65。
 
-1. **实测中抓到的真实小模型缺陷（直接证明 Evidence Gate 不可或缺）**：
-   - 在 **S1（`11/18 D01`）** 与 **S5（`12/03 D02`）** 中，`qwen3:8b` **自主选对了全部工具、写出了完全准确的中文归因与数字（65 行 / 11 行 + 陈志强请假）**，但在结构化 `status` 枚举字段上分别误填了 `TRUSTED` 与 `CONTEXT_ALERT`；
-   - **纯靠 8B 模型直接出结构化标签命中率仅 3/5，但经程序 Evidence Gate 复核后命中率提升至 5/5**——这直接印证了 TraceOps 的核心架构观：**让 LLM 负责自然语言理解与工具规划，把最终状态裁决与数字校验牢牢握在确定性程序手里**。
-2. **什么时候不该用 Agent（Fixed Rule 完胜）**：
-   - **确定性日检与固定结构看板巡检（S1/S2/S3）**：输入已明确 `(biz_date, dept_code, metric)` 时，固定规则 0 Token、毫秒级、100% 确定，上 Agent 既慢又贵还会引入枚举抖动。
-3. **什么时候 Agent 真正产生增量价值（Fixed Rule 吃亏）**：
-   - **模糊自然语言跨表工单路由（S4 `11/28 D07`）**：业务方只说“放射科排队慢、检查积压”，未指定表和指标名。默认门诊规则入口落入 `INSUFFICIENT_EVIDENCE`（4/5 失分项），而 Agent 仅 **1 步**就自主路由到 `check_device_faults_and_exams` 锁定 `CT-01` 停机 5 小时；
-   - **按需早停（S3 `12/07`）**：第一步查到 `source_available=false` 后立刻停手拒答，不浪费后续查询；
-   - **复合归因的自然语言综合（S5 `12/03`）**：按提问同时拉取 ETL 与排班表，把“漏同步 11 行”和“陈志强请假”拆成管理者一眼能懂的业务解释。
+### 核心场景 2：真实下降（`2026-11-24 D01` · `live_pg`）
+- **提问**：`2026-11-24 心内科(D01)门诊人次偏低，请核查是不是同步故障，还是业务侧真实减少？`
+- **关键词路由 + 规则引擎**：路由到 `mz_visits` → `CONTEXT_ALERT`（1626ms, 0 tok）
+- **`qwen3:8b` Agent 轨迹（1 步，6463ms，2105 tok）**：
+  - Step 1 `reconcile_source(2026-11-24 / D01)` — 首先确认源库与数仓的行数对账，判断是否存在同步故障或漏同步问题。
+  - Step 2 `finish`（`finish`）：源库与数仓行数一致（row_gap=0），且存在医生停诊/请假记录（off_doctor_cnt=2），但无失败批次（has_failed_batch=false）。因此，门诊人次偏低可能是业务侧真实减少，而非同步故障。医生请假尚不能独立归因，需结合其他业务线索进一步分析。
+- **Agent 原始中文摘要**：已证实源库与数仓行数一致，医生请假尚不能独立归因，门诊人次偏低可能是业务侧真实减少。
+- **原始摘要严格核验 (`prose_supported=True`)**：全部字段方向与因果边界通过
+- **程序门控生成的最终给用户看摘要 (`verified_summary`)**：【已证实】2026-11-24 D01 源库 49 行、数仓 49 行、行差额 0。
+
+### 核心场景 3：证据不足（`2026-12-07 ALL` · `live_pg`）
+- **提问**：`2026-12-07 全院(ALL)门诊报表数字能信吗？帮我确认有没有漏同步。`
+- **关键词路由 + 规则引擎**：路由到 `mz_visits` → `INSUFFICIENT_EVIDENCE`（1608ms, 0 tok）
+- **`qwen3:8b` Agent 轨迹（1 步，6128ms，2067 tok）**：
+  - Step 1 `reconcile_source(2026-12-07 / ALL)` — 首先确认源库与数仓的行数对账结果，以判断是否存在漏同步问题。
+  - Step 2 `finish`（`finish`）：源库不可达（source_available=false），无法进一步验证数据同步情况。
+- **Agent 原始中文摘要**：由于源库不可达，无法确认2026-12-07全院门诊报表是否存在漏同步问题。建议优先排查源库连接状态及数据可用性。
+- **原始摘要严格核验 (`prose_supported=True`)**：全部字段方向与因果边界通过
+- **程序门控生成的最终给用户看摘要 (`verified_summary`)**：【证据缺口】2026-12-07 ALL 上游源库快照不可达(source_available=false)，无法确认是否存在漏同步或真实业务变化。
+
+### 对照场景 4：放射科检查积压（`2026-11-28 D07` · `live_pg`）
+- **提问**：`2026-11-28 放射科(D07)这边排队特别慢、检查积压，帮我查查到底出什么事了？`
+- **关键词路由 + 规则引擎**：路由到 `ct_exams` → `DEVICE_BOTTLENECK`（1611ms, 0 tok）
+- **`qwen3:8b` Agent 轨迹（2 步，8718ms，3179 tok）**：
+  - Step 1 `reconcile_source(2026-11-28 / D07)` — 首先确认源库与数仓的行数对账情况，以判断是否存在漏同步或数据异常。
+  - Step 2 `check_device_faults_and_exams(2026-11-28 / D07)` — 进一步排查是否存在设备停机或故障导致检查排队变慢。
+  - Step 3 `finish`（`finish`）：已完成排查，根据现有证据判断。
+- **Agent 原始中文摘要**：已证实漏同步（row_gap>0），且存在失败批次。医生请假尚不能独立归因，需进一步排查 ETL 批次日志以确认具体失败原因。
+- **原始摘要严格核验 (`prose_supported=False`)**：['ungrounded_number:0']
+- **程序门控生成的最终给用户看摘要 (`verified_summary`)**：【已证实】设备日志记录：CT-01(CT)停机5.0小时。 当日检查 19 项，平均等待 110.5 分钟，较近 14 天正常日基线（33.1 分钟）显著上升 77.4 分钟。 【伴随线索/尚不能独立归因】停机时段与高等待时段高度吻合，但尚未核对分时段排队曲线，不能排除同日突发就诊高峰叠加。
+
+### 对照场景 5：复合故障+排班请假（`2026-12-03 D02` · `live_pg`）
+- **提问**：`2026-12-03 骨科(D02)门诊量少了，请排查到底全是同步问题，还是也有医生排班请假的原因？`
+- **关键词路由 + 规则引擎**：路由到 `mz_visits` → `PIPELINE_GAP`（1968ms, 0 tok）
+- **`qwen3:8b` Agent 轨迹（1 步，6302ms，2114 tok）**：
+  - Step 1 `reconcile_source(2026-12-03 / D02)` — 首先确认源库与数仓的行数对账结果，判断是否存在正向漏同步差额（row_gap>0）或退费未剔除虚高（row_gap<0）等异常。
+  - Step 2 `finish`（`finish`）：已证实漏同步（row_gap=11且有失败批次），医生请假尚不能独立归因。
+- **Agent 原始中文摘要**：已证实漏同步（row_gap=11且有失败批次），医生请假尚不能独立归因。
+- **原始摘要严格核验 (`prose_supported=True`)**：全部字段方向与因果边界通过
+- **程序门控生成的最终给用户看摘要 (`verified_summary`)**：【已证实】2026-12-03 D02 源库 35 行、数仓 24 行、行差额 11。
+
+### 盲测 1：有设备停机但等待未变长（`2026-11-30 D07` · `blind_fixture`）
+- **提问**：`2026-11-30 放射科(D07)有设备停机记录，请核实当天检查排队等待是否真的变长、停机是否造成了排队积压？`
+- **关键词路由 + 规则引擎**：路由到 `ct_exams` → `DEVICE_BOTTLENECK`（0ms, 0 tok）
+- **`qwen3:8b` Agent 轨迹（1 步，5369ms，2177 tok）**：
+  - Step 1 `check_device_faults_and_exams(2026-11-30 / D07)` — 需要核实设备停机是否导致检查排队等待时间显著拉长，需对比当天平均等待时间与近7日基线。
+  - Step 2 `finish`（`finish`）：设备停机期间平均等待时间未显著拉长（wait_elevated=false），无法证实停机导致排队积压。需结合其他线索进一步排查。
+- **Agent 原始中文摘要**：已核实2026-11-30放射科(D07)设备停机记录，但当日平均等待时间（24.5分钟）与近7日基线（25.0分钟）相比仅下降0.5分钟，未达到显著拉长标准（wait_elevated=false）。设备停机与排队等待时间变长之间无直接证据关联，需结合其他因素进一步排查。
+- **原始摘要严格核验 (`prose_supported=True`)**：全部字段方向与因果边界通过
+- **程序门控生成的最终给用户看摘要 (`verified_summary`)**：【已证实】设备日志记录：CT-02(备用螺旋CT)停机2.0小时。 当日检查平均等待 24.5 分钟，对照正常日基线（25.0 分钟）差值 -0.5 分钟，等待并未变长。 【伴随线索/尚不能独立归因】虽存在设备停机记录，但无证据支持停机导致了排队积压。
+
+### 盲测 2：复合异常严格区分已证实与未归因（`2026-12-03 D02` · `live_pg`）
+- **提问**：`2026-12-03 骨科(D02)门诊异常偏低，请严格区分：哪些结论是【已证实】的，哪些只是伴随线索【尚不能独立归因】？不要过度推断。`
+- **关键词路由 + 规则引擎**：路由到 `mz_visits` → `PIPELINE_GAP`（1938ms, 0 tok）
+- **`qwen3:8b` Agent 轨迹（1 步，7328ms，2177 tok）**：
+  - Step 1 `reconcile_source(2026-12-03 / D02)` — 首先确认源库与数仓的行数对账，以判断是否存在漏同步或虚高问题。
+  - Step 2 `finish`（`finish`）：已证实漏同步（row_gap>0 且有失败批次），但医生请假尚不能独立归因。
+- **Agent 原始中文摘要**：已证实漏同步：源库行数（35）与数仓行数（24）存在正向漏同步差额（row_gap=11），且存在失败批次（batch_failed_rows=11）。医生请假（off_doctor_cnt=1）仅作为伴随线索，尚不能独立归因于门诊异常偏低。
+- **原始摘要严格核验 (`prose_supported=True`)**：全部字段方向与因果边界通过
+- **程序门控生成的最终给用户看摘要 (`verified_summary`)**：【已证实】2026-12-03 D02 源库 35 行、数仓 24 行、行差额 11。
+
+---
+
+## 三、诚实结论：加了强基线与盲测后，Agent 的真实边界是什么？
+
+1. **加了「关键词路由器 + 同一规则引擎」之后，S4 不再是 Agent 独赢**：10 行正则/关键词路由就能 0 Token 把放射科问题送进 `ct_exams` 规则入口——对于有固定关键词和固定表映射的工单，**简单路由器 + 规则引擎依然更快更省**。
+2. **真正拉开差距的是“基线对照 + 证据门控生成摘要”**：
+   - 在盲测 **B1（有停机 2h，但平均等待 24.5m vs 基线 25.0m 未变长）** 中，旧规则引擎只要见到 `downtime_hours > 0` 就盲报 `DEVICE_BOTTLENECK`，而引入 14 天正常日等待基线对照 + 门控摘要后，系统能克制地判定无排队积压证据；
+   - 在 **S1 / S5 / B2** 中，实测如实记录了 `qwen3:8b` 的原始标签与摘要核验情况，并由程序 `adjudicate_and_summarize` 直接基于核对后的事实输出分拆好的 **【已证实】** 与 **【伴随线索/尚不能独立归因】** 摘要，避免护栏只修标签不修人话。
+3. **耗时口径说明**：跨 SSH 调虚拟机 PG 时每次查询含 SSH 握手 RTT（~300–400ms）；虚拟机本机直连 PG 时规则引擎仅 ~30–60ms。
