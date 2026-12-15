@@ -6,16 +6,17 @@ import subprocess
 PG_CONTAINER = os.environ.get("PG_CONTAINER", "postgres17")
 PG_USER = os.environ.get("PG_USER", "postgres")
 PG_DB = os.environ.get("PG_DB", "hospital_ops")
+TRACEOPS_DB = os.environ.get("TRACEOPS_DB", "hospital_traceops")
 
 
 def sql_escape(value: str) -> str:
     return str(value).replace("'", "''")
 
 
-def query_pg_json(sql: str):
+def query_pg_json(sql: str, db_name: str = None):
     cmd = [
         "docker", "exec", "-i", PG_CONTAINER,
-        "psql", "-U", PG_USER, "-d", PG_DB,
+        "psql", "-U", PG_USER, "-d", PG_DB if db_name is None else db_name,
         "-t", "-A", "-v", "ON_ERROR_STOP=1",
     ]
     res = subprocess.run(cmd, input=sql, capture_output=True, encoding="utf-8", check=True)
@@ -31,10 +32,10 @@ def _extract_pg_error(stderr: str) -> str:
     return (stderr or "").strip() or "数据库操作失败"
 
 
-def exec_pg(sql: str):
+def exec_pg(sql: str, db_name: str = None):
     cmd = [
         "docker", "exec", "-i", PG_CONTAINER,
-        "psql", "-U", PG_USER, "-d", PG_DB,
+        "psql", "-U", PG_USER, "-d", PG_DB if db_name is None else db_name,
         "-v", "ON_ERROR_STOP=1",
     ]
     res = subprocess.run(cmd, input=sql, capture_output=True, encoding="utf-8")

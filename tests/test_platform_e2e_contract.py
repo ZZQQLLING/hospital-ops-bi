@@ -32,8 +32,8 @@ OPS_CARDS = {
     "recent_events_24h", "risk_signals_count", "auth_denies_24h", "avg_latency_ms",
 }
 PAGE_IDS = {
-    "pageBi", "pageHis", "pageCdr", "pageMdm", "pageOps",
-    "biExplorePane", "biSignalsBar", "chartOpsPulse", "aiDrawer",
+    "pageBi", "pageHis", "pageCdr", "pageMdm", "pageOps", "pageTraceops",
+    "biExplorePane", "biSignalsBar", "chartOpsPulse", "chartTraceopsTimeline", "aiDrawer",
 }
 
 
@@ -140,7 +140,8 @@ class PlatformHttpTests(unittest.TestCase):
 
     def test_new_routes_require_authentication(self):
         for method, path in (("GET", "/api/ops/overview"), ("GET", "/api/bi/explore"),
-                             ("POST", "/api/assistant/ask")):
+                             ("POST", "/api/assistant/ask"), ("GET", "/api/traceops/overview"),
+                             ("POST", "/api/traceops/investigate")):
             with self.subTest(path=path):
                 status, body, _ = self.request(method, path, {} if method == "POST" else None)
                 self.assertEqual(status, 401, body)

@@ -592,7 +592,7 @@
       outline-offset: 2px;
     }
 
-    .layout:is([data-page="bi"], [data-page="ops"]) {
+    .layout:is([data-page="bi"], [data-page="ops"], [data-page="traceops"]) {
       --view-accent: #63e8d7;
       --bi-muted: #a4b6cf;
       --bi-line: #2b3d5a;
@@ -603,15 +603,15 @@
       color-scheme: dark;
     }
 
-    :is([data-page="bi"], [data-page="ops"]) .sidebar { background: #0d1629; border-color: #23324b; }
-    :is([data-page="bi"], [data-page="ops"]) .brand small { color: var(--bi-muted); }
-    :is([data-page="bi"], [data-page="ops"]) .nav-item.active {
+    :is([data-page="bi"], [data-page="ops"], [data-page="traceops"]) .sidebar { background: #0d1629; border-color: #23324b; }
+    :is([data-page="bi"], [data-page="ops"], [data-page="traceops"]) .brand small { color: var(--bi-muted); }
+    :is([data-page="bi"], [data-page="ops"], [data-page="traceops"]) .nav-item.active {
       color: var(--view-accent);
       background: #173740;
       border-color: #36636b;
     }
 
-    :is([data-page="bi"], [data-page="ops"]) .header {
+    :is([data-page="bi"], [data-page="ops"], [data-page="traceops"]) .header {
       min-height: 118px;
       margin-bottom: 12px;
       padding: 20px clamp(16px, 3vw, 28px);
@@ -622,16 +622,16 @@
         linear-gradient(115deg, #172a43, #161b33);
     }
 
-    :is([data-page="bi"], [data-page="ops"]) .title h1 {
+    :is([data-page="bi"], [data-page="ops"], [data-page="traceops"]) .title h1 {
       color: #edf5ff;
       font-size: clamp(25px, 3vw, 39px);
       line-height: 1.2;
       letter-spacing: -.045em;
     }
 
-    :is([data-page="bi"], [data-page="ops"]) .title p { color: var(--bi-muted); margin-top: 8px; }
-    :is([data-page="bi"], [data-page="ops"]) .btn-logout { background: #24344e; }
-    #pageBi, #pageOps { color: #edf5ff; }
+    :is([data-page="bi"], [data-page="ops"], [data-page="traceops"]) .title p { color: var(--bi-muted); margin-top: 8px; }
+    :is([data-page="bi"], [data-page="ops"], [data-page="traceops"]) .btn-logout { background: #24344e; }
+    #pageBi, #pageOps, #pageTraceops { color: #edf5ff; }
     .bi-status {
       display: grid;
       grid-template-columns: minmax(170px, 1.18fr) repeat(3, minmax(0, 1fr));
@@ -1337,7 +1337,7 @@
     }
     .bi-dept-pill:hover, .bi-dept-pill.active { border-color: var(--view-accent); background: #173740; color: var(--view-accent); }
     .bi-dept-pill .rank { font-size: 10px; font-weight: 700; color: var(--view-accent); font-variant-numeric: tabular-nums; }
-    #pageOps .ops-hero {
+    #pageOps .ops-hero, #pageTraceops .ops-hero {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
       padding: 14px 16px; border: 1px solid #36506b; border-radius: 13px; margin-bottom: 12px;
       background: linear-gradient(130deg, #162640, #121b30);
@@ -1351,10 +1351,53 @@
     .ops-card .tag-k { font-size: 10px; letter-spacing: .08em; color: var(--bi-muted); }
     .ops-card .big-v { font-size: 28px; font-weight: 750; color: var(--view-accent); margin: 4px 0; font-variant-numeric: tabular-nums; }
     .ops-card .sub-v { font-size: 12px; color: var(--bi-muted); }
-    #pageOps .panel {
+    #pageOps .panel, #pageTraceops .panel {
       min-width: 0; padding: 15px; background: var(--bi-panel);
       border: 1px solid var(--bi-line); border-radius: 14px;
     }
+    .to-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .to-chip {
+      padding: 6px 11px; border-radius: 9px; border: 1px solid #355070; background: #14223a;
+      color: #dbeafe; font-size: 12px; font-weight: 600; cursor: pointer; transition: border-color .15s, background .15s;
+    }
+    .to-chip:hover { border-color: var(--view-accent); background: #1a3548; color: var(--view-accent); }
+    .to-chip.is-crit { border-color: #7f1d1d; background: #2a1521; color: #fca5a5; }
+    .to-chip.is-warn { border-color: #78350f; background: #2a2015; color: #fcd34d; }
+    .to-split-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 13px; align-items: start; }
+    .to-scroll { max-height: 460px; overflow-y: auto; overflow-x: auto; }
+    .to-scroll thead th { position: sticky; top: 0; z-index: 2; background: #131e33; }
+    .to-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .to-toolbar select, .to-toolbar input {
+      padding: 6px 9px; border-radius: 8px; border: 1px solid #374b6a;
+      background: #10192b; color: #edf5ff; font-size: 12px;
+    }
+    .to-verdict {
+      padding: 13px 14px; border-radius: 11px; border: 1px solid #355070;
+      border-left: 4px solid var(--view-accent); background: #101a2e; margin-bottom: 12px;
+    }
+    .to-verdict.st-error { border-left-color: #f87171; background: #211524; }
+    .to-verdict.st-warn { border-left-color: #fbbf24; background: #211d16; }
+    .to-verdict.st-missing { border-left-color: #94a3b8; background: #182032; }
+    .to-verdict.st-ok { border-left-color: #34d399; background: #112627; }
+    .to-metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 10px; }
+    .to-metric-tile { padding: 8px 10px; border-radius: 8px; background: #0c1424; border: 1px solid #263957; }
+    .to-metric-tile .k { font-size: 11px; color: var(--bi-muted); }
+    .to-metric-tile .v { font-size: 16px; font-weight: 700; color: #edf5ff; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .to-ev-card {
+      padding: 9px 11px; border-radius: 9px; border: 1px solid #293c59; border-left: 3px solid #64748b;
+      background: #0f182a; margin-bottom: 8px; font-size: 12.5px; line-height: 1.5;
+    }
+    .to-ev-card.ev-ok { border-left-color: #34d399; }
+    .to-ev-card.ev-warn { border-left-color: #fbbf24; }
+    .to-ev-card.ev-error { border-left-color: #f87171; }
+    .to-ev-card.ev-missing { border-left-color: #94a3b8; }
+    #pageTraceops .mdm-table th, #pageTraceops .mdm-table td { border-color: #243550; font-size: 12px; padding: 7px 8px; color: #dbeafe; }
+    #pageTraceops .mdm-table tr:hover td { background: #182844; }
+    .to-sig { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .to-sig.TRUSTED { background: #12362d; color: #6ee7b7; }
+    .to-sig.PIPELINE_GAP, .to-sig.MAPPING_ORPHAN, .to-sig.RECON_MISMATCH { background: #3b1926; color: #fca5a5; }
+    .to-sig.METRIC_INFLATION, .to-sig.CONTEXT_ALERT, .to-sig.DEVICE_BOTTLENECK { background: #3b2a14; color: #fcd34d; }
+    .to-sig.INSUFFICIENT_EVIDENCE { background: #263145; color: #cbd5e1; }
     .ops-meter { margin-bottom: 12px; }
     .ops-meter-head { display: flex; justify-content: space-between; font-size: 12px; color: #cbd5e1; margin-bottom: 5px; }
     .ops-meter-bar { height: 7px; border-radius: 999px; background: #1e2d47; overflow: hidden; }
@@ -1402,7 +1445,7 @@
     }
 
     @media (max-width: 1030px) {
-      #pageBi .chart-grid, #pageOps .chart-grid, #pageHis .his-grid-2, #pageCdr .chart-grid { grid-template-columns: minmax(0, 1fr); }
+      #pageBi .chart-grid, #pageOps .chart-grid, #pageTraceops .chart-grid, .to-split-grid, #pageHis .his-grid-2, #pageCdr .chart-grid { grid-template-columns: minmax(0, 1fr); }
       #pageHis { grid-template-columns: minmax(0, 1fr); }
       #pageHis .his-flow { position: static; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 6px; }
       #pageHis .his-dept-group { display: none; }
@@ -1411,8 +1454,8 @@
     }
 
     @media (max-width: 780px) {
-      .layout:is([data-page="bi"], [data-page="ops"], [data-page="his"], [data-page="cdr"], [data-page="mdm"]) { display: block; }
-      :is([data-page="bi"], [data-page="ops"], [data-page="his"], [data-page="cdr"], [data-page="mdm"]) .sidebar {
+      .layout:is([data-page="bi"], [data-page="ops"], [data-page="traceops"], [data-page="his"], [data-page="cdr"], [data-page="mdm"]) { display: block; }
+      :is([data-page="bi"], [data-page="ops"], [data-page="traceops"], [data-page="his"], [data-page="cdr"], [data-page="mdm"]) .sidebar {
         width: 100%;
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1422,12 +1465,12 @@
         border-bottom-width: 1px;
         border-bottom-style: solid;
       }
-      :is([data-page="bi"], [data-page="ops"], [data-page="his"], [data-page="cdr"], [data-page="mdm"]) .brand {
+      :is([data-page="bi"], [data-page="ops"], [data-page="traceops"], [data-page="his"], [data-page="cdr"], [data-page="mdm"]) .brand {
         grid-column: 1 / -1;
         margin: 0;
         padding: 3px 5px 5px;
       }
-      :is([data-page="bi"], [data-page="ops"], [data-page="his"], [data-page="cdr"], [data-page="mdm"]) .main { padding: 12px 11px 68px; }
+      :is([data-page="bi"], [data-page="ops"], [data-page="traceops"], [data-page="his"], [data-page="cdr"], [data-page="mdm"]) .main { padding: 12px 11px 68px; }
       [data-page="bi"] .header { min-height: 102px; }
       .bi-status { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .bi-status > div:nth-child(3) { border-left: 0; }
@@ -1474,13 +1517,14 @@
     <aside class="sidebar">
       <div class="brand">
         医院一体化平台
-        <small>Mini HIS + BI + CDR + MDM + Ops</small>
+        <small>HIS · BI · CDR · MDM · Ops · TraceOps</small>
       </div>
       <button id="navBi" class="nav-item active" aria-current="page" onclick="switchPage('bi')">BI 运营驾驶舱</button>
       <button id="navHis" class="nav-item" onclick="switchPage('his')">HIS 业务工作站</button>
       <button id="navCdr" class="nav-item" onclick="switchPage('cdr')">CDR 数据中心</button>
       <button id="navMdm" class="nav-item" onclick="switchPage('mdm')">MDM 主数据</button>
       <button id="navOps" class="nav-item" onclick="switchPage('ops')">Ops 运维总览</button>
+      <button id="navTraceops" class="nav-item" onclick="switchPage('traceops')">TraceOps 数据对账</button>
     </aside>
 
     <main class="main">
@@ -2438,6 +2482,112 @@
           </div>
         </div>
       </section>
+
+      <!-- Page 6: TraceOps Data Trust & Reconciliation Center (Isolated hospital_traceops DB) -->
+      <section id="pageTraceops" class="hidden">
+        <div class="ops-hero">
+          <div>
+            <div style="font-size:11px;letter-spacing:.08em;color:var(--view-accent);font-weight:700">TRACEOPS / DATA RECONCILIATION</div>
+            <h2 style="margin:4px 0 3px;font-size:20px;color:#edf5ff">这张报表到底可信不可信？</h2>
+            <div style="font-size:12px;color:var(--bi-muted)">跨库直连独立对账库，联动上游快照、数仓明细、ETL 批次、排班停诊与医技设备故障 5 类真实证据——有证据下结论，无证据不硬猜。</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span id="toDbBadge" class="tag on" style="background:#173d38;color:#78ddb3;border:1px solid #2b6b5d">● 独立对账库 hospital_traceops</span>
+            <span id="toRoleBadge" class="tag info" style="background:#1c2c4a;color:#93c5fd;border:1px solid #355070">—</span>
+            <button class="btn-sm" style="background:var(--view-accent);color:#0a282a;font-weight:700" onclick="loadTraceopsOverview()">刷新对账巡检</button>
+          </div>
+        </div>
+
+        <div id="toKpiGrid" class="ops-kpi-grid"></div>
+
+        <div class="panel" style="margin-bottom:13px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <h2 style="margin:0">90 天数据可信度脉冲（点击任意柱子直接发起证据链排查）</h2>
+            <span style="font-size:12px;color:var(--bi-muted)">绿=可信 · 红=漏同步/孤儿单 · 黄=虚高/业务波动 · 灰=源库断连证据不足</span>
+          </div>
+          <div id="chartTraceopsTimeline" class="chart" style="height:220px"></div>
+        </div>
+
+        <div style="margin-bottom:6px;font-size:12px;color:var(--bi-muted)">⚡ 典型故障与业务剧情一键复核（点击自动拉取 5 层真库证据链）：</div>
+        <div id="toScenarioChips" class="to-chips"></div>
+
+        <div class="to-split-grid">
+          <div class="panel">
+            <div class="to-toolbar">
+              <h2 style="margin:0;margin-right:auto">可信度巡检信号清单</h2>
+              <select id="toSignalFilter" onchange="loadTraceopsOverview()">
+                <option value="ALL_ALERTS" selected>仅看异常预警</option>
+                <option value="">全部信号</option>
+                <option value="PIPELINE_GAP">漏同步 (PIPELINE_GAP)</option>
+                <option value="METRIC_INFLATION">口径虚高 (METRIC_INFLATION)</option>
+                <option value="MAPPING_ORPHAN">映射孤儿 (MAPPING_ORPHAN)</option>
+                <option value="INSUFFICIENT_EVIDENCE">证据不足 (INSUFFICIENT_EVIDENCE)</option>
+                <option value="CONTEXT_ALERT">业务波动 (CONTEXT_ALERT)</option>
+                <option value="TRUSTED">可信正常 (TRUSTED)</option>
+              </select>
+              <select id="toDeptFilter" onchange="loadTraceopsOverview()">
+                <option value="">全院 + 分科</option>
+                <option value="ALL">仅全院 (ALL)</option>
+                <option value="D01">D01 心内科</option>
+                <option value="D02">D02 骨科</option>
+                <option value="D03">D03 呼吸内科</option>
+                <option value="D04">D04 消化内科</option>
+                <option value="D05">D05 儿科</option>
+                <option value="D06">D06 神经内科</option>
+              </select>
+            </div>
+            <div class="to-scroll" tabindex="0" role="region" aria-label="TraceOps 可信度巡检清单">
+              <table class="mdm-table">
+                <thead>
+                  <tr>
+                    <th>日期</th><th>范围</th><th>源/仓行数</th><th>差额</th><th>状态信号</th><th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="toSignalsTbody"></tbody>
+              </table>
+            </div>
+            <h2 style="margin:14px 0 8px">医技设备故障与停机记录</h2>
+            <div id="toDeviceList"></div>
+          </div>
+
+          <div id="toInvestigatePane" class="panel">
+            <h2 style="margin-bottom:10px">🔍 TraceOps 证据链排查工作台</h2>
+            <div class="to-toolbar">
+              <input id="toDateInput" type="date" value="2026-11-18" aria-label="排查日期" />
+              <select id="toDeptInput" aria-label="排查科室">
+                <option value="ALL">ALL 全院</option>
+                <option value="D01" selected>D01 心内科</option>
+                <option value="D02">D02 骨科</option>
+                <option value="D03">D03 呼吸内科</option>
+                <option value="D04">D04 消化内科</option>
+                <option value="D05">D05 儿科</option>
+                <option value="D06">D06 神经内科</option>
+                <option value="D07">D07 放射科</option>
+              </select>
+              <select id="toMetricInput" aria-label="排查指标">
+                <option value="mz_visits">门诊人次/收入对账</option>
+                <option value="ct_exams">医技检查与设备停机</option>
+              </select>
+              <button class="btn-sm" style="background:var(--view-accent);color:#0a282a;font-weight:700" onclick="runTraceopsInvestigate()">发起证据链排查</button>
+            </div>
+            <div id="toVerdictBox" class="to-verdict">点击左侧任意异常日期或上方剧情芯片，立刻拉取 5 层真库证据链。</div>
+            <div id="toEvidenceList"></div>
+            <div id="toActionsBox" class="hidden" style="margin-top:10px;padding:10px 12px;border-radius:9px;background:#0d1729;border:1px solid #284060">
+              <strong style="font-size:12px;color:var(--view-accent)">🛠 建议处置动作</strong>
+              <ul id="toActionsList" style="margin:6px 0 0 18px;font-size:12.5px;color:#dbeafe;line-height:1.6"></ul>
+            </div>
+            <div id="toAuditSection" style="margin-top:14px">
+              <h2 style="margin-bottom:8px">排查审计记录（仅 admin 写库留痕）</h2>
+              <div class="to-scroll" style="max-height:190px">
+                <table class="mdm-table">
+                  <thead><tr><th>时间</th><th>日期/科室</th><th>判定结论</th><th>耗时</th></tr></thead>
+                  <tbody id="toAuditTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -2519,7 +2669,7 @@
         else if (currentPage === 'ops') loadOpsOverview();
       }, 10000);
     }
-    let cDaily, cDept, cExam, cPay, cExplore, cOpsPulse;
+    let cDaily, cDept, cExam, cPay, cExplore, cOpsPulse, cTraceops;
     let biSubTab = 'overview';
     let exploreCache = null;
     let biRequest = 0;
@@ -2538,7 +2688,7 @@
         });
         cDaily = echarts.init(document.getElementById('chartDaily'), 'bi-command');
         cExam = echarts.init(document.getElementById('chartExam'), 'bi-command');
-        window.addEventListener('resize', () => [cDaily, cDept, cExam, cPay, cExplore, cOpsPulse].forEach(c => c && c.resize()));
+        window.addEventListener('resize', () => [cDaily, cDept, cExam, cPay, cExplore, cOpsPulse, cTraceops].forEach(c => c && c.resize()));
       }
       if (currentUser.role !== 'guest' && !cDept) {
         cDept = echarts.init(document.getElementById('chartDept'), 'bi-command');
@@ -2563,6 +2713,7 @@
       else if (currentPage === 'cdr') { loadCdrAssets(); loadCdrPatients(''); }
       else if (currentPage === 'mdm') loadMdm();
       else if (currentPage === 'ops') loadOpsOverview();
+      else if (currentPage === 'traceops') loadTraceopsOverview();
     }
 
     function switchBiSubTab(sub) {
@@ -2581,7 +2732,7 @@
     function switchPage(page, refreshDepts = false) {
       currentPage = page;
       document.getElementById('appView').dataset.page = page;
-      for (const name of ['bi', 'his', 'cdr', 'mdm', 'ops']) {
+      for (const name of ['bi', 'his', 'cdr', 'mdm', 'ops', 'traceops']) {
         const nav = document.getElementById('nav' + name[0].toUpperCase() + name.slice(1));
         if (!nav) continue;
         nav.classList.toggle('active', page === name);
@@ -2593,6 +2744,7 @@
       document.getElementById('pageCdr').classList.toggle('hidden', page !== 'cdr');
       document.getElementById('pageMdm').classList.toggle('hidden', page !== 'mdm');
       document.getElementById('pageOps').classList.toggle('hidden', page !== 'ops');
+      document.getElementById('pageTraceops').classList.toggle('hidden', page !== 'traceops');
       if (page === 'bi') {
         document.getElementById('pageTitle').textContent = '运营驾驶舱';
         document.getElementById('pageSub').textContent = '门诊、住院与检查运营 · 自动经营信号 · 指标自助探索';
@@ -2613,6 +2765,11 @@
         document.getElementById('pageTitle').textContent = 'Ops 运维总览';
         document.getElementById('pageSub').textContent = '数据库连接水位 · 24h 服务脉搏 · 权限安全拦截与待核对治理信号';
         loadOpsOverview();
+      } else if (page === 'traceops') {
+        document.getElementById('pageTitle').textContent = 'TraceOps 数据对账中心';
+        document.getElementById('pageSub').textContent = '90 天可信度巡检 · 5 层真库证据链排查 · 有证据下结论，无证据不硬猜';
+        loadTraceopsOverview();
+        setTimeout(() => cTraceops && cTraceops.resize(), 60);
       } else {
         document.getElementById('pageTitle').textContent = 'MDM 主数据管理系统';
         document.getElementById('pageSub').textContent = '全院统一权威字典：员工医护主数据 · 科室组织机构 · 标准值域（软停用不硬删）';
@@ -2813,7 +2970,7 @@
       document.getElementById('hisInvoicePreview').classList.add('hidden');
       closeHisDrawers();
       document.querySelector('.his-work').classList.add('hidden');
-      [cDaily, cDept, cExam, cPay, cExplore, cOpsPulse].forEach(chart => chart && chart.clear());
+      [cDaily, cDept, cExam, cPay, cExplore, cOpsPulse, cTraceops].forEach(chart => chart && chart.clear());
       document.getElementById('aiFab').classList.add('hidden');
       document.getElementById('aiDrawer').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
@@ -5376,6 +5533,429 @@
       if (!data) return;
       setHisMsg(`✅ 出院结算完成：总额¥${data.total_fee}（医保¥${data.insurance_pay}/自费¥${data.self_pay}），${data.settle_type === 'SETTLE_REFUND' ? '退押金' : '补缴'}¥${data.settle_amount}，已同步BI流水 ${data.ods_zylsh}`);
       loadHis();
+    }
+
+    const TO_SIGNAL_LABEL = {
+      TRUSTED: '可信正常',
+      PIPELINE_GAP: '漏同步缺口',
+      METRIC_INFLATION: '退费虚高',
+      MAPPING_ORPHAN: '编码孤儿',
+      INSUFFICIENT_EVIDENCE: '证据不足',
+      CONTEXT_ALERT: '业务波动',
+      DEVICE_BOTTLENECK: '设备故障',
+      RECON_MISMATCH: '对账不平',
+    };
+    const TO_SIGNAL_COLOR = {
+      TRUSTED: '#34d399',
+      PIPELINE_GAP: '#f87171',
+      MAPPING_ORPHAN: '#fb7185',
+      RECON_MISMATCH: '#f87171',
+      METRIC_INFLATION: '#fbbf24',
+      CONTEXT_ALERT: '#f59e0b',
+      DEVICE_BOTTLENECK: '#fb923c',
+      INSUFFICIENT_EVIDENCE: '#94a3b8',
+    };
+
+    function renderTraceopsScenarioChips(role, lockedDept) {
+      const box = document.getElementById('toScenarioChips');
+      if (!box) return;
+      box.replaceChildren();
+      const presets = lockedDept
+        ? [
+            { label: '11-18 D01 漏同步 (77→12)', date: '2026-11-18', dept: lockedDept, metric: 'mz_visits', cls: 'is-crit' },
+            { label: '11-24 D01 学术会议停诊', date: '2026-11-24', dept: lockedDept, metric: 'mz_visits', cls: 'is-warn' },
+            { label: '12-07 D01 源库断连 (拒硬猜)', date: '2026-12-07', dept: lockedDept, metric: 'mz_visits', cls: '' },
+            { label: '09-15 D01 正常基准', date: '2026-09-15', dept: lockedDept, metric: 'mz_visits', cls: '' },
+          ]
+        : [
+            { label: '11-18 D01 漏同步 (差65)', date: '2026-11-18', dept: 'D01', metric: 'mz_visits', cls: 'is-crit' },
+            { label: '11-24 D01 学术会议停诊', date: '2026-11-24', dept: 'D01', metric: 'mz_visits', cls: 'is-warn' },
+            { label: '11-28 D07 CT 停机 5h', date: '2026-11-28', dept: 'D07', metric: 'ct_exams', cls: 'is-warn' },
+            { label: '12-01 D06 映射异常 (差13)', date: '2026-12-01', dept: 'D06', metric: 'mz_visits', cls: 'is-crit' },
+            { label: '12-03 D02 复合故障+请假 (差11)', date: '2026-12-03', dept: 'D02', metric: 'mz_visits', cls: 'is-crit' },
+            { label: '12-05 D03 退费未剔除 (-9)', date: '2026-12-05', dept: 'D03', metric: 'mz_visits', cls: 'is-warn' },
+            { label: '12-07 源库断连 (拒硬猜)', date: '2026-12-07', dept: 'ALL', metric: 'mz_visits', cls: '' },
+            { label: '09-15 正常可信基准', date: '2026-09-15', dept: 'ALL', metric: 'mz_visits', cls: '' },
+          ];
+      presets.forEach(p => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'to-chip' + (p.cls ? ' ' + p.cls : '');
+        btn.textContent = p.label;
+        btn.addEventListener('click', () => {
+          document.getElementById('toDateInput').value = p.date;
+          document.getElementById('toDeptInput').value = p.dept;
+          document.getElementById('toMetricInput').value = p.metric;
+          runTraceopsInvestigate(p.date, p.dept, p.metric);
+        });
+        box.appendChild(btn);
+      });
+    }
+
+    async function loadTraceopsOverview() {
+      const user = currentUser;
+      const sig = document.getElementById('toSignalFilter').value;
+      const deptSel = document.getElementById('toDeptFilter');
+      const dept = deptSel ? deptSel.value : '';
+      const qs = new URLSearchParams();
+      if (sig) qs.set('signal', sig);
+      if (dept) qs.set('dept', dept);
+      let d;
+      try {
+        const res = await fetch('/api/traceops/overview?' + qs.toString());
+        if (currentUser !== user) return;
+        if (res.status === 401) { showLogin(); return; }
+        d = await res.json();
+        if (!res.ok) throw new Error(d.error || '对账中心加载失败');
+      } catch (err) {
+        const box = document.getElementById('toVerdictBox');
+        if (box) {
+          box.className = 'to-verdict st-error';
+          box.textContent = '❌ ' + (err.message || '对账库暂不可达');
+        }
+        return;
+      }
+
+      document.getElementById('toDbBadge').textContent = '● 独立对账库 ' + (d.db_name || 'hospital_traceops');
+      const roleTxt = d.can_audit
+        ? '全院读写审计 (admin)'
+        : (d.locked_dept ? `锁定科室 ${d.locked_dept} · 只读排查` : '访客脱敏 · 隐藏金额 · 只读排查');
+      document.getElementById('toRoleBadge').textContent = roleTxt;
+
+      const deptInput = document.getElementById('toDeptInput');
+      if (d.locked_dept) {
+        deptSel.value = d.locked_dept;
+        deptSel.disabled = true;
+        deptInput.value = d.locked_dept;
+        deptInput.disabled = true;
+      } else {
+        deptSel.disabled = false;
+        deptInput.disabled = false;
+      }
+
+      renderTraceopsScenarioChips(d.role, d.locked_dept);
+
+      const s = d.summary || {};
+      const kpiGrid = document.getElementById('toKpiGrid');
+      kpiGrid.replaceChildren();
+      [
+        { k: 'RECON RECORDS', v: fmtInt(s.total_records || 0), sub: `覆盖 ${(d.date_range && d.date_range.start) || '-'} 至 ${(d.date_range && d.date_range.end) || '-'}` },
+        { k: 'TRUSTED', v: fmtInt(s.trusted_count || 0), sub: '上游与数仓行数/金额完全一致', color: '#34d399' },
+        { k: 'ALERT SIGNALS', v: fmtInt(s.alert_count || 0), sub: `漏同步 ${s.pipeline_gap_count || 0} · 虚高 ${s.metric_inflation_count || 0} · 孤儿 ${s.mapping_orphan_count || 0}`, color: (s.alert_count || 0) > 0 ? '#f87171' : '#34d399' },
+        { k: 'DEVICE FAULTS', v: fmtInt(s.device_fault_count || 0), sub: `证据不足 ${s.insufficient_evidence_count || 0} · 业务波动 ${s.context_alert_count || 0}`, color: '#fbbf24' },
+        { k: 'AUDIT LOGS', v: d.can_audit ? fmtInt(s.audit_count || 0) : '只读', sub: d.can_audit ? '每次排查自动落库留痕' : '非 admin 不写审计库', color: '#77b1fc' },
+      ].forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'ops-card';
+        card.style.cursor = 'default';
+        const tk = document.createElement('div');
+        tk.className = 'tag-k';
+        tk.textContent = item.k;
+        const bv = document.createElement('div');
+        bv.className = 'big-v';
+        if (item.color) bv.style.color = item.color;
+        bv.textContent = item.v;
+        const sv = document.createElement('div');
+        sv.className = 'sub-v';
+        sv.textContent = item.sub;
+        card.append(tk, bv, sv);
+        kpiGrid.appendChild(card);
+      });
+
+      // 90-day timeline bar chart
+      const tl = d.daily_timeline || [];
+      if (!cTraceops) {
+        cTraceops = echarts.init(document.getElementById('chartTraceopsTimeline'), 'bi-command');
+        cTraceops.on('click', params => {
+          const row = tl[params.dataIndex];
+          if (!row) return;
+          document.getElementById('toDateInput').value = row.biz_date;
+          document.getElementById('toDeptInput').value = d.locked_dept || row.dept_code || 'ALL';
+          document.getElementById('toMetricInput').value = 'mz_visits';
+          runTraceopsInvestigate(row.biz_date, d.locked_dept || row.dept_code || 'ALL', 'mz_visits');
+        });
+      }
+      cTraceops.setOption({
+        tooltip: {
+          trigger: 'axis',
+          axisPointer: { type: 'shadow' },
+          formatter: params => {
+            const p = params[0];
+            const row = tl[p.dataIndex];
+            if (!row) return '';
+            const sigName = TO_SIGNAL_LABEL[row.trust_signal] || row.trust_signal;
+            const src = row.source_rows == null ? '源库不可达' : fmtInt(row.source_rows);
+            const gap = row.row_gap == null ? 'N/A' : row.row_gap;
+            return `<div style="font-weight:700">${escHtml(row.biz_date)} (${escHtml(row.dept_code)})</div>`
+              + `<div>信号：<strong>${escHtml(sigName)}</strong> (${escHtml(row.trust_signal)})</div>`
+              + `<div>源库：${escHtml(src)} · 数仓：${fmtInt(row.warehouse_rows)} · 差额：${escHtml(gap)}</div>`
+              + `<div style="font-size:11px;color:#94a3b8;margin-top:3px">点击该柱子立刻发起证据链排查</div>`;
+          }
+        },
+        grid: { left: 46, right: 16, top: 16, bottom: 28 },
+        xAxis: { type: 'category', data: tl.map(r => (r.biz_date || '').slice(5)), axisLine: { lineStyle: { color: biColors.grid } }, axisLabel: { color: biColors.text, fontSize: 10 } },
+        yAxis: { type: 'value', splitLine: { lineStyle: { color: '#1e2d47' } }, axisLabel: { color: biColors.text } },
+        series: [{
+          name: '数仓门诊行数',
+          type: 'bar',
+          barMaxWidth: 12,
+          data: tl.map(r => ({
+            value: Number(r.warehouse_rows || 0),
+            itemStyle: { color: TO_SIGNAL_COLOR[r.trust_signal] || '#63e8d7', borderRadius: [3, 3, 0, 0] }
+          }))
+        }]
+      }, true);
+
+      // Signals table (pure DOM, zero XSS)
+      const tbody = document.getElementById('toSignalsTbody');
+      tbody.replaceChildren();
+      const rows = d.signals || [];
+      if (!rows.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 6;
+        td.style.cssText = 'text-align:center;color:var(--bi-muted)';
+        td.textContent = '当前筛选条件下无对账记录';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      } else {
+        rows.forEach(r => {
+          const tr = document.createElement('tr');
+          const tdDate = document.createElement('td');
+          const cDate = document.createElement('code');
+          cDate.textContent = r.biz_date || '';
+          tdDate.appendChild(cDate);
+
+          const tdDept = document.createElement('td');
+          tdDept.textContent = r.dept_code === 'ALL' ? 'ALL 全院' : `${r.dept_code} ${r.dept_name || ''}`;
+
+          const tdCnt = document.createElement('td');
+          tdCnt.textContent = `${r.source_rows == null ? 'NULL' : r.source_rows} / ${r.warehouse_rows}`;
+
+          const tdGap = document.createElement('td');
+          tdGap.style.fontWeight = '700';
+          tdGap.style.color = r.row_gap == null ? '#94a3b8' : (r.row_gap !== 0 ? '#fca5a5' : '#6ee7b7');
+          tdGap.textContent = r.row_gap == null ? 'NULL' : (r.row_gap > 0 ? '+' + r.row_gap : String(r.row_gap));
+
+          const tdSig = document.createElement('td');
+          const badge = document.createElement('span');
+          badge.className = 'to-sig ' + (r.trust_signal || '');
+          badge.textContent = TO_SIGNAL_LABEL[r.trust_signal] || r.trust_signal || '';
+          tdSig.appendChild(badge);
+
+          const tdOp = document.createElement('td');
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-sm';
+          btn.style.cssText = 'background:#1c3a4c;color:#63e8d7;border:1px solid #36636b;padding:3px 8px;font-size:11px';
+          btn.textContent = '排查';
+          btn.addEventListener('click', () => {
+            document.getElementById('toDateInput').value = r.biz_date;
+            document.getElementById('toDeptInput').value = d.locked_dept || r.dept_code || 'ALL';
+            document.getElementById('toMetricInput').value = 'mz_visits';
+            runTraceopsInvestigate(r.biz_date, d.locked_dept || r.dept_code || 'ALL', 'mz_visits');
+          });
+          tdOp.appendChild(btn);
+          tr.append(tdDate, tdDept, tdCnt, tdGap, tdSig, tdOp);
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Device faults list
+      const devBox = document.getElementById('toDeviceList');
+      devBox.replaceChildren();
+      const faults = d.device_faults || [];
+      if (!faults.length) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'font-size:12px;color:var(--bi-muted)';
+        empty.textContent = '当前权限范围内暂无设备故障记录';
+        devBox.appendChild(empty);
+      } else {
+        faults.forEach(f => {
+          const item = document.createElement('div');
+          item.className = 'ops-signal-item';
+          const left = document.createElement('div');
+          const title = document.createElement('div');
+          title.style.cssText = 'font-weight:700;font-size:12.5px;color:#fcd34d';
+          title.textContent = `${f.biz_date} · ${f.device_name} (${f.dept_code}) · 停机 ${f.downtime_hours}h`;
+          const sub = document.createElement('div');
+          sub.style.cssText = 'font-size:11.5px;color:var(--bi-muted);margin-top:2px';
+          sub.textContent = `${f.note || ''} · 当日检查 ${f.exam_count} 项 / 总等待 ${f.total_wait_minutes} 分钟`;
+          left.append(title, sub);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-sm';
+          btn.style.cssText = 'background:#3b2a14;color:#fcd34d;border:1px solid #78350f;flex:0 0 auto';
+          btn.textContent = '查设备链';
+          btn.addEventListener('click', () => {
+            document.getElementById('toDateInput').value = f.biz_date;
+            document.getElementById('toDeptInput').value = d.locked_dept || f.dept_code || 'D07';
+            document.getElementById('toMetricInput').value = 'ct_exams';
+            runTraceopsInvestigate(f.biz_date, d.locked_dept || f.dept_code || 'D07', 'ct_exams');
+          });
+          item.append(left, btn);
+          devBox.appendChild(item);
+        });
+      }
+
+      // Audit logs table
+      const auditSec = document.getElementById('toAuditSection');
+      const auditBody = document.getElementById('toAuditTbody');
+      auditBody.replaceChildren();
+      if (!d.can_audit) {
+        auditSec.classList.add('hidden');
+      } else {
+        auditSec.classList.remove('hidden');
+        const logs = d.audit_logs || [];
+        if (!logs.length) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 4;
+          td.style.cssText = 'text-align:center;color:var(--bi-muted)';
+          td.textContent = '暂无排查审计记录，点击任意剧情立即生成首条留痕';
+          tr.appendChild(td);
+          auditBody.appendChild(tr);
+        } else {
+          logs.forEach(a => {
+            const tr = document.createElement('tr');
+            const td1 = document.createElement('td');
+            td1.style.color = 'var(--bi-muted)';
+            td1.textContent = a.created_at || '';
+            const td2 = document.createElement('td');
+            td2.textContent = `${a.biz_date || '-'} · ${a.dept_code || '-'}`;
+            const td3 = document.createElement('td');
+            const sp = document.createElement('span');
+            sp.className = 'to-sig ' + (a.status || '');
+            sp.textContent = TO_SIGNAL_LABEL[a.status] || a.status || '';
+            td3.appendChild(sp);
+            const td4 = document.createElement('td');
+            td4.textContent = (a.latency_ms ?? 0) + 'ms';
+            tr.append(td1, td2, td3, td4);
+            auditBody.appendChild(tr);
+          });
+        }
+      }
+    }
+
+    async function runTraceopsInvestigate(dateArg, deptArg, metricArg) {
+      const bizDate = dateArg || document.getElementById('toDateInput').value;
+      const deptCode = deptArg || document.getElementById('toDeptInput').value || 'ALL';
+      const metricName = metricArg || document.getElementById('toMetricInput').value || 'mz_visits';
+      const vBox = document.getElementById('toVerdictBox');
+      vBox.className = 'to-verdict';
+      vBox.textContent = `⏳ 正在对 ${bizDate} (${deptCode}) 拉取 5 层真库证据链…`;
+      document.getElementById('toEvidenceList').replaceChildren();
+      document.getElementById('toActionsBox').classList.add('hidden');
+
+      let d;
+      try {
+        const res = await fetch('/api/traceops/investigate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ biz_date: bizDate, dept_code: deptCode, metric_name: metricName }),
+        });
+        if (res.status === 401) { showLogin(); return; }
+        d = await res.json();
+        if (!res.ok) throw new Error(d.error || '排查失败');
+      } catch (err) {
+        vBox.className = 'to-verdict st-error';
+        vBox.textContent = '❌ ' + (err.message || '排查请求异常');
+        return;
+      }
+
+      const stClass = d.status === 'TRUSTED' ? 'st-ok'
+        : (d.status === 'INSUFFICIENT_EVIDENCE' ? 'st-missing'
+          : (['METRIC_INFLATION', 'CONTEXT_ALERT', 'DEVICE_BOTTLENECK'].includes(d.status) ? 'st-warn' : 'st-error'));
+      vBox.className = 'to-verdict ' + stClass;
+      vBox.replaceChildren();
+
+      const head = document.createElement('div');
+      head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px';
+      const leftHead = document.createElement('div');
+      leftHead.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap';
+      const sigSp = document.createElement('span');
+      sigSp.className = 'to-sig ' + (d.status || '');
+      sigSp.textContent = `${TO_SIGNAL_LABEL[d.status] || d.status} (${d.status})`;
+      const titleEl = document.createElement('strong');
+      titleEl.style.fontSize = '14.5px';
+      titleEl.textContent = d.verdict_title || '';
+      leftHead.append(sigSp, titleEl);
+
+      const metaSp = document.createElement('span');
+      metaSp.style.cssText = 'font-size:11px;color:var(--bi-muted)';
+      metaSp.textContent = `${d.biz_date} · ${d.dept_code} · ${d.latency_ms ?? 0}ms · ${d.persisted_audit ? '已写审计库' : '只读未写库'}`;
+      head.append(leftHead, metaSp);
+
+      const concl = document.createElement('div');
+      concl.style.cssText = 'font-size:13px;line-height:1.6;color:#edf5ff';
+      concl.textContent = d.conclusion || '';
+      vBox.append(head, concl);
+
+      const m = d.metrics || {};
+      const mGrid = document.createElement('div');
+      mGrid.className = 'to-metrics-grid';
+      const tiles = [
+        { k: '上游源库行数', v: m.source_rows == null ? '不可达' : fmtInt(m.source_rows) },
+        { k: '数仓实际行数', v: fmtInt(m.warehouse_rows || 0) },
+        { k: '行数差额', v: m.row_gap == null ? 'NULL' : String(m.row_gap) },
+        { k: '停诊/请假医生', v: fmtInt(m.off_doctor_cnt || 0) + ' 人次' },
+      ];
+      if (m.source_amount != null || m.warehouse_amount != null) {
+        tiles.push({ k: '金额差额', v: m.amount_gap == null ? 'NULL' : '¥' + fmt(m.amount_gap) });
+      }
+      if (Number(m.device_downtime_hours || 0) > 0) {
+        tiles.push({ k: '设备停机时长', v: m.device_downtime_hours + ' 小时' });
+      }
+      tiles.forEach(t => {
+        const tile = document.createElement('div');
+        tile.className = 'to-metric-tile';
+        const kEl = document.createElement('div');
+        kEl.className = 'k';
+        kEl.textContent = t.k;
+        const vEl = document.createElement('div');
+        vEl.className = 'v';
+        vEl.textContent = t.v;
+        tile.append(kEl, vEl);
+        mGrid.appendChild(tile);
+      });
+      vBox.appendChild(mGrid);
+
+      const evBox = document.getElementById('toEvidenceList');
+      evBox.replaceChildren();
+      (d.evidence_chain || []).forEach(ev => {
+        const card = document.createElement('div');
+        card.className = 'to-ev-card ev-' + (ev.status || 'ok');
+        const top = document.createElement('div');
+        top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px';
+        const t = document.createElement('strong');
+        t.textContent = `Step ${ev.step || ''} · ${ev.title || ''}`;
+        const src = document.createElement('code');
+        src.style.cssText = 'font-size:11px;color:var(--bi-muted)';
+        src.textContent = ev.source || '';
+        top.append(t, src);
+        const det = document.createElement('div');
+        det.style.color = '#cbd5e1';
+        det.textContent = ev.detail || '';
+        card.append(top, det);
+        evBox.appendChild(card);
+      });
+
+      const acts = d.recommended_actions || [];
+      const actBox = document.getElementById('toActionsBox');
+      const actList = document.getElementById('toActionsList');
+      actList.replaceChildren();
+      if (acts.length) {
+        acts.forEach(a => {
+          const li = document.createElement('li');
+          li.textContent = a;
+          actList.appendChild(li);
+        });
+        actBox.classList.remove('hidden');
+      } else {
+        actBox.classList.add('hidden');
+      }
+
+      if (d.persisted_audit) loadTraceopsOverview();
     }
 
     document.getElementById('endDate').value = todayIso();

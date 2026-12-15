@@ -56,6 +56,7 @@ from mdm_service import (
     toggle_mapping,
 )
 from ops_service import build_ops_overview, record_request
+from traceops_service import build_traceops_overview, investigate_traceops_case
 
 ADMIN_POST_ROUTES = {
     "/api/mdm/employees": create_employee,
@@ -193,6 +194,21 @@ class Handler(BaseHTTPRequestHandler):
                 self._send_json(build_ops_overview(user))
             except Exception as e:
                 self._send_json({"error": str(e)}, 500)
+        elif parsed.path == "/api/traceops/overview":
+            user = self._require_user()
+            if not user:
+                return
+            qs = parse_qs(parsed.query)
+            start_date = qs.get("start", [""])[0]
+            end_date = qs.get("end", [""])[0]
+            dept = qs.get("dept", [""])[0]
+            signal = qs.get("signal", [""])[0]
+            try:
+                self._send_json(build_traceops_overview(user, start_date, end_date, dept, signal))
+            except ValueError as e:
+                self._send_json({"error": str(e)}, 400)
+            except Exception as e:
+                self._send_json({"error": str(e)}, 500)
         elif parsed.path == "/api/cdr/assets":
             user = self._require_user()
             if not user:
@@ -298,6 +314,18 @@ class Handler(BaseHTTPRequestHandler):
             context = payload.get("context") if isinstance(payload.get("context"), dict) else {}
             try:
                 self._send_json(ask_assistant(question, context, user))
+            except ValueError as e:
+                self._send_json({"error": str(e)}, 400)
+            except Exception as e:
+                self._send_json({"error": str(e)}, 500)
+            return
+
+        if parsed.path == "/api/traceops/investigate":
+            user = self._require_user()
+            if not user:
+                return
+            try:
+                self._send_json(investigate_traceops_case(payload, user))
             except ValueError as e:
                 self._send_json({"error": str(e)}, 400)
             except Exception as e:
