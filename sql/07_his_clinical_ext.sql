@@ -16,9 +16,9 @@
 -- ============================================================================
 
 -- 1. ODS 高频分析与患者 360 查询性能索引
-CREATE INDEX IF NOT EXISTS idx_ods_mz_jsmxb_jsrq_ksdm ON public.ods_mz_jsmxb (jsrq DESC, ksdm);
-CREATE INDEX IF NOT EXISTS idx_ods_mz_jsmxb_hzbh      ON public.ods_mz_jsmxb (hzbh, jsrq DESC);
-CREATE INDEX IF NOT EXISTS idx_ods_mz_jcmxb_jcrq      ON public.ods_mz_jcmxb (jcrq DESC);
+CREATE INDEX IF NOT EXISTS idx_ods_mz_jsmxb_jsrq_ksdm      ON public.ods_mz_jsmxb (jsrq DESC, ksdm);
+CREATE INDEX IF NOT EXISTS idx_ods_mz_jsmxb_hzbh_jsrq_desc ON public.ods_mz_jsmxb (hzbh, jsrq DESC);
+CREATE INDEX IF NOT EXISTS idx_ods_mz_jcmxb_jcrq           ON public.ods_mz_jcmxb (jcrq DESC);
 CREATE INDEX IF NOT EXISTS idx_ods_mz_jcmxb_jzlsh     ON public.ods_mz_jcmxb (jzlsh);
 CREATE INDEX IF NOT EXISTS idx_ods_zy_jsmxb_cyrq_ksdm ON public.ods_zy_jsmxb (cyrq DESC, ksdm);
 
