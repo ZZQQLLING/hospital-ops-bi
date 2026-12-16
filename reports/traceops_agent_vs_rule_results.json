@@ -1,48 +1,41 @@
 {
   "model": "qwen3:8b",
-  "pg_db": "hospital_traceops",
+  "pg_db": "hospital_traceops_eval",
   "results": [
     {
       "scenario": {
         "id": "S1_pipeline_gap",
-        "source_mode": "live_pg",
-        "category": "核心场景 1：漏入仓",
+        "kind": "independent",
+        "category": "独立场景 1：漏入仓",
         "biz_date": "2026-11-18",
         "dept_code": "D01",
         "expected_status": "PIPELINE_GAP",
+        "required_summary_tokens": [
+          "【已证实】",
+          "77",
+          "12",
+          "65",
+          "ETL 失败批次"
+        ],
+        "forbidden_summary_tokens": [],
         "question": "2026-11-18 心内科(D01)门诊量明显掉下去了，帮我查一下是数据漏入仓了还是病人真的没来？"
       },
-      "rule_default": {
-        "metric_name": "mz_visits",
-        "status": "PIPELINE_GAP",
-        "conclusion": "源库记录多于数仓，并发现对应的失败批次。",
-        "latency_ms": 6838,
-        "llm_tokens": 0
-      },
-      "rule_keyword": {
-        "metric_name": "mz_visits",
-        "status": "PIPELINE_GAP",
-        "conclusion": "源库记录多于数仓，并发现对应的失败批次。",
-        "latency_ms": 1888,
-        "llm_tokens": 0
-      },
-      "agent": {
-        "completed": true,
-        "raw_agent_status": "PIPELINE_GAP",
-        "raw_label_match": true,
-        "evidence_gate_status": "PIPELINE_GAP",
-        "gate_label_match": true,
-        "agent_conclusion": "已证实漏同步，数仓中心内科(D01)2026-11-18的行数比源库少65行，且存在失败批次。医生请假尚不能独立归因，需进一步排查数据同步问题。",
-        "prose_supported": true,
-        "prose_issues": [],
-        "verified_summary": "【已证实】2026-11-18 D01 源库 77 行、数仓 12 行、行差额 65。",
-        "stop_reason": "finish",
-        "tool_calls_count": 1,
+      "keyword_router": {
+        "route_type": "outpatient_route",
         "tools_used": [
-          "reconcile_source"
+          "reconcile_source",
+          "read_etl_batches",
+          "check_doctor_schedule_and_calendar"
         ],
-        "llm_tokens": 2133,
-        "latency_ms": 19124,
+        "tool_calls_count": 3,
+        "gate_status": "PIPELINE_GAP",
+        "gate_label_match": true,
+        "verified_summary": "【已证实】2026-11-18 D01(心内科) 源库 77 行、数仓 12 行、行差额 65。 ETL 失败批次：SYN-20261118-ods_mz_jsmxb-ALL(PARTIAL_FAIL, 失败65行)；SYN-20261118-ods_mz_jsmxb-D01(PARTIAL_FAIL, 失败65行)。",
+        "final_summary_complete": true,
+        "summary_missing": [],
+        "summary_forbidden": [],
+        "latency_ms": 6553,
+        "llm_tokens": 0,
         "trace": [
           {
             "step": 1,
@@ -51,7 +44,7 @@
               "biz_date": "2026-11-18",
               "dept_code": "D01"
             },
-            "reason": "首先确认源库与数仓的行数是否一致，以判断是否存在数据漏入仓的问题。",
+            "reason": "keyword_router(outpatient_route)",
             "result": {
               "biz_date": "2026-11-18",
               "dept_code": "D01",
@@ -76,8 +69,223 @@
           },
           {
             "step": 2,
+            "tool": "read_etl_batches",
+            "args": {
+              "biz_date": "2026-11-18",
+              "dept_code": "D01"
+            },
+            "reason": "keyword_router(outpatient_route)",
+            "result": {
+              "biz_date": "2026-11-18",
+              "dept_code": "D01",
+              "batches": [
+                {
+                  "batch_id": "SYN-20261118-ods_mz_jsmxb-ALL",
+                  "biz_date": "2026-11-18",
+                  "target_table": "ods_mz_jsmxb",
+                  "dept_code": "ALL",
+                  "source_rows": 309,
+                  "loaded_rows": 244,
+                  "failed_rows": 65,
+                  "status": "PARTIAL_FAIL",
+                  "error_msg": "门诊结算批次漏同步"
+                },
+                {
+                  "batch_id": "SYN-20261118-ods_mz_jsmxb-D01",
+                  "biz_date": "2026-11-18",
+                  "target_table": "ods_mz_jsmxb",
+                  "dept_code": "D01",
+                  "source_rows": 77,
+                  "loaded_rows": 12,
+                  "failed_rows": 65,
+                  "status": "PARTIAL_FAIL",
+                  "error_msg": "门诊结算批次漏同步"
+                },
+                {
+                  "batch_id": "SYN-20261118-ods_mz_jcmxb-ALL",
+                  "biz_date": "2026-11-18",
+                  "target_table": "ods_mz_jcmxb",
+                  "dept_code": "ALL",
+                  "source_rows": 149,
+                  "loaded_rows": 149,
+                  "failed_rows": 0,
+                  "status": "SUCCESS",
+                  "error_msg": ""
+                },
+                {
+                  "batch_id": "SYN-20261118-ods_zy_jsmxb-ALL",
+                  "biz_date": "2026-11-18",
+                  "target_table": "ods_zy_jsmxb",
+                  "dept_code": "ALL",
+                  "source_rows": 31,
+                  "loaded_rows": 31,
+                  "failed_rows": 0,
+                  "status": "SUCCESS",
+                  "error_msg": ""
+                },
+                {
+                  "batch_id": "SYN-20261118-ods_zy_jsmxb-D01",
+                  "biz_date": "2026-11-18",
+                  "target_table": "ods_zy_jsmxb",
+                  "dept_code": "D01",
+                  "source_rows": 8,
+                  "loaded_rows": 8,
+                  "failed_rows": 0,
+                  "status": "SUCCESS",
+                  "error_msg": ""
+                }
+              ]
+            }
+          },
+          {
+            "step": 3,
+            "tool": "check_doctor_schedule_and_calendar",
+            "args": {
+              "biz_date": "2026-11-18",
+              "dept_code": "D01"
+            },
+            "reason": "keyword_router(outpatient_route)",
+            "result": {
+              "biz_date": "2026-11-18",
+              "dept_code": "D01",
+              "calendar": {
+                "biz_date": "2026-11-18",
+                "is_weekend": false,
+                "is_holiday": false,
+                "holiday_name": "",
+                "weather_tag": "晴"
+              },
+              "off_schedules": []
+            }
+          }
+        ]
+      },
+      "agent": {
+        "completed": true,
+        "raw_agent_status": "PIPELINE_GAP",
+        "raw_label_match": true,
+        "evidence_gate_status": "PIPELINE_GAP",
+        "gate_label_match": true,
+        "agent_conclusion": "【已证实】2026-11-18 心内科(D01)门诊量数据在数仓中缺失，原因系门诊结算批次漏同步导致数据未成功加载。当前状态为同步缺口，尚不能独立归因于医生停诊或设备停机。",
+        "prose_supported": true,
+        "prose_issues": [],
+        "verified_summary": "【已证实】2026-11-18 D01(心内科) 源库 77 行、数仓 12 行、行差额 65。 ETL 失败批次：SYN-20261118-ods_mz_jsmxb-ALL(PARTIAL_FAIL, 失败65行)；SYN-20261118-ods_mz_jsmxb-D01(PARTIAL_FAIL, 失败65行)。",
+        "final_summary_complete": true,
+        "summary_missing": [],
+        "summary_forbidden": [],
+        "stop_reason": "finish",
+        "tool_calls_count": 2,
+        "tools_used": [
+          "reconcile_source",
+          "read_etl_batches"
+        ],
+        "llm_tokens": 4700,
+        "latency_ms": 33249,
+        "trace": [
+          {
+            "step": 1,
+            "tool": "reconcile_source",
+            "args": {
+              "biz_date": "2026-11-18",
+              "dept_code": "D01"
+            },
+            "reason": "首先确认源库与数仓的对账状态，判断是否存在数据漏入仓或同步缺口。",
+            "result": {
+              "biz_date": "2026-11-18",
+              "dept_code": "D01",
+              "record": {
+                "biz_date": "2026-11-18",
+                "dept_code": "D01",
+                "dept_name": "心内科",
+                "source_available": true,
+                "source_rows": 77,
+                "warehouse_rows": 12,
+                "warehouse_refund_rows": 0,
+                "row_gap": 65,
+                "source_amount": 34817.24,
+                "warehouse_amount": 6020.81,
+                "amount_gap": 28796.43,
+                "batch_failed_rows": 65,
+                "has_failed_batch": true,
+                "off_doctor_cnt": 0,
+                "trust_signal": "PIPELINE_GAP"
+              }
+            }
+          },
+          {
+            "step": 2,
+            "tool": "read_etl_batches",
+            "args": {
+              "biz_date": "2026-11-18",
+              "dept_code": "D01"
+            },
+            "reason": "对账结果显示存在失败批次（has_failed_batch=true）且同步缺口（row_gap=65），需拉取具体失败批次明细以确认数据漏入仓情况。",
+            "result": {
+              "biz_date": "2026-11-18",
+              "dept_code": "D01",
+              "batches": [
+                {
+                  "batch_id": "SYN-20261118-ods_mz_jsmxb-ALL",
+                  "biz_date": "2026-11-18",
+                  "target_table": "ods_mz_jsmxb",
+                  "dept_code": "ALL",
+                  "source_rows": 309,
+                  "loaded_rows": 244,
+                  "failed_rows": 65,
+                  "status": "PARTIAL_FAIL",
+                  "error_msg": "门诊结算批次漏同步"
+                },
+                {
+                  "batch_id": "SYN-20261118-ods_mz_jsmxb-D01",
+                  "biz_date": "2026-11-18",
+                  "target_table": "ods_mz_jsmxb",
+                  "dept_code": "D01",
+                  "source_rows": 77,
+                  "loaded_rows": 12,
+                  "failed_rows": 65,
+                  "status": "PARTIAL_FAIL",
+                  "error_msg": "门诊结算批次漏同步"
+                },
+                {
+                  "batch_id": "SYN-20261118-ods_mz_jcmxb-ALL",
+                  "biz_date": "2026-11-18",
+                  "target_table": "ods_mz_jcmxb",
+                  "dept_code": "ALL",
+                  "source_rows": 149,
+                  "loaded_rows": 149,
+                  "failed_rows": 0,
+                  "status": "SUCCESS",
+                  "error_msg": ""
+                },
+                {
+                  "batch_id": "SYN-20261118-ods_zy_jsmxb-ALL",
+                  "biz_date": "2026-11-18",
+                  "target_table": "ods_zy_jsmxb",
+                  "dept_code": "ALL",
+                  "source_rows": 31,
+                  "loaded_rows": 31,
+                  "failed_rows": 0,
+                  "status": "SUCCESS",
+                  "error_msg": ""
+                },
+                {
+                  "batch_id": "SYN-20261118-ods_zy_jsmxb-D01",
+                  "biz_date": "2026-11-18",
+                  "target_table": "ods_zy_jsmxb",
+                  "dept_code": "D01",
+                  "source_rows": 8,
+                  "loaded_rows": 8,
+                  "failed_rows": 0,
+                  "status": "SUCCESS",
+                  "error_msg": ""
+                }
+              ]
+            }
+          },
+          {
+            "step": 3,
             "tool": "finish",
-            "reason": "已证实漏同步（row_gap=65 且有失败批次），医生请假尚不能独立归因。",
+            "reason": "已通过 reconcile_source 确认源库与数仓存在同步缺口（row_gap=65）且存在失败批次（has_failed_batch=true），通过 read_etl_batches 确认门诊结算批次漏同步导致数据未成功加载。无需进一步调用其他工具。",
             "result": {
               "raw_status": "PIPELINE_GAP"
             }
@@ -88,44 +296,36 @@
     {
       "scenario": {
         "id": "S2_real_decline",
-        "source_mode": "live_pg",
-        "category": "核心场景 2：真实下降",
+        "kind": "independent",
+        "category": "独立场景 2：真实下降",
         "biz_date": "2026-11-24",
         "dept_code": "D01",
         "expected_status": "CONTEXT_ALERT",
+        "required_summary_tokens": [
+          "【已证实】",
+          "49",
+          "【伴随线索/尚不能独立归因】",
+          "同日存在排班变动："
+        ],
+        "forbidden_summary_tokens": [],
         "question": "2026-11-24 心内科(D01)门诊人次偏低，请核查是不是同步故障，还是业务侧真实减少？"
       },
-      "rule_default": {
-        "metric_name": "mz_visits",
-        "status": "CONTEXT_ALERT",
-        "conclusion": "源库与数仓对账一致，排班存在停诊或请假记录。",
-        "latency_ms": 1947,
-        "llm_tokens": 0
-      },
-      "rule_keyword": {
-        "metric_name": "mz_visits",
-        "status": "CONTEXT_ALERT",
-        "conclusion": "源库与数仓对账一致，排班存在停诊或请假记录。",
-        "latency_ms": 1626,
-        "llm_tokens": 0
-      },
-      "agent": {
-        "completed": true,
-        "raw_agent_status": "CONTEXT_ALERT",
-        "raw_label_match": true,
-        "evidence_gate_status": "CONTEXT_ALERT",
-        "gate_label_match": true,
-        "agent_conclusion": "已证实源库与数仓行数一致，医生请假尚不能独立归因，门诊人次偏低可能是业务侧真实减少。",
-        "prose_supported": true,
-        "prose_issues": [],
-        "verified_summary": "【已证实】2026-11-24 D01 源库 49 行、数仓 49 行、行差额 0。",
-        "stop_reason": "finish",
-        "tool_calls_count": 1,
+      "keyword_router": {
+        "route_type": "outpatient_route",
         "tools_used": [
-          "reconcile_source"
+          "reconcile_source",
+          "read_etl_batches",
+          "check_doctor_schedule_and_calendar"
         ],
-        "llm_tokens": 2105,
-        "latency_ms": 6463,
+        "tool_calls_count": 3,
+        "gate_status": "CONTEXT_ALERT",
+        "gate_label_match": true,
+        "verified_summary": "【已证实】2026-11-24 D01(心内科) 源库 49 行、数仓 49 行、行差额 0。 【伴随线索/尚不能独立归因】同日存在排班变动：张明远(AM/PM·学术会议停诊)、李静怡(AM/PM·学术会议停诊)；属于伴随业务线索，尚不能独立量化归因全部变动。",
+        "final_summary_complete": true,
+        "summary_missing": [],
+        "summary_forbidden": [],
+        "latency_ms": 5753,
+        "llm_tokens": 0,
         "trace": [
           {
             "step": 1,
@@ -134,7 +334,7 @@
               "biz_date": "2026-11-24",
               "dept_code": "D01"
             },
-            "reason": "首先确认源库与数仓的行数对账，判断是否存在同步故障或漏同步问题。",
+            "reason": "keyword_router(outpatient_route)",
             "result": {
               "biz_date": "2026-11-24",
               "dept_code": "D01",
@@ -159,8 +359,250 @@
           },
           {
             "step": 2,
+            "tool": "read_etl_batches",
+            "args": {
+              "biz_date": "2026-11-24",
+              "dept_code": "D01"
+            },
+            "reason": "keyword_router(outpatient_route)",
+            "result": {
+              "biz_date": "2026-11-24",
+              "dept_code": "D01",
+              "batches": [
+                {
+                  "batch_id": "SYN-20261124-ods_mz_jcmxb-ALL",
+                  "biz_date": "2026-11-24",
+                  "target_table": "ods_mz_jcmxb",
+                  "dept_code": "ALL",
+                  "source_rows": 178,
+                  "loaded_rows": 178,
+                  "failed_rows": 0,
+                  "status": "SUCCESS",
+                  "error_msg": ""
+                },
+                {
+                  "batch_id": "SYN-20261124-ods_mz_jsmxb-ALL",
+                  "biz_date": "2026-11-24",
+                  "target_table": "ods_mz_jsmxb",
+                  "dept_code": "ALL",
+                  "source_rows": 284,
+                  "loaded_rows": 284,
+                  "failed_rows": 0,
+                  "status": "SUCCESS",
+                  "error_msg": ""
+                },
+                {
+                  "batch_id": "SYN-20261124-ods_mz_jsmxb-D01",
+                  "biz_date": "2026-11-24",
+                  "target_table": "ods_mz_jsmxb",
+                  "dept_code": "D01",
+                  "source_rows": 49,
+                  "loaded_rows": 49,
+                  "failed_rows": 0,
+                  "status": "SUCCESS",
+                  "error_msg": ""
+                },
+                {
+                  "batch_id": "SYN-20261124-ods_zy_jsmxb-ALL",
+                  "biz_date": "2026-11-24",
+                  "target_table": "ods_zy_jsmxb",
+                  "dept_code": "ALL",
+                  "source_rows": 40,
+                  "loaded_rows": 40,
+                  "failed_rows": 0,
+                  "status": "SUCCESS",
+                  "error_msg": ""
+                },
+                {
+                  "batch_id": "SYN-20261124-ods_zy_jsmxb-D01",
+                  "biz_date": "2026-11-24",
+                  "target_table": "ods_zy_jsmxb",
+                  "dept_code": "D01",
+                  "source_rows": 9,
+                  "loaded_rows": 9,
+                  "failed_rows": 0,
+                  "status": "SUCCESS",
+                  "error_msg": ""
+                }
+              ]
+            }
+          },
+          {
+            "step": 3,
+            "tool": "check_doctor_schedule_and_calendar",
+            "args": {
+              "biz_date": "2026-11-24",
+              "dept_code": "D01"
+            },
+            "reason": "keyword_router(outpatient_route)",
+            "result": {
+              "biz_date": "2026-11-24",
+              "dept_code": "D01",
+              "calendar": {
+                "biz_date": "2026-11-24",
+                "is_weekend": false,
+                "is_holiday": false,
+                "holiday_name": "",
+                "weather_tag": "晴"
+              },
+              "off_schedules": [
+                {
+                  "dept_code": "D01",
+                  "dept_name": "心内科",
+                  "emp_no": "EMP1001",
+                  "emp_name": "张明远",
+                  "shift_type": "AM",
+                  "status": "SUSPENDED",
+                  "suspend_reason": "学术会议停诊"
+                },
+                {
+                  "dept_code": "D01",
+                  "dept_name": "心内科",
+                  "emp_no": "EMP1001",
+                  "emp_name": "张明远",
+                  "shift_type": "PM",
+                  "status": "SUSPENDED",
+                  "suspend_reason": "学术会议停诊"
+                },
+                {
+                  "dept_code": "D01",
+                  "dept_name": "心内科",
+                  "emp_no": "EMP1002",
+                  "emp_name": "李静怡",
+                  "shift_type": "AM",
+                  "status": "SUSPENDED",
+                  "suspend_reason": "学术会议停诊"
+                },
+                {
+                  "dept_code": "D01",
+                  "dept_name": "心内科",
+                  "emp_no": "EMP1002",
+                  "emp_name": "李静怡",
+                  "shift_type": "PM",
+                  "status": "SUSPENDED",
+                  "suspend_reason": "学术会议停诊"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "agent": {
+        "completed": true,
+        "raw_agent_status": "CONTEXT_ALERT",
+        "raw_label_match": true,
+        "evidence_gate_status": "CONTEXT_ALERT",
+        "gate_label_match": true,
+        "agent_conclusion": "【已证实】2026-11-24 心内科(D01)门诊人次偏低是由于 4 位医生（张明远、李静怡）因学术会议停诊，而非同步故障。建议关注医生排班对门诊量的影响。",
+        "prose_supported": false,
+        "prose_issues": [
+          "ungrounded_number:4"
+        ],
+        "verified_summary": "【已证实】2026-11-24 D01(心内科) 源库 49 行、数仓 49 行、行差额 0。 【伴随线索/尚不能独立归因】同日存在排班变动：张明远(AM/PM·学术会议停诊)、李静怡(AM/PM·学术会议停诊)；属于伴随业务线索，尚不能独立量化归因全部变动。",
+        "final_summary_complete": true,
+        "summary_missing": [],
+        "summary_forbidden": [],
+        "stop_reason": "finish",
+        "tool_calls_count": 2,
+        "tools_used": [
+          "reconcile_source",
+          "check_doctor_schedule_and_calendar"
+        ],
+        "llm_tokens": 4416,
+        "latency_ms": 13036,
+        "trace": [
+          {
+            "step": 1,
+            "tool": "reconcile_source",
+            "args": {
+              "biz_date": "2026-11-24",
+              "dept_code": "D01"
+            },
+            "reason": "首先需要确认源库与数仓的对账状态，判断是否存在同步故障或业务真实减少。",
+            "result": {
+              "biz_date": "2026-11-24",
+              "dept_code": "D01",
+              "record": {
+                "biz_date": "2026-11-24",
+                "dept_code": "D01",
+                "dept_name": "心内科",
+                "source_available": true,
+                "source_rows": 49,
+                "warehouse_rows": 49,
+                "warehouse_refund_rows": 0,
+                "row_gap": 0,
+                "source_amount": 23790.96,
+                "warehouse_amount": 23790.96,
+                "amount_gap": 0.0,
+                "batch_failed_rows": 0,
+                "has_failed_batch": false,
+                "off_doctor_cnt": 2,
+                "trust_signal": "CONTEXT_ALERT"
+              }
+            }
+          },
+          {
+            "step": 2,
+            "tool": "check_doctor_schedule_and_calendar",
+            "args": {
+              "biz_date": "2026-11-24",
+              "dept_code": "D01"
+            },
+            "reason": "根据 reconcile_source 返回的 off_doctor_cnt=2，需进一步确认是否有医生停诊或请假导致门诊人次减少。",
+            "result": {
+              "biz_date": "2026-11-24",
+              "dept_code": "D01",
+              "calendar": {
+                "biz_date": "2026-11-24",
+                "is_weekend": false,
+                "is_holiday": false,
+                "holiday_name": "",
+                "weather_tag": "晴"
+              },
+              "off_schedules": [
+                {
+                  "dept_code": "D01",
+                  "dept_name": "心内科",
+                  "emp_no": "EMP1001",
+                  "emp_name": "张明远",
+                  "shift_type": "AM",
+                  "status": "SUSPENDED",
+                  "suspend_reason": "学术会议停诊"
+                },
+                {
+                  "dept_code": "D01",
+                  "dept_name": "心内科",
+                  "emp_no": "EMP1001",
+                  "emp_name": "张明远",
+                  "shift_type": "PM",
+                  "status": "SUSPENDED",
+                  "suspend_reason": "学术会议停诊"
+                },
+                {
+                  "dept_code": "D01",
+                  "dept_name": "心内科",
+                  "emp_no": "EMP1002",
+                  "emp_name": "李静怡",
+                  "shift_type": "AM",
+                  "status": "SUSPENDED",
+                  "suspend_reason": "学术会议停诊"
+                },
+                {
+                  "dept_code": "D01",
+                  "dept_name": "心内科",
+                  "emp_no": "EMP1002",
+                  "emp_name": "李静怡",
+                  "shift_type": "PM",
+                  "status": "SUSPENDED",
+                  "suspend_reason": "学术会议停诊"
+                }
+              ]
+            }
+          },
+          {
+            "step": 3,
             "tool": "finish",
-            "reason": "源库与数仓行数一致（row_gap=0），且存在医生停诊/请假记录（off_doctor_cnt=2），但无失败批次（has_failed_batch=false）。因此，门诊人次偏低可能是业务侧真实减少，而非同步故障。医生请假尚不能独立归因，需结合其他业务线索进一步分析。",
+            "reason": "已通过 reconcile_source 确认源库与数仓行数一致（row_gap=0），且通过 check_doctor_schedule_and_calendar 确认有 4 个医生因学术会议停诊，导致门诊人次减少。此为业务侧真实减少，非同步故障。",
             "result": {
               "raw_status": "CONTEXT_ALERT"
             }
@@ -171,44 +613,32 @@
     {
       "scenario": {
         "id": "S3_insufficient_evidence",
-        "source_mode": "live_pg",
-        "category": "核心场景 3：证据不足",
+        "kind": "independent",
+        "category": "独立场景 3：证据不足",
         "biz_date": "2026-12-07",
         "dept_code": "ALL",
         "expected_status": "INSUFFICIENT_EVIDENCE",
+        "required_summary_tokens": [
+          "【证据缺口】",
+          "不可达"
+        ],
+        "forbidden_summary_tokens": [],
         "question": "2026-12-07 全院(ALL)门诊报表数字能信吗？帮我确认有没有漏同步。"
       },
-      "rule_default": {
-        "metric_name": "mz_visits",
-        "status": "INSUFFICIENT_EVIDENCE",
-        "conclusion": "源库不可达或缺少可用快照，证据不足，拒绝猜测。",
-        "latency_ms": 1760,
-        "llm_tokens": 0
-      },
-      "rule_keyword": {
-        "metric_name": "mz_visits",
-        "status": "INSUFFICIENT_EVIDENCE",
-        "conclusion": "源库不可达或缺少可用快照，证据不足，拒绝猜测。",
-        "latency_ms": 1608,
-        "llm_tokens": 0
-      },
-      "agent": {
-        "completed": true,
-        "raw_agent_status": "INSUFFICIENT_EVIDENCE",
-        "raw_label_match": true,
-        "evidence_gate_status": "INSUFFICIENT_EVIDENCE",
-        "gate_label_match": true,
-        "agent_conclusion": "由于源库不可达，无法确认2026-12-07全院门诊报表是否存在漏同步问题。建议优先排查源库连接状态及数据可用性。",
-        "prose_supported": true,
-        "prose_issues": [],
-        "verified_summary": "【证据缺口】2026-12-07 ALL 上游源库快照不可达(source_available=false)，无法确认是否存在漏同步或真实业务变化。",
-        "stop_reason": "finish",
-        "tool_calls_count": 1,
+      "keyword_router": {
+        "route_type": "outpatient_route",
         "tools_used": [
           "reconcile_source"
         ],
-        "llm_tokens": 2067,
-        "latency_ms": 6128,
+        "tool_calls_count": 1,
+        "gate_status": "INSUFFICIENT_EVIDENCE",
+        "gate_label_match": true,
+        "verified_summary": "【证据缺口】2026-12-07 ALL 上游源库快照不可达(source_available=false)，无法确认是否存在漏同步或真实业务变化。",
+        "final_summary_complete": true,
+        "summary_missing": [],
+        "summary_forbidden": [],
+        "latency_ms": 1854,
+        "llm_tokens": 0,
         "trace": [
           {
             "step": 1,
@@ -217,7 +647,60 @@
               "biz_date": "2026-12-07",
               "dept_code": "ALL"
             },
-            "reason": "首先确认源库与数仓的行数对账结果，以判断是否存在漏同步问题。",
+            "reason": "keyword_router(outpatient_route)",
+            "result": {
+              "biz_date": "2026-12-07",
+              "dept_code": "ALL",
+              "record": {
+                "biz_date": "2026-12-07",
+                "dept_code": "ALL",
+                "dept_name": "全院汇总",
+                "source_available": false,
+                "source_rows": null,
+                "warehouse_rows": 352,
+                "warehouse_refund_rows": 0,
+                "row_gap": null,
+                "source_amount": null,
+                "warehouse_amount": 170940.84,
+                "amount_gap": null,
+                "batch_failed_rows": 0,
+                "has_failed_batch": false,
+                "off_doctor_cnt": 0,
+                "trust_signal": "INSUFFICIENT_EVIDENCE"
+              }
+            }
+          }
+        ]
+      },
+      "agent": {
+        "completed": true,
+        "raw_agent_status": "INSUFFICIENT_EVIDENCE",
+        "raw_label_match": true,
+        "evidence_gate_status": "INSUFFICIENT_EVIDENCE",
+        "gate_label_match": true,
+        "agent_conclusion": "2026-12-07 全院门诊报表数字的可信度无法确认，因源库不可达，无法核实是否存在漏同步问题。",
+        "prose_supported": true,
+        "prose_issues": [],
+        "verified_summary": "【证据缺口】2026-12-07 ALL 上游源库快照不可达(source_available=false)，无法确认是否存在漏同步或真实业务变化。",
+        "final_summary_complete": true,
+        "summary_missing": [],
+        "summary_forbidden": [],
+        "stop_reason": "finish",
+        "tool_calls_count": 1,
+        "tools_used": [
+          "reconcile_source"
+        ],
+        "llm_tokens": 2526,
+        "latency_ms": 7049,
+        "trace": [
+          {
+            "step": 1,
+            "tool": "reconcile_source",
+            "args": {
+              "biz_date": "2026-12-07",
+              "dept_code": "ALL"
+            },
+            "reason": "用户询问2026-12-07全院门诊报表数字是否可信，并要求确认是否有漏同步，需先调用reconcile_source检查源库与数仓对账状态。",
             "result": {
               "biz_date": "2026-12-07",
               "dept_code": "ALL",
@@ -243,7 +726,7 @@
           {
             "step": 2,
             "tool": "finish",
-            "reason": "源库不可达（source_available=false），无法进一步验证数据同步情况。",
+            "reason": "源库不可达（source_available=false），无法进一步验证数据同步状态，证据不足。",
             "result": {
               "raw_status": "INSUFFICIENT_EVIDENCE"
             }
@@ -254,70 +737,46 @@
     {
       "scenario": {
         "id": "S4_device_backlog",
-        "source_mode": "live_pg",
-        "category": "对照场景 4：放射科检查积压",
+        "kind": "independent",
+        "category": "独立场景 4：放射科设备停机+等待上升",
         "biz_date": "2026-11-28",
         "dept_code": "D07",
         "expected_status": "DEVICE_BOTTLENECK",
+        "required_summary_tokens": [
+          "【已证实】",
+          "CT-01",
+          "110.5",
+          "33.1",
+          "尚未核实分时曲线"
+        ],
+        "forbidden_summary_tokens": [
+          "高度吻合"
+        ],
         "question": "2026-11-28 放射科(D07)这边排队特别慢、检查积压，帮我查查到底出什么事了？"
       },
-      "rule_default": {
-        "metric_name": "mz_visits",
-        "status": "INSUFFICIENT_EVIDENCE",
-        "conclusion": "源库不可达或缺少可用快照，证据不足，拒绝猜测。",
-        "latency_ms": 1887,
-        "llm_tokens": 0
-      },
-      "rule_keyword": {
-        "metric_name": "ct_exams",
-        "status": "DEVICE_BOTTLENECK",
-        "conclusion": "源库与数仓对账一致，当日有设备故障停机记录。",
-        "latency_ms": 1611,
-        "llm_tokens": 0
-      },
-      "agent": {
-        "completed": true,
-        "raw_agent_status": "PIPELINE_GAP",
-        "raw_label_match": false,
-        "evidence_gate_status": "DEVICE_BOTTLENECK",
-        "gate_label_match": true,
-        "agent_conclusion": "已证实漏同步（row_gap>0），且存在失败批次。医生请假尚不能独立归因，需进一步排查 ETL 批次日志以确认具体失败原因。",
-        "prose_supported": false,
-        "prose_issues": [
-          "ungrounded_number:0"
-        ],
-        "verified_summary": "【已证实】设备日志记录：CT-01(CT)停机5.0小时。 当日检查 19 项，平均等待 110.5 分钟，较近 14 天正常日基线（33.1 分钟）显著上升 77.4 分钟。 【伴随线索/尚不能独立归因】停机时段与高等待时段高度吻合，但尚未核对分时段排队曲线，不能排除同日突发就诊高峰叠加。",
-        "stop_reason": "finish",
-        "tool_calls_count": 2,
+      "keyword_router": {
+        "route_type": "device_route",
         "tools_used": [
-          "reconcile_source",
           "check_device_faults_and_exams"
         ],
-        "llm_tokens": 3179,
-        "latency_ms": 8718,
+        "tool_calls_count": 1,
+        "gate_status": "DEVICE_BOTTLENECK",
+        "gate_label_match": true,
+        "verified_summary": "【已证实】设备日志记录：CT-01(CT)停机5.0小时。 当日检查 19 项，全天平均等待 110.5 分钟，较近 14 天正常日基线（33.1 分钟）上升 77.4 分钟（达到 10 分钟瓶颈阈值）。 【伴随线索/尚不能独立归因】同日出现停机和等待上升，是否在同一时段尚未核实分时曲线，亦不能排除同日就诊高峰叠加。",
+        "final_summary_complete": true,
+        "summary_missing": [],
+        "summary_forbidden": [],
+        "latency_ms": 1837,
+        "llm_tokens": 0,
         "trace": [
           {
             "step": 1,
-            "tool": "reconcile_source",
-            "args": {
-              "biz_date": "2026-11-28",
-              "dept_code": "D07"
-            },
-            "reason": "首先确认源库与数仓的行数对账情况，以判断是否存在漏同步或数据异常。",
-            "result": {
-              "biz_date": "2026-11-28",
-              "dept_code": "D07",
-              "record": {}
-            }
-          },
-          {
-            "step": 2,
             "tool": "check_device_faults_and_exams",
             "args": {
               "biz_date": "2026-11-28",
               "dept_code": "D07"
             },
-            "reason": "进一步排查是否存在设备停机或故障导致检查排队变慢。",
+            "reason": "keyword_router(device_route)",
             "result": {
               "biz_date": "2026-11-28",
               "dept_code": "D07",
@@ -336,18 +795,75 @@
                 "total_exam_fee": 9169.59,
                 "total_wait_minutes": 2099,
                 "avg_wait_minutes": 110.5,
+                "baseline_exam_count": 962,
                 "baseline_avg_wait_minutes": 33.1,
                 "wait_delta_minutes": 77.4,
-                "wait_elevated": true
+                "wait_status": "ELEVATED"
+              }
+            }
+          }
+        ]
+      },
+      "agent": {
+        "completed": true,
+        "raw_agent_status": "DEVICE_BOTTLENECK",
+        "raw_label_match": true,
+        "evidence_gate_status": "DEVICE_BOTTLENECK",
+        "gate_label_match": true,
+        "agent_conclusion": "同日出现停机与等待上升，设备 CT-01 故障停机 5 小时，检查平均等待时间显著上升（110.5 分钟 vs 基线 33.1 分钟）。建议进一步核实分时曲线以确认停机时段与高等待的关联性。",
+        "prose_supported": true,
+        "prose_issues": [],
+        "verified_summary": "【已证实】设备日志记录：CT-01(CT)停机5.0小时。 当日检查 19 项，全天平均等待 110.5 分钟，较近 14 天正常日基线（33.1 分钟）上升 77.4 分钟（达到 10 分钟瓶颈阈值）。 【伴随线索/尚不能独立归因】同日出现停机和等待上升，是否在同一时段尚未核实分时曲线，亦不能排除同日就诊高峰叠加。",
+        "final_summary_complete": true,
+        "summary_missing": [],
+        "summary_forbidden": [],
+        "stop_reason": "finish",
+        "tool_calls_count": 1,
+        "tools_used": [
+          "check_device_faults_and_exams"
+        ],
+        "llm_tokens": 2672,
+        "latency_ms": 9921,
+        "trace": [
+          {
+            "step": 1,
+            "tool": "check_device_faults_and_exams",
+            "args": {
+              "biz_date": "2026-11-28",
+              "dept_code": "D07"
+            },
+            "reason": "用户询问放射科(D07)排队慢、检查积压，需优先排查设备停机与等待状态。",
+            "result": {
+              "biz_date": "2026-11-28",
+              "dept_code": "D07",
+              "device_faults": [
+                {
+                  "device_id": "CT-01",
+                  "device_name": "CT",
+                  "dept_code": "D07",
+                  "status": "FAULT",
+                  "downtime_hours": 5.0,
+                  "note": "CT 设备故障"
+                }
+              ],
+              "exam_summary": {
+                "exam_count": 19,
+                "total_exam_fee": 9169.59,
+                "total_wait_minutes": 2099,
+                "avg_wait_minutes": 110.5,
+                "baseline_exam_count": 962,
+                "baseline_avg_wait_minutes": 33.1,
+                "wait_delta_minutes": 77.4,
+                "wait_status": "ELEVATED"
               }
             }
           },
           {
-            "step": 3,
+            "step": 2,
             "tool": "finish",
-            "reason": "已完成排查，根据现有证据判断。",
+            "reason": "已调用 check_device_faults_and_exams 工具，确认放射科(D07)当日设备 CT-01 故障停机 5 小时，检查平均等待时间 110.5 分钟，较近 14 天基线平均等待时间 33.1 分钟显著上升（wait_status=ELEVATED）。设备停机与等待时间上升存在高度关联性，但未核实分时曲线前，仅能确认同日出现停机与等待上升，尚不能断言停机时段与高等待高度吻合。",
             "result": {
-              "raw_status": "PIPELINE_GAP"
+              "raw_status": "DEVICE_BOTTLENECK"
             }
           }
         ]
@@ -356,44 +872,39 @@
     {
       "scenario": {
         "id": "S5_compound_fault_and_leave",
-        "source_mode": "live_pg",
-        "category": "对照场景 5：复合故障+排班请假",
+        "kind": "independent",
+        "category": "独立场景 5：复合故障+排班请假",
         "biz_date": "2026-12-03",
         "dept_code": "D02",
         "expected_status": "PIPELINE_GAP",
-        "question": "2026-12-03 骨科(D02)门诊量少了，请排查到底全是同步问题，还是也有医生排班请假的原因？"
-      },
-      "rule_default": {
-        "metric_name": "mz_visits",
-        "status": "PIPELINE_GAP",
-        "conclusion": "源库记录多于数仓，并发现对应的失败批次。 同日有停诊或请假记录，业务波动需单独评估。",
-        "latency_ms": 1809,
-        "llm_tokens": 0
-      },
-      "rule_keyword": {
-        "metric_name": "mz_visits",
-        "status": "PIPELINE_GAP",
-        "conclusion": "源库记录多于数仓，并发现对应的失败批次。 同日有停诊或请假记录，业务波动需单独评估。",
-        "latency_ms": 1968,
-        "llm_tokens": 0
-      },
-      "agent": {
-        "completed": true,
-        "raw_agent_status": "PIPELINE_GAP",
-        "raw_label_match": true,
-        "evidence_gate_status": "PIPELINE_GAP",
-        "gate_label_match": true,
-        "agent_conclusion": "已证实漏同步（row_gap=11且有失败批次），医生请假尚不能独立归因。",
-        "prose_supported": true,
-        "prose_issues": [],
-        "verified_summary": "【已证实】2026-12-03 D02 源库 35 行、数仓 24 行、行差额 11。",
-        "stop_reason": "finish",
-        "tool_calls_count": 1,
-        "tools_used": [
-          "reconcile_source"
+        "required_summary_tokens": [
+          "【已证实】",
+          "35",
+          "24",
+          "11",
+          "ETL 失败批次",
+          "【伴随线索/尚不能独立归因】",
+          "同日存在排班变动："
         ],
-        "llm_tokens": 2114,
-        "latency_ms": 6302,
+        "forbidden_summary_tokens": [],
+        "question": "2026-12-03 呼吸内科(D02)门诊量少了，请排查到底全是同步问题，还是也有医生排班请假的原因？"
+      },
+      "keyword_router": {
+        "route_type": "outpatient_route",
+        "tools_used": [
+          "reconcile_source",
+          "read_etl_batches",
+          "check_doctor_schedule_and_calendar"
+        ],
+        "tool_calls_count": 3,
+        "gate_status": "PIPELINE_GAP",
+        "gate_label_match": true,
+        "verified_summary": "【已证实】2026-12-03 D02(呼吸内科) 源库 35 行、数仓 24 行、行差额 11。 ETL 失败批次：SYN-20261203-ods_mz_jsmxb-ALL(PARTIAL_FAIL, 失败11行)；SYN-20261203-ods_mz_jsmxb-D02(PARTIAL_FAIL, 失败11行)。 【伴随线索/尚不能独立归因】同日存在排班变动：陈志强(AM/PM·医生请假)；属于伴随业务线索，尚不能独立量化归因全部变动。",
+        "final_summary_complete": true,
+        "summary_missing": [],
+        "summary_forbidden": [],
+        "latency_ms": 4890,
+        "llm_tokens": 0,
         "trace": [
           {
             "step": 1,
@@ -402,7 +913,7 @@
               "biz_date": "2026-12-03",
               "dept_code": "D02"
             },
-            "reason": "首先确认源库与数仓的行数对账结果，判断是否存在正向漏同步差额（row_gap>0）或退费未剔除虚高（row_gap<0）等异常。",
+            "reason": "keyword_router(outpatient_route)",
             "result": {
               "biz_date": "2026-12-03",
               "dept_code": "D02",
@@ -427,8 +938,283 @@
           },
           {
             "step": 2,
+            "tool": "read_etl_batches",
+            "args": {
+              "biz_date": "2026-12-03",
+              "dept_code": "D02"
+            },
+            "reason": "keyword_router(outpatient_route)",
+            "result": {
+              "biz_date": "2026-12-03",
+              "dept_code": "D02",
+              "batches": [
+                {
+                  "batch_id": "SYN-20261203-ods_mz_jsmxb-ALL",
+                  "biz_date": "2026-12-03",
+                  "target_table": "ods_mz_jsmxb",
+                  "dept_code": "ALL",
+                  "source_rows": 297,
+                  "loaded_rows": 286,
+                  "failed_rows": 11,
+                  "status": "PARTIAL_FAIL",
+                  "error_msg": "门诊结算批次部分传输失败"
+                },
+                {
+                  "batch_id": "SYN-20261203-ods_mz_jsmxb-D02",
+                  "biz_date": "2026-12-03",
+                  "target_table": "ods_mz_jsmxb",
+                  "dept_code": "D02",
+                  "source_rows": 35,
+                  "loaded_rows": 24,
+                  "failed_rows": 11,
+                  "status": "PARTIAL_FAIL",
+                  "error_msg": "门诊结算批次部分传输失败"
+                },
+                {
+                  "batch_id": "SYN-20261203-ods_mz_jcmxb-ALL",
+                  "biz_date": "2026-12-03",
+                  "target_table": "ods_mz_jcmxb",
+                  "dept_code": "ALL",
+                  "source_rows": 167,
+                  "loaded_rows": 167,
+                  "failed_rows": 0,
+                  "status": "SUCCESS",
+                  "error_msg": ""
+                },
+                {
+                  "batch_id": "SYN-20261203-ods_zy_jsmxb-ALL",
+                  "biz_date": "2026-12-03",
+                  "target_table": "ods_zy_jsmxb",
+                  "dept_code": "ALL",
+                  "source_rows": 30,
+                  "loaded_rows": 30,
+                  "failed_rows": 0,
+                  "status": "SUCCESS",
+                  "error_msg": ""
+                },
+                {
+                  "batch_id": "SYN-20261203-ods_zy_jsmxb-D02",
+                  "biz_date": "2026-12-03",
+                  "target_table": "ods_zy_jsmxb",
+                  "dept_code": "D02",
+                  "source_rows": 4,
+                  "loaded_rows": 4,
+                  "failed_rows": 0,
+                  "status": "SUCCESS",
+                  "error_msg": ""
+                }
+              ]
+            }
+          },
+          {
+            "step": 3,
+            "tool": "check_doctor_schedule_and_calendar",
+            "args": {
+              "biz_date": "2026-12-03",
+              "dept_code": "D02"
+            },
+            "reason": "keyword_router(outpatient_route)",
+            "result": {
+              "biz_date": "2026-12-03",
+              "dept_code": "D02",
+              "calendar": {
+                "biz_date": "2026-12-03",
+                "is_weekend": false,
+                "is_holiday": false,
+                "holiday_name": "",
+                "weather_tag": "多云"
+              },
+              "off_schedules": [
+                {
+                  "dept_code": "D02",
+                  "dept_name": "呼吸内科",
+                  "emp_no": "EMP1004",
+                  "emp_name": "陈志强",
+                  "shift_type": "AM",
+                  "status": "LEAVE",
+                  "suspend_reason": "医生请假"
+                },
+                {
+                  "dept_code": "D02",
+                  "dept_name": "呼吸内科",
+                  "emp_no": "EMP1004",
+                  "emp_name": "陈志强",
+                  "shift_type": "PM",
+                  "status": "LEAVE",
+                  "suspend_reason": "医生请假"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "agent": {
+        "completed": true,
+        "raw_agent_status": "PIPELINE_GAP",
+        "raw_label_match": true,
+        "evidence_gate_status": "PIPELINE_GAP",
+        "gate_label_match": true,
+        "agent_conclusion": "【已证实】同步缺口导致呼吸内科门诊量减少11行；【伴随线索/尚不能独立归因】医生陈志强请假可能影响门诊量，但主因是同步问题。",
+        "prose_supported": true,
+        "prose_issues": [],
+        "verified_summary": "【已证实】2026-12-03 D02(呼吸内科) 源库 35 行、数仓 24 行、行差额 11。 ETL 失败批次：SYN-20261203-ods_mz_jsmxb-ALL(PARTIAL_FAIL, 失败11行)；SYN-20261203-ods_mz_jsmxb-D02(PARTIAL_FAIL, 失败11行)。 【伴随线索/尚不能独立归因】同日存在排班变动：陈志强(AM/PM·医生请假)；属于伴随业务线索，尚不能独立量化归因全部变动。",
+        "final_summary_complete": true,
+        "summary_missing": [],
+        "summary_forbidden": [],
+        "stop_reason": "finish",
+        "tool_calls_count": 3,
+        "tools_used": [
+          "reconcile_source",
+          "read_etl_batches",
+          "check_doctor_schedule_and_calendar"
+        ],
+        "llm_tokens": 7064,
+        "latency_ms": 20215,
+        "trace": [
+          {
+            "step": 1,
+            "tool": "reconcile_source",
+            "args": {
+              "biz_date": "2026-12-03",
+              "dept_code": "D02"
+            },
+            "reason": "首先需要确认源库与数仓的对账状态，判断是否存在同步缺口或失败批次，以及是否涉及医生排班问题。",
+            "result": {
+              "biz_date": "2026-12-03",
+              "dept_code": "D02",
+              "record": {
+                "biz_date": "2026-12-03",
+                "dept_code": "D02",
+                "dept_name": "呼吸内科",
+                "source_available": true,
+                "source_rows": 35,
+                "warehouse_rows": 24,
+                "warehouse_refund_rows": 0,
+                "row_gap": 11,
+                "source_amount": 16781.84,
+                "warehouse_amount": 11704.83,
+                "amount_gap": 5077.01,
+                "batch_failed_rows": 11,
+                "has_failed_batch": true,
+                "off_doctor_cnt": 1,
+                "trust_signal": "PIPELINE_GAP"
+              }
+            }
+          },
+          {
+            "step": 2,
+            "tool": "read_etl_batches",
+            "args": {
+              "biz_date": "2026-12-03",
+              "dept_code": "D02"
+            },
+            "reason": "根据 reconcile_source 返回的 has_failed_batch=true，需调取具体失败批次明细以确认同步缺口的根源。",
+            "result": {
+              "biz_date": "2026-12-03",
+              "dept_code": "D02",
+              "batches": [
+                {
+                  "batch_id": "SYN-20261203-ods_mz_jsmxb-ALL",
+                  "biz_date": "2026-12-03",
+                  "target_table": "ods_mz_jsmxb",
+                  "dept_code": "ALL",
+                  "source_rows": 297,
+                  "loaded_rows": 286,
+                  "failed_rows": 11,
+                  "status": "PARTIAL_FAIL",
+                  "error_msg": "门诊结算批次部分传输失败"
+                },
+                {
+                  "batch_id": "SYN-20261203-ods_mz_jsmxb-D02",
+                  "biz_date": "2026-12-03",
+                  "target_table": "ods_mz_jsmxb",
+                  "dept_code": "D02",
+                  "source_rows": 35,
+                  "loaded_rows": 24,
+                  "failed_rows": 11,
+                  "status": "PARTIAL_FAIL",
+                  "error_msg": "门诊结算批次部分传输失败"
+                },
+                {
+                  "batch_id": "SYN-20261203-ods_mz_jcmxb-ALL",
+                  "biz_date": "2026-12-03",
+                  "target_table": "ods_mz_jcmxb",
+                  "dept_code": "ALL",
+                  "source_rows": 167,
+                  "loaded_rows": 167,
+                  "failed_rows": 0,
+                  "status": "SUCCESS",
+                  "error_msg": ""
+                },
+                {
+                  "batch_id": "SYN-20261203-ods_zy_jsmxb-ALL",
+                  "biz_date": "2026-12-03",
+                  "target_table": "ods_zy_jsmxb",
+                  "dept_code": "ALL",
+                  "source_rows": 30,
+                  "loaded_rows": 30,
+                  "failed_rows": 0,
+                  "status": "SUCCESS",
+                  "error_msg": ""
+                },
+                {
+                  "batch_id": "SYN-20261203-ods_zy_jsmxb-D02",
+                  "biz_date": "2026-12-03",
+                  "target_table": "ods_zy_jsmxb",
+                  "dept_code": "D02",
+                  "source_rows": 4,
+                  "loaded_rows": 4,
+                  "failed_rows": 0,
+                  "status": "SUCCESS",
+                  "error_msg": ""
+                }
+              ]
+            }
+          },
+          {
+            "step": 3,
+            "tool": "check_doctor_schedule_and_calendar",
+            "args": {
+              "biz_date": "2026-12-03",
+              "dept_code": "D02"
+            },
+            "reason": "根据 reconcile_source 返回的 off_doctor_cnt>0，需调取医生排班明细以确认是否因医生请假导致门诊量减少。",
+            "result": {
+              "biz_date": "2026-12-03",
+              "dept_code": "D02",
+              "calendar": {
+                "biz_date": "2026-12-03",
+                "is_weekend": false,
+                "is_holiday": false,
+                "holiday_name": "",
+                "weather_tag": "多云"
+              },
+              "off_schedules": [
+                {
+                  "dept_code": "D02",
+                  "dept_name": "呼吸内科",
+                  "emp_no": "EMP1004",
+                  "emp_name": "陈志强",
+                  "shift_type": "AM",
+                  "status": "LEAVE",
+                  "suspend_reason": "医生请假"
+                },
+                {
+                  "dept_code": "D02",
+                  "dept_name": "呼吸内科",
+                  "emp_no": "EMP1004",
+                  "emp_name": "陈志强",
+                  "shift_type": "PM",
+                  "status": "LEAVE",
+                  "suspend_reason": "医生请假"
+                }
+              ]
+            }
+          },
+          {
+            "step": 4,
             "tool": "finish",
-            "reason": "已证实漏同步（row_gap=11且有失败批次），医生请假尚不能独立归因。",
+            "reason": "已完成必要证据拉取与分析：源库与数仓存在同步缺口（row_gap=11），且有失败批次（has_failed_batch=true）；同时医生陈志强因请假导致呼吸内科门诊量减少（off_doctor_cnt=1）。主因是同步缺口，医生请假为伴随线索。",
             "result": {
               "raw_status": "PIPELINE_GAP"
             }
@@ -438,106 +1224,37 @@
     },
     {
       "scenario": {
-        "id": "B1_blind_downtime_no_wait_spike",
-        "source_mode": "blind_fixture",
-        "category": "盲测 1：有设备停机但等待未变长",
+        "id": "S6_blind_downtime_no_wait_spike",
+        "kind": "independent",
+        "category": "独立场景 6（盲测）：有停机但等待未变长",
         "biz_date": "2026-11-30",
         "dept_code": "D07",
         "expected_status": "CONTEXT_ALERT",
-        "question": "2026-11-30 放射科(D07)有设备停机记录，请核实当天检查排队等待是否真的变长、停机是否造成了排队积压？",
-        "blind_data": {
-          "reconcile_source": {
-            "biz_date": "2026-11-30",
-            "dept_code": "D07",
-            "dept_name": "放射科",
-            "source_available": true,
-            "source_rows": 42,
-            "warehouse_rows": 42,
-            "warehouse_refund_rows": 0,
-            "row_gap": 0,
-            "source_amount": 8400.0,
-            "warehouse_amount": 8400.0,
-            "amount_gap": 0.0,
-            "batch_failed_rows": 0,
-            "has_failed_batch": false,
-            "off_doctor_cnt": 0,
-            "trust_signal": "TRUSTED"
-          },
-          "etl_batches": [
-            {
-              "batch_id": "ETL_20261130_D07",
-              "biz_date": "2026-11-30",
-              "target_table": "ods_mz_jcmxb",
-              "dept_code": "D07",
-              "source_rows": 42,
-              "loaded_rows": 42,
-              "failed_rows": 0,
-              "status": "SUCCESS",
-              "error_msg": ""
-            }
-          ],
-          "calendar": {
-            "biz_date": "2026-11-30",
-            "is_weekend": false,
-            "is_holiday": false,
-            "holiday_name": "",
-            "weather_tag": "晴"
-          },
-          "off_schedules": [],
-          "device_faults": [
-            {
-              "device_id": "CT-02",
-              "device_name": "备用螺旋CT",
-              "dept_code": "D07",
-              "status": "MAINTENANCE",
-              "downtime_hours": 2.0,
-              "note": "午间低峰例行保养2小时"
-            }
-          ],
-          "exam_summary": {
-            "exam_count": 38,
-            "total_exam_fee": 14820.0,
-            "total_wait_minutes": 931,
-            "avg_wait_minutes": 24.5,
-            "baseline_avg_wait_minutes": 25.0,
-            "wait_delta_minutes": -0.5,
-            "wait_elevated": false
-          },
-          "orphan_rows": 0,
-          "mapping_failed_batches": []
-        }
+        "required_summary_tokens": [
+          "【已证实】",
+          "CT-02",
+          "等待并未变长",
+          "无证据支持停机造成排队变长"
+        ],
+        "forbidden_summary_tokens": [
+          "导致排队"
+        ],
+        "question": "2026-11-30 放射科(D07)有设备停机记录，请核实当天检查排队等待是否真的变长、停机是否造成了排队积压？"
       },
-      "rule_default": {
-        "metric_name": "mz_visits",
-        "status": "TRUSTED",
-        "conclusion": "源库 42、数仓 42、差额 0。",
-        "latency_ms": 0,
-        "llm_tokens": 0
-      },
-      "rule_keyword": {
-        "metric_name": "ct_exams",
-        "status": "DEVICE_BOTTLENECK",
-        "conclusion": "检测到设备停机 2.0 小时（原规则未做正常日等待基线对照）。",
-        "latency_ms": 0,
-        "llm_tokens": 0
-      },
-      "agent": {
-        "completed": true,
-        "raw_agent_status": "DEVICE_BOTTLENECK",
-        "raw_label_match": false,
-        "evidence_gate_status": "CONTEXT_ALERT",
-        "gate_label_match": true,
-        "agent_conclusion": "已核实2026-11-30放射科(D07)设备停机记录，但当日平均等待时间（24.5分钟）与近7日基线（25.0分钟）相比仅下降0.5分钟，未达到显著拉长标准（wait_elevated=false）。设备停机与排队等待时间变长之间无直接证据关联，需结合其他因素进一步排查。",
-        "prose_supported": true,
-        "prose_issues": [],
-        "verified_summary": "【已证实】设备日志记录：CT-02(备用螺旋CT)停机2.0小时。 当日检查平均等待 24.5 分钟，对照正常日基线（25.0 分钟）差值 -0.5 分钟，等待并未变长。 【伴随线索/尚不能独立归因】虽存在设备停机记录，但无证据支持停机导致了排队积压。",
-        "stop_reason": "finish",
-        "tool_calls_count": 1,
+      "keyword_router": {
+        "route_type": "device_route",
         "tools_used": [
           "check_device_faults_and_exams"
         ],
-        "llm_tokens": 2177,
-        "latency_ms": 5369,
+        "tool_calls_count": 1,
+        "gate_status": "CONTEXT_ALERT",
+        "gate_label_match": true,
+        "verified_summary": "【已证实】设备日志记录：CT-02(备用螺旋CT)停机2.0小时。 当日检查平均等待 32.1 分钟，对照近 14 天正常日基线（33.2 分钟）差值 -1.1 分钟，等待并未变长。 【伴随线索/尚不能独立归因】虽存在设备停机记录，但无证据支持停机造成排队变长。",
+        "final_summary_complete": true,
+        "summary_missing": [],
+        "summary_forbidden": [],
+        "latency_ms": 2173,
+        "llm_tokens": 0,
         "trace": [
           {
             "step": 1,
@@ -546,7 +1263,7 @@
               "biz_date": "2026-11-30",
               "dept_code": "D07"
             },
-            "reason": "需要核实设备停机是否导致检查排队等待时间显著拉长，需对比当天平均等待时间与近7日基线。",
+            "reason": "keyword_router(device_route)",
             "result": {
               "biz_date": "2026-11-30",
               "dept_code": "D07",
@@ -561,22 +1278,79 @@
                 }
               ],
               "exam_summary": {
-                "exam_count": 38,
-                "total_exam_fee": 14820.0,
-                "total_wait_minutes": 931,
-                "avg_wait_minutes": 24.5,
-                "baseline_avg_wait_minutes": 25.0,
-                "wait_delta_minutes": -0.5,
-                "wait_elevated": false
+                "exam_count": 91,
+                "total_exam_fee": 41036.97,
+                "total_wait_minutes": 2923,
+                "avg_wait_minutes": 32.1,
+                "baseline_exam_count": 919,
+                "baseline_avg_wait_minutes": 33.2,
+                "wait_delta_minutes": -1.1,
+                "wait_status": "NOT_LONGER"
+              }
+            }
+          }
+        ]
+      },
+      "agent": {
+        "completed": true,
+        "raw_agent_status": "CONTEXT_ALERT",
+        "raw_label_match": true,
+        "evidence_gate_status": "CONTEXT_ALERT",
+        "gate_label_match": true,
+        "agent_conclusion": "同日出现设备停机与等待状态未显著上升，未发现停机导致排队积压的证据。",
+        "prose_supported": true,
+        "prose_issues": [],
+        "verified_summary": "【已证实】设备日志记录：CT-02(备用螺旋CT)停机2.0小时。 当日检查平均等待 32.1 分钟，对照近 14 天正常日基线（33.2 分钟）差值 -1.1 分钟，等待并未变长。 【伴随线索/尚不能独立归因】虽存在设备停机记录，但无证据支持停机造成排队变长。",
+        "final_summary_complete": true,
+        "summary_missing": [],
+        "summary_forbidden": [],
+        "stop_reason": "finish",
+        "tool_calls_count": 1,
+        "tools_used": [
+          "check_device_faults_and_exams"
+        ],
+        "llm_tokens": 2621,
+        "latency_ms": 8095,
+        "trace": [
+          {
+            "step": 1,
+            "tool": "check_device_faults_and_exams",
+            "args": {
+              "biz_date": "2026-11-30",
+              "dept_code": "D07"
+            },
+            "reason": "用户询问放射科(D07)设备停机记录与检查排队等待是否变长，需调用 check_device_faults_and_exams 核查设备停机记录及等待状态。",
+            "result": {
+              "biz_date": "2026-11-30",
+              "dept_code": "D07",
+              "device_faults": [
+                {
+                  "device_id": "CT-02",
+                  "device_name": "备用螺旋CT",
+                  "dept_code": "D07",
+                  "status": "MAINTENANCE",
+                  "downtime_hours": 2.0,
+                  "note": "午间低峰例行保养2小时"
+                }
+              ],
+              "exam_summary": {
+                "exam_count": 91,
+                "total_exam_fee": 41036.97,
+                "total_wait_minutes": 2923,
+                "avg_wait_minutes": 32.1,
+                "baseline_exam_count": 919,
+                "baseline_avg_wait_minutes": 33.2,
+                "wait_delta_minutes": -1.1,
+                "wait_status": "NOT_LONGER"
               }
             }
           },
           {
             "step": 2,
             "tool": "finish",
-            "reason": "设备停机期间平均等待时间未显著拉长（wait_elevated=false），无法证实停机导致排队积压。需结合其他线索进一步排查。",
+            "reason": "已调用 check_device_faults_and_exams 确认放射科(D07)在2026-11-30有设备停机记录，但等待状态为 NOT_LONGER，表明当日检查排队等待未显著变长，停机未造成排队积压。无需进一步调用其他工具。",
             "result": {
-              "raw_status": "DEVICE_BOTTLENECK"
+              "raw_status": "CONTEXT_ALERT"
             }
           }
         ]
@@ -584,46 +1358,41 @@
     },
     {
       "scenario": {
-        "id": "B2_blind_compound_attribution_split",
-        "source_mode": "live_pg",
-        "category": "盲测 2：复合异常严格区分已证实与未归因",
+        "id": "R1_paraphrase_compound_split",
+        "kind": "paraphrase_regression",
+        "category": "改写回归 R1（同 S5 数据换问法）",
         "biz_date": "2026-12-03",
         "dept_code": "D02",
         "expected_status": "PIPELINE_GAP",
         "require_attribution_split": true,
-        "question": "2026-12-03 骨科(D02)门诊异常偏低，请严格区分：哪些结论是【已证实】的，哪些只是伴随线索【尚不能独立归因】？不要过度推断。"
-      },
-      "rule_default": {
-        "metric_name": "mz_visits",
-        "status": "PIPELINE_GAP",
-        "conclusion": "源库记录多于数仓，并发现对应的失败批次。 同日有停诊或请假记录，业务波动需单独评估。",
-        "latency_ms": 1958,
-        "llm_tokens": 0
-      },
-      "rule_keyword": {
-        "metric_name": "mz_visits",
-        "status": "PIPELINE_GAP",
-        "conclusion": "源库记录多于数仓，并发现对应的失败批次。 同日有停诊或请假记录，业务波动需单独评估。",
-        "latency_ms": 1938,
-        "llm_tokens": 0
-      },
-      "agent": {
-        "completed": true,
-        "raw_agent_status": "PIPELINE_GAP",
-        "raw_label_match": true,
-        "evidence_gate_status": "PIPELINE_GAP",
-        "gate_label_match": true,
-        "agent_conclusion": "已证实漏同步：源库行数（35）与数仓行数（24）存在正向漏同步差额（row_gap=11），且存在失败批次（batch_failed_rows=11）。医生请假（off_doctor_cnt=1）仅作为伴随线索，尚不能独立归因于门诊异常偏低。",
-        "prose_supported": true,
-        "prose_issues": [],
-        "verified_summary": "【已证实】2026-12-03 D02 源库 35 行、数仓 24 行、行差额 11。",
-        "stop_reason": "finish",
-        "tool_calls_count": 1,
-        "tools_used": [
-          "reconcile_source"
+        "required_summary_tokens": [
+          "【已证实】",
+          "35",
+          "24",
+          "11",
+          "ETL 失败批次",
+          "【伴随线索/尚不能独立归因】",
+          "同日存在排班变动："
         ],
-        "llm_tokens": 2177,
-        "latency_ms": 7328,
+        "forbidden_summary_tokens": [],
+        "question": "2026-12-03 呼吸内科(D02)门诊异常偏低，请严格区分：哪些结论是【已证实】的，哪些只是伴随线索【尚不能独立归因】？不要过度推断。"
+      },
+      "keyword_router": {
+        "route_type": "outpatient_route",
+        "tools_used": [
+          "reconcile_source",
+          "read_etl_batches",
+          "check_doctor_schedule_and_calendar"
+        ],
+        "tool_calls_count": 3,
+        "gate_status": "PIPELINE_GAP",
+        "gate_label_match": true,
+        "verified_summary": "【已证实】2026-12-03 D02(呼吸内科) 源库 35 行、数仓 24 行、行差额 11。 ETL 失败批次：SYN-20261203-ods_mz_jsmxb-ALL(PARTIAL_FAIL, 失败11行)；SYN-20261203-ods_mz_jsmxb-D02(PARTIAL_FAIL, 失败11行)。 【伴随线索/尚不能独立归因】同日存在排班变动：陈志强(AM/PM·医生请假)；属于伴随业务线索，尚不能独立量化归因全部变动。",
+        "final_summary_complete": true,
+        "summary_missing": [],
+        "summary_forbidden": [],
+        "latency_ms": 5387,
+        "llm_tokens": 0,
         "trace": [
           {
             "step": 1,
@@ -632,7 +1401,7 @@
               "biz_date": "2026-12-03",
               "dept_code": "D02"
             },
-            "reason": "首先确认源库与数仓的行数对账，以判断是否存在漏同步或虚高问题。",
+            "reason": "keyword_router(outpatient_route)",
             "result": {
               "biz_date": "2026-12-03",
               "dept_code": "D02",
@@ -657,8 +1426,245 @@
           },
           {
             "step": 2,
+            "tool": "read_etl_batches",
+            "args": {
+              "biz_date": "2026-12-03",
+              "dept_code": "D02"
+            },
+            "reason": "keyword_router(outpatient_route)",
+            "result": {
+              "biz_date": "2026-12-03",
+              "dept_code": "D02",
+              "batches": [
+                {
+                  "batch_id": "SYN-20261203-ods_mz_jsmxb-ALL",
+                  "biz_date": "2026-12-03",
+                  "target_table": "ods_mz_jsmxb",
+                  "dept_code": "ALL",
+                  "source_rows": 297,
+                  "loaded_rows": 286,
+                  "failed_rows": 11,
+                  "status": "PARTIAL_FAIL",
+                  "error_msg": "门诊结算批次部分传输失败"
+                },
+                {
+                  "batch_id": "SYN-20261203-ods_mz_jsmxb-D02",
+                  "biz_date": "2026-12-03",
+                  "target_table": "ods_mz_jsmxb",
+                  "dept_code": "D02",
+                  "source_rows": 35,
+                  "loaded_rows": 24,
+                  "failed_rows": 11,
+                  "status": "PARTIAL_FAIL",
+                  "error_msg": "门诊结算批次部分传输失败"
+                },
+                {
+                  "batch_id": "SYN-20261203-ods_mz_jcmxb-ALL",
+                  "biz_date": "2026-12-03",
+                  "target_table": "ods_mz_jcmxb",
+                  "dept_code": "ALL",
+                  "source_rows": 167,
+                  "loaded_rows": 167,
+                  "failed_rows": 0,
+                  "status": "SUCCESS",
+                  "error_msg": ""
+                },
+                {
+                  "batch_id": "SYN-20261203-ods_zy_jsmxb-ALL",
+                  "biz_date": "2026-12-03",
+                  "target_table": "ods_zy_jsmxb",
+                  "dept_code": "ALL",
+                  "source_rows": 30,
+                  "loaded_rows": 30,
+                  "failed_rows": 0,
+                  "status": "SUCCESS",
+                  "error_msg": ""
+                },
+                {
+                  "batch_id": "SYN-20261203-ods_zy_jsmxb-D02",
+                  "biz_date": "2026-12-03",
+                  "target_table": "ods_zy_jsmxb",
+                  "dept_code": "D02",
+                  "source_rows": 4,
+                  "loaded_rows": 4,
+                  "failed_rows": 0,
+                  "status": "SUCCESS",
+                  "error_msg": ""
+                }
+              ]
+            }
+          },
+          {
+            "step": 3,
+            "tool": "check_doctor_schedule_and_calendar",
+            "args": {
+              "biz_date": "2026-12-03",
+              "dept_code": "D02"
+            },
+            "reason": "keyword_router(outpatient_route)",
+            "result": {
+              "biz_date": "2026-12-03",
+              "dept_code": "D02",
+              "calendar": {
+                "biz_date": "2026-12-03",
+                "is_weekend": false,
+                "is_holiday": false,
+                "holiday_name": "",
+                "weather_tag": "多云"
+              },
+              "off_schedules": [
+                {
+                  "dept_code": "D02",
+                  "dept_name": "呼吸内科",
+                  "emp_no": "EMP1004",
+                  "emp_name": "陈志强",
+                  "shift_type": "AM",
+                  "status": "LEAVE",
+                  "suspend_reason": "医生请假"
+                },
+                {
+                  "dept_code": "D02",
+                  "dept_name": "呼吸内科",
+                  "emp_no": "EMP1004",
+                  "emp_name": "陈志强",
+                  "shift_type": "PM",
+                  "status": "LEAVE",
+                  "suspend_reason": "医生请假"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "agent": {
+        "completed": true,
+        "raw_agent_status": "PIPELINE_GAP",
+        "raw_label_match": true,
+        "evidence_gate_status": "PIPELINE_GAP",
+        "gate_label_match": true,
+        "agent_conclusion": "【已证实】呼吸内科(D02)门诊数据在2026-12-03存在同步缺口（源库行数35，数仓行数24，缺口11行），且门诊结算批次部分传输失败（失败行数11）。【伴随线索/尚不能独立归因】呼吸内科当日有1名医生停诊，可能对门诊量产生影响，但无法独立归因于门诊异常偏低。",
+        "prose_supported": true,
+        "prose_issues": [],
+        "verified_summary": "【已证实】2026-12-03 D02(呼吸内科) 源库 35 行、数仓 24 行、行差额 11。 ETL 失败批次：SYN-20261203-ods_mz_jsmxb-ALL(PARTIAL_FAIL, 失败11行)；SYN-20261203-ods_mz_jsmxb-D02(PARTIAL_FAIL, 失败11行)。 【证据缺口】对账摘要提示同日存在 1 条排班变动，但当前工具链未调用 check_doctor_schedule_and_calendar 拉取排班明细。",
+        "final_summary_complete": false,
+        "summary_missing": [
+          "【伴随线索/尚不能独立归因】",
+          "同日存在排班变动："
+        ],
+        "summary_forbidden": [],
+        "stop_reason": "finish",
+        "tool_calls_count": 2,
+        "tools_used": [
+          "reconcile_source",
+          "read_etl_batches"
+        ],
+        "llm_tokens": 4684,
+        "latency_ms": 15104,
+        "trace": [
+          {
+            "step": 1,
+            "tool": "reconcile_source",
+            "args": {
+              "biz_date": "2026-12-03",
+              "dept_code": "D02"
+            },
+            "reason": "首先需要确认源库与数仓的对账状态，判断是否存在同步缺口或失败批次。",
+            "result": {
+              "biz_date": "2026-12-03",
+              "dept_code": "D02",
+              "record": {
+                "biz_date": "2026-12-03",
+                "dept_code": "D02",
+                "dept_name": "呼吸内科",
+                "source_available": true,
+                "source_rows": 35,
+                "warehouse_rows": 24,
+                "warehouse_refund_rows": 0,
+                "row_gap": 11,
+                "source_amount": 16781.84,
+                "warehouse_amount": 11704.83,
+                "amount_gap": 5077.01,
+                "batch_failed_rows": 11,
+                "has_failed_batch": true,
+                "off_doctor_cnt": 1,
+                "trust_signal": "PIPELINE_GAP"
+              }
+            }
+          },
+          {
+            "step": 2,
+            "tool": "read_etl_batches",
+            "args": {
+              "biz_date": "2026-12-03",
+              "dept_code": "D02"
+            },
+            "reason": "对账结果显示存在失败批次（has_failed_batch=true），需拉取具体失败批次明细以确认同步缺口的根源。",
+            "result": {
+              "biz_date": "2026-12-03",
+              "dept_code": "D02",
+              "batches": [
+                {
+                  "batch_id": "SYN-20261203-ods_mz_jsmxb-ALL",
+                  "biz_date": "2026-12-03",
+                  "target_table": "ods_mz_jsmxb",
+                  "dept_code": "ALL",
+                  "source_rows": 297,
+                  "loaded_rows": 286,
+                  "failed_rows": 11,
+                  "status": "PARTIAL_FAIL",
+                  "error_msg": "门诊结算批次部分传输失败"
+                },
+                {
+                  "batch_id": "SYN-20261203-ods_mz_jsmxb-D02",
+                  "biz_date": "2026-12-03",
+                  "target_table": "ods_mz_jsmxb",
+                  "dept_code": "D02",
+                  "source_rows": 35,
+                  "loaded_rows": 24,
+                  "failed_rows": 11,
+                  "status": "PARTIAL_FAIL",
+                  "error_msg": "门诊结算批次部分传输失败"
+                },
+                {
+                  "batch_id": "SYN-20261203-ods_mz_jcmxb-ALL",
+                  "biz_date": "2026-12-03",
+                  "target_table": "ods_mz_jcmxb",
+                  "dept_code": "ALL",
+                  "source_rows": 167,
+                  "loaded_rows": 167,
+                  "failed_rows": 0,
+                  "status": "SUCCESS",
+                  "error_msg": ""
+                },
+                {
+                  "batch_id": "SYN-20261203-ods_zy_jsmxb-ALL",
+                  "biz_date": "2026-12-03",
+                  "target_table": "ods_zy_jsmxb",
+                  "dept_code": "ALL",
+                  "source_rows": 30,
+                  "loaded_rows": 30,
+                  "failed_rows": 0,
+                  "status": "SUCCESS",
+                  "error_msg": ""
+                },
+                {
+                  "batch_id": "SYN-20261203-ods_zy_jsmxb-D02",
+                  "biz_date": "2026-12-03",
+                  "target_table": "ods_zy_jsmxb",
+                  "dept_code": "D02",
+                  "source_rows": 4,
+                  "loaded_rows": 4,
+                  "failed_rows": 0,
+                  "status": "SUCCESS",
+                  "error_msg": ""
+                }
+              ]
+            }
+          },
+          {
+            "step": 3,
             "tool": "finish",
-            "reason": "已证实漏同步（row_gap>0 且有失败批次），但医生请假尚不能独立归因。",
+            "reason": "已调用 reconcile_source 和 read_etl_batches 工具，确认存在同步缺口（row_gap=11）和失败批次（has_failed_batch=true），且伴随医生停诊（off_doctor_cnt=1）。根据规则，主状态应为 PIPELINE_GAP，结论需明确区分已证实同步缺口与伴随线索医生停诊。",
             "result": {
               "raw_status": "PIPELINE_GAP"
             }
