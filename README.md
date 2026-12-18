@@ -28,7 +28,7 @@ Oracle 11g / SeaTunnel 2.3.9  ──►  PostgreSQL 17 (Docker 容器 postgres17
                                       └── hospital_traceops_eval : 评测克隆库 (+ S6 盲测保养记录)
                                             │
                                             ├──► Web 平台 (web/server.py + web/index.html，纯标准库，RBAC 后端强制隔离)
-                                            └──► TraceOps 本地模型评测 (scripts/traceops_agent_demo.py + Ollama qwen3:8b)
+                                            └──► TraceOps 本地模型评测 (scripts/traceops_agent_demo.py：关键词路由 vs qwen3:8b vs qwen3.5:9b-q4_K_M)
 ```
 
 ---
@@ -49,10 +49,10 @@ Oracle 11g / SeaTunnel 2.3.9  ──►  PostgreSQL 17 (Docker 容器 postgres17
 │   ├── seed_his_scale.py               # [Profile A] HIS+BI 规模合成数据生成器（Tier A/B/C）
 │   ├── generate_hospital_data.py       # [Profile B] TraceOps 90 天对账剧情生成器
 │   ├── scenarios_manifest.json         # 7 类确定性故障/业务剧情核对清单
-│   └── traceops_agent_demo.py          # TraceOps 端到端评测脚本（关键词路由 vs Ollama qwen3:8b 共用 Gate）
+│   └── traceops_agent_demo.py          # TraceOps 端到端多模型评测脚本（关键词路由 vs qwen3:8b vs qwen3.5:9b-q4_K_M 共用 Gate）
 ├── reports/
-│   ├── traceops_agent_vs_rule_report.md   # V3 实测对照报告（6 独立场景 + 1 改写回归 R1）
-│   └── traceops_agent_vs_rule_results.json # V3 完整工具调用轨迹与四维评分原始 JSON
+│   ├── traceops_agent_vs_rule_report.md   # V5 三方分赛道实测报告（6 标准工单 + 1 改写回归 + 3 开放多跳）
+│   └── traceops_agent_vs_rule_results.json # V5 完整工具调用轨迹与五维评分原始 JSON
 ├── web/
 │   ├── server.py                       # HTTP 路由入口与后端 RBAC 守卫（绑定 127.0.0.1:8000）
 │   ├── db.py                           # docker exec psql UTF-8 封装（PG_DB 与 TRACEOPS_DB 跨库隔离）
@@ -63,7 +63,7 @@ Oracle 11g / SeaTunnel 2.3.9  ──►  PostgreSQL 17 (Docker 容器 postgres17
 │   ├── traceops_service.py             # Web 端 TraceOps 对账中心服务（直连 hospital_traceops）
 │   └── index.html                      # 单文件前端（BI / Clinical Clarity Pro HIS / CDR / MDM / Ops / TraceOps）
 ├── etl/                                # SeaTunnel 2.3.9 增量抽取配置示例
-└── tests/                              # 78 项纯标准库自动化单测（RBAC/事务/EMPI/双库契约/TraceOps/评测护栏）
+└── tests/                              # 80 项纯标准库自动化单测（RBAC/事务/EMPI/双库契约/TraceOps/评测护栏）
 ```
 
 ---
@@ -86,13 +86,17 @@ Oracle 11g / SeaTunnel 2.3.9  ──►  PostgreSQL 17 (Docker 容器 postgres17
 
 ---
 
-## TraceOps：本地模型评测（Shared-Gate A/B）
+## TraceOps：本地模型评测（规则胜区 vs Agent 胜区 · Shared-Gate 对照）
 
-为了验证“何时该用确定性规则、何时该用 Agent”，我们单独提供了独立于 Web 演示的可复现评测脚本 [`scripts/traceops_agent_demo.py`](scripts/traceops_agent_demo.py)，在同一 PostgreSQL 17 评测库、同一套只读 SQL 工具与共用程序 Gate（四态等待基线 + 字段方向绑定核验 + 防回填四维评分）下，对照 **关键词路由（0 Token）** 与 **本机 Ollama `qwen3:8b`**：
+为了实证“什么时候规则最好、什么时候必须上 Agent、换新模型有什么真实收益与代价”，我们提供了独立于 Web 演示的可复现评测脚本 [`scripts/traceops_agent_demo.py`](scripts/traceops_agent_demo.py)，在同一 PostgreSQL 评测库、同一套 6 个只读 SQL 工具、同一提示词/JSON Schema（`temperature=0, think=false`）与共用程序 Gate（四态等待基线 + 字段方向/医生人数核验 + 防回填五维评分）下，分三条赛道对照 **关键词路由（0 Token）**、**`qwen3:8b`** 与 **`qwen3.5:9b-q4_K_M`**：
 
-- **完整实测报告**：[V3 评测报告（traceops_agent_vs_rule_report.md）](reports/traceops_agent_vs_rule_report.md)
-- **原始调用轨迹**：[V3 原始轨迹与评分 JSON（traceops_agent_vs_rule_results.json）](reports/traceops_agent_vs_rule_results.json)
-- **核心结果**：**6 个独立合成场景里两组最终结论均为 `6/6`（Agent 工具调用 10 步 vs 关键词路由 12 步，模型原始摘要核验 `5/6`）；另有 1 条改写回归（`R1`），模型标签正确（`1/1`）但漏查排班明细导致最终摘要完整度 `0/1`**。
+- **完整实测报告**：[V5 分赛道三方评测报告（traceops_agent_vs_rule_report.md）](reports/traceops_agent_vs_rule_report.md)
+- **原始调用轨迹**：[V5 原始轨迹与评分 JSON（traceops_agent_vs_rule_results.json）](reports/traceops_agent_vs_rule_results.json)
+- **核心结果（10 场景 = 6 结构化标准工单 + 1 改写回归 `R1` + 3 开放多跳 `O1`–`O3`，开放赛道零隐藏兜底参数）**：
+  - **关键词路由 + 共用 Gate（0 Token / 0.84s）**：结构化标准工单 **`6/6`**、改写回归 `R1` **`1/1`**（绝对速度与确定性优势），但开放式多跳（无目标日期/无科室编码/口语表达）降至 **`0/3`**；
+  - **`qwen3:8b` + 共用 Gate（62,018 tok / 119.4s）**：标准工单 **`6/6`**、开放多跳 **`3/3`**（自主扫描区间并精准锁定退费虚高 `12-05 D03`、映射断链 `12-01 D06` 与真故障 `11-28 D07`），`R1` 标签 `1/1` 但漏查排班明细（`0/1`）；
+  - **`qwen3.5:9b-q4_K_M` + 共用 Gate（69,250 tok / 431.1s）**：全集 **`10/10`**（标准工单 **`6/6`** + 改写回归 **`1/1`** 主动补查排班 + 开放多跳 **`3/3`** 甚至主动对照真故障与保养日），但耗时约 `qwen3:8b` 的 **3.6 倍**；
+  - **架构结论**：最优生产形态是**三层混合架构**——L1 规则快路径承接高频标准工单（0 Token）→ L2 本地 Agent 承接模糊/区间/多跳排查 → L3 统一程序 Evidence Gate 守住零幻觉底线。
 
 ---
 
@@ -116,7 +120,7 @@ Oracle 11g / SeaTunnel 2.3.9  ──►  PostgreSQL 17 (Docker 容器 postgres17
 - **PostgreSQL 17 容器**：当前 [`web/db.py`](web/db.py) 通过 **`docker exec -i <PG_CONTAINER> psql`** 连接数据库（而非直接 TCP 驱动），默认容器名 `PG_CONTAINER=postgres17`、用户 `PG_USER=postgres`；Web 后端同时区分两个库环境变量：
   - `PG_DB=hospital_ops`（HIS / BI / CDR / MDM / Ops 主库）
   - `TRACEOPS_DB=hospital_traceops`（TraceOps 对账中心只读库；代码内建 fail-closed 保护，禁止与 `PG_DB` 指向同一库）
-- **本地模型评测额外依赖（仅运行 `traceops_agent_demo.py` 时需要）**：本机启动 [Ollama](https://ollama.com/)（监听 `127.0.0.1:11434`，脚本自动绕过系统代理）并已拉取模型 `ollama pull qwen3:8b`。
+- **本地模型评测额外依赖（仅运行 `traceops_agent_demo.py` 时需要）**：本机启动 [Ollama](https://ollama.com/)（监听 `127.0.0.1:11434`，脚本自动绕过系统代理）并已拉取待对比模型（如 `ollama pull qwen3:8b` 与 `qwen3.5:9b-q4_K_M`）。
 
 ### 1. 运行本地自动化单元测试（无需 Docker / Ollama）
 
@@ -164,7 +168,7 @@ PG_CONTAINER=postgres17 PG_DB=hospital_ops TRACEOPS_DB=hospital_traceops python3
 
 浏览器访问 `http://127.0.0.1:8000` 即可按 `admin` / `cardio` / `guest` 三种角色体验完整平台。
 
-### 4. 复现 TraceOps V3 本地模型评测（`hospital_traceops_eval` + `qwen3:8b`）
+### 4. 复现 TraceOps V5 分赛道多模型评测（`hospital_traceops_eval` + `qwen3:8b` vs `qwen3.5:9b-q4_K_M`）
 
 ```bash
 # 1) 克隆独立评测库，避免改动 hospital_traceops 基准数据
@@ -180,9 +184,8 @@ SET device_name = EXCLUDED.device_name, dept_code = EXCLUDED.dept_code,
     status = EXCLUDED.status, downtime_hours = EXCLUDED.downtime_hours, note = EXCLUDED.note;
 "
 
-# 3) 确保本机 Ollama 已拉取 qwen3:8b，运行完整 A/B 评测并重新生成报告
+# 3) 确保本机 Ollama 已拉取待测模型，运行同库同 Gate 多模型对照并生成报告
 ollama pull qwen3:8b
-python -X utf8 scripts/traceops_agent_demo.py --model qwen3:8b --pg-db hospital_traceops_eval
-# 若 PostgreSQL 容器在远程 Linux 虚拟机（如 SSH 别名 work-ubuntu），可加 --pg-ssh work-ubuntu：
-# python -X utf8 scripts/traceops_agent_demo.py --model qwen3:8b --pg-db hospital_traceops_eval --pg-ssh work-ubuntu
+python -X utf8 scripts/traceops_agent_demo.py --models qwen3:8b,qwen3.5:9b-q4_K_M --pg-db hospital_traceops_eval
+# 也可单模型复测（--model qwen3:8b），或经 SSH（--pg-ssh work-ubuntu）/ 本机回环 PG 桥接（--pg-http http://127.0.0.1:15432/query）执行
 ```

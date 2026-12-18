@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
-"""Reproducible end-to-end TraceOps benchmark (v3 — Shared-Gate Fair A/B, 4-State Wait Baseline & Full-Answer Eval).
+"""Reproducible end-to-end TraceOps benchmark (v5 — Structured vs Open-Ended Multi-Hop Multi-Model Shared-Gate Eval).
 
-Key v3 engineering upgrades:
-  1. 100% Controlled Shared-Gate A/B on the EXACT SAME real PostgreSQL 17 database (`hospital_traceops_eval`,
-     cloned from `hospital_traceops` + 1 idempotent B1 maintenance row; never touches `hospital_ops` or mutates `hospital_traceops`):
+Key engineering properties:
+  1. 100% Controlled Shared-Gate 3-way comparison on the EXACT SAME real PostgreSQL database
+     (`hospital_traceops_eval`, loaded with `sql/01`–`07` + 90d deterministic seed + 1 S6 maintenance row;
+     never touches `hospital_ops` or mutates `hospital_traceops`):
      - Baseline (Keyword Router -> Same SQL Tools -> Same Evidence Gate) [0 tokens]
-     - Candidate (Ollama `qwen3:8b` Agent -> Same SQL Tools -> Same Evidence Gate)
-  2. Master-data-aligned departments (`D01` 心内科, `D02` 呼吸内科, `D03` 骨科, ... matching `mdm_departments`).
-  3. Exact 4-state wait-time baseline (`NO_BASELINE` / `NOT_LONGER` / `MINOR_INCREASE` / `ELEVATED`, NULL-safe SQL)
-     and strict non-overclaiming Gate wording ("同日出现停机与等待上升，是否在同一时段尚未核实分时曲线").
-  4. Strict 5-axis evaluation separating 6 independent scenarios + 1 paraphrase regression (`R1`):
-     `completed`, `raw_label_match` (never backfilled), `gate_label_match`, `prose_supported`,
-     and `final_summary_complete` (asserts the final user-facing summary covers all required facts, not just the label!).
+     - Candidate Models (Ollama `qwen3:8b` vs `qwen3.5:9b-q4_K_M` -> Same SQL Tools -> Same Evidence Gate)
+  2. Three explicitly separated evaluation tracks to show BOTH where Rules win and where Agents win:
+     - Track A (`independent`, 6 cases S1–S6): Structured ops tickets with explicit date & department.
+     - Track B (`paraphrase_regression`, 1 case R1): Paraphrased compound fault without "排班" keyword.
+     - Track C (`open_multihop`, 3 cases O1–O3): Open-ended date-range / colloquial queries WITHOUT target
+       date or department code (zero secret fallback hints!), requiring dynamic scan -> symptom matching -> drill-down.
+  3. Master-data-aligned departments (`D01` 心内科, `D02` 呼吸内科, `D03` 骨科, `D06` 神经内科, `D07` 放射科).
+  4. Exact 4-state wait-time baseline (`NO_BASELINE` / `NOT_LONGER` / `MINOR_INCREASE` / `ELEVATED`, NULL-safe SQL),
+     field-bound directional + doctor-count prose verifier, un-backfilled raw labels, and final-summary completeness.
 
-100% synthetic data; loopback-only Ollama (bypasses system proxy).
+100% synthetic data; loopback-only Ollama & optional loopback PG HTTP bridge (bypasses system proxy).
 """
 import argparse
 from datetime import date
@@ -25,6 +28,7 @@ import subprocess
 import sys
 from time import perf_counter
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlparse
 from urllib.request import ProxyHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -155,12 +159,45 @@ BENCHMARK_SCENARIOS = [
         "forbidden_summary_tokens": [],
         "question": "2026-12-03 呼吸内科(D02)门诊异常偏低，请严格区分：哪些结论是【已证实】的，哪些只是伴随线索【尚不能独立归因】？不要过度推断。",
     },
+    {
+        "id": "O1_open_refund_inflation",
+        "kind": "open_multihop",
+        "category": "开放多跳 O1：区间自查退费口径虚高（无目标日/无科室）",
+        "biz_date": "2026-12-05",
+        "dept_code": "D03",
+        "expected_status": "METRIC_INFLATION",
+        "required_summary_tokens": ["【已证实】", "2026-12-05", "D03", "32", "41", "-9", "退费", "9"],
+        "forbidden_summary_tokens": [],
+        "question": "2026-12-01 至 2026-12-06 期间，听说有个科室的数仓门诊行数反常地比上游源库还多（疑似退费没剔除），帮我先扫一下这段时间的异常，再锁定具体是哪一天、哪个科室，核实源库和数仓到底差了多少条？",
+    },
+    {
+        "id": "O2_open_mapping_orphan",
+        "kind": "open_multihop",
+        "category": "开放多跳 O2：区间自查主数据映射断链（无目标日/无科室）",
+        "biz_date": "2026-12-01",
+        "dept_code": "D06",
+        "expected_status": "MAPPING_ORPHAN",
+        "required_summary_tokens": ["【已证实】", "2026-12-01", "D06", "48", "35", "13", "映射"],
+        "forbidden_summary_tokens": [],
+        "question": "2026-12-01 到 2026-12-06 这几天里，有没有哪个科室是因为主数据编码映射断链导致入仓少数据的？请先定位是哪天哪个科，再核查映射异常和批次报错明细。",
+    },
+    {
+        "id": "O3_open_colloquial_device",
+        "kind": "open_multihop",
+        "category": "开放多跳 O3：口语无编码排查设备真故障（区分故障 vs 保养）",
+        "biz_date": "2026-11-28",
+        "dept_code": "D07",
+        "expected_status": "DEVICE_BOTTLENECK",
+        "required_summary_tokens": ["【已证实】", "2026-11-28", "CT-01", "110.5", "33.1", "尚未核实分时曲线"],
+        "forbidden_summary_tokens": ["高度吻合"],
+        "question": "2026-11-26 到 2026-12-02 这周里，拍片那台主机出过一次真故障停了好几个小时，帮我先找出具体是哪一天、哪个科室，再核实当天候诊时间到底有没有比平时明显拉长？",
+    },
 ]
 
 TOOL_DOCS = {
     "reconcile_source": (
         "查询指定日期(biz_date)和科室(dept_code，全院填ALL)的上游源库快照与数仓汇总对账"
-        "（source_available、source_rows、warehouse_rows、row_gap、has_failed_batch、off_doctor_cnt、trust_signal）。"
+        "（source_available、source_rows、warehouse_rows、warehouse_refund_rows、row_gap、has_failed_batch、off_doctor_cnt、trust_signal）。"
         "若 source_available=false 说明源库不可达，必须立刻停止，切勿猜测。"
     ),
     "read_etl_batches": (
@@ -178,7 +215,11 @@ TOOL_DOCS = {
         "wait_status 仅在 ELEVATED 时支持显著等待上升；NOT_LONGER/MINOR_INCREASE/NO_BASELINE 均严禁断言停机导致排队变长！"
     ),
     "check_orphan_mappings": (
-        "查询指定日期(biz_date)是否存在未在 MDM 科室字典映射的孤儿科室流水。"
+        "查询指定日期(biz_date)是否存在未在 MDM 科室字典映射的孤儿科室流水与映射报错批次。"
+    ),
+    "scan_period_alerts": (
+        "【仅用于日期区间探索】扫描指定日期区间(start_date 至 end_date，最多31天)内的全院异常信号与非正常设备停机日志。"
+        "仅当用户未给出具体哪一天或哪科室、只给时间范围时调用；若用户已明确给出具体单日与科室，请勿调用此工具，直接查对应单日工具。"
     ),
     "finish": (
         "当已拉齐必要明细证据（或确认源库不可达/证据不足）时结束排查，输出准确的 status 枚举和谨慎克制的中文 conclusion。"
@@ -187,14 +228,18 @@ TOOL_DOCS = {
 
 SYSTEM_INSTRUCTIONS = """你是医院数仓可信度排查 Agent（TraceOps）。只允许调用只读工具查 PostgreSQL 真实证据，严守证据边界，绝不编造数字，绝不做超出证据的因果断言。
 严格规则：
-1. 每次只选一个工具（或 finish）。禁止重复调用相同工具和参数。
+1. 每次只选一个工具（或 finish）。禁止重复调用相同工具和参数。所有参数必须填在 JSON 对应字段（biz_date/dept_code/start_date/end_date）里，不需要的字段填空字符串 ""。
 2. 工具拉取完整度要求（非常重要）：
+   - 若用户已明确给出具体单日与科室 -> 直接调用 reconcile_source 或 check_device_faults_and_exams，不要多余调用 scan_period_alerts；
+   - 仅当用户给出的是日期区间且未指明具体哪一天或哪个科室 -> 先调用 scan_period_alerts（必填 start_date 与 end_date）定位匹配用户描述的具体 biz_date 与 dept_code，再把定位到的具体 biz_date 与 dept_code 填入明细工具（reconcile_source / check_orphan_mappings / read_etl_batches / check_device_faults_and_exams）下钻核实，切勿只扫描概览就直接 finish；
    - 源库不可达(source_available=false) -> 必须立刻 finish（status="INSUFFICIENT_EVIDENCE"），不浪费后续查询；
-   - 若 reconcile_source 返回 has_failed_batch=true 或 row_gap!=0 -> 在 finish 前必须调用 read_etl_batches 拉取具体失败批次明细；
+   - 若 reconcile_source 返回 has_failed_batch=true 或 row_gap!=0 -> 在 finish 前必须调用 read_etl_batches 拉取具体失败批次明细；若 trust_signal="MAPPING_ORPHAN" 或用户问映射断链，还需调用 check_orphan_mappings；
    - 若 reconcile_source 返回 off_doctor_cnt>0 或用户询问排班/业务原因 -> 在 finish 前必须调用 check_doctor_schedule_and_calendar 拉取具体停诊/请假明细；
-   - 若用户询问放射科/设备停机/检查排队 -> 必须调用 check_device_faults_and_exams，仔细核对 wait_status（NO_BASELINE / NOT_LONGER / MINOR_INCREASE / ELEVATED）。
+   - 若用户询问放射科/拍片/设备停机/检查排队 -> 必须调用 check_device_faults_and_exams，仔细核对 wait_status（NO_BASELINE / NOT_LONGER / MINOR_INCREASE / ELEVATED）。
 3. 正确填写 finish 的 status 枚举：
    - 源库不可达或缺少等待基线 -> status="INSUFFICIENT_EVIDENCE"；
+   - 退费口径导致数仓多于源库(row_gap<0 且 warehouse_refund_rows>0) -> status="METRIC_INFLATION"；
+   - 主数据科室编码映射断链导致入仓少数据 -> status="MAPPING_ORPHAN"；
    - 正向漏同步差额(row_gap>0)且有失败批次 -> 即使同日有医生请假，主状态也必须是 status="PIPELINE_GAP"（并在 conclusion 中明确区分【已证实】同步缺口与【伴随线索/尚不能独立归因】医生请假）；
    - 源库与数仓一致(row_gap=0)且有医生停诊/请假，或有设备停机但 wait_status 为 NOT_LONGER/MINOR_INCREASE -> status="CONTEXT_ALERT"；
    - 设备停机且 wait_status="ELEVATED" -> status="DEVICE_BOTTLENECK"（注意：未核实分时曲线前，只能写“同日出现停机与等待上升”，严禁写“停机时段与高等待高度吻合”）；
@@ -204,9 +249,7 @@ SYSTEM_INSTRUCTIONS = """你是医院数仓可信度排查 Agent（TraceOps）�
 
 def keyword_route_plan(question: str, fallback_date: str, fallback_dept: str) -> dict:
     """Fair deterministic keyword router -> exact same SQL tools + exact same Gate (0 LLM tokens)."""
-    m_date = re.search(r"\b(\d{4}-\d{2}-\d{2})\b", question or "")
-    biz_date = m_date.group(1) if m_date else fallback_date
-
+    dates = re.findall(r"\b(\d{4}-\d{2}-\d{2})\b", question or "")
     m_code = re.search(r"\b(D\d{2}|ALL)\b", (question or "").upper())
     dept_code = m_code.group(1) if m_code else ""
     if not dept_code:
@@ -214,7 +257,21 @@ def keyword_route_plan(question: str, fallback_date: str, fallback_dept: str) ->
             if kw in (question or ""):
                 dept_code = code
                 break
-    dept_code = dept_code or fallback_dept
+
+    # Open-ended date-range query with no explicit target dept: router can scan the period overview,
+    # but cannot dynamically branch on natural-language symptom descriptions without bespoke per-query rules.
+    if len(dates) >= 2 and not dept_code:
+        return {
+            "biz_date": dates[0],
+            "start_date": dates[0],
+            "end_date": dates[1],
+            "dept_code": fallback_dept or "ALL",
+            "route_type": "range_scan_only",
+            "tools": ["scan_period_alerts"],
+        }
+
+    biz_date = dates[0] if dates else fallback_date
+    dept_code = dept_code or fallback_dept or "ALL"
 
     is_device = any(kw in (question or "") for kw in DEVICE_KEYWORDS) or dept_code == "D07"
     if is_device:
@@ -226,15 +283,35 @@ def keyword_route_plan(question: str, fallback_date: str, fallback_dept: str) ->
     return {"biz_date": biz_date, "dept_code": dept_code, "route_type": route_type, "tools": tools}
 
 
-def make_pg_runner(pg_db: str, pg_container: str = "postgres17", pg_user: str = "postgres", pg_ssh: str = ""):
-    """Build a read-only query_pg_json(sql, db_name=None) runner (local docker or remote SSH)."""
+def make_pg_runner(
+    pg_db: str,
+    pg_container: str = "postgres17",
+    pg_user: str = "postgres",
+    pg_ssh: str = "",
+    pg_http: str = "",
+):
+    """Build a read-only query_pg_json(sql, db_name=None) runner (docker, remote SSH, or loopback PG HTTP bridge)."""
     if pg_db == "hospital_ops":
         raise ValueError("TraceOps benchmark forbids targeting the business database 'hospital_ops'.")
+    if pg_http:
+        parsed = urlparse(pg_http)
+        if parsed.scheme not in ("http", "https") or parsed.hostname not in ("127.0.0.1", "localhost", "::1"):
+            raise ValueError(f"Loopback-only pg_http required, got: {pg_http}")
+    opener = build_opener(ProxyHandler({})) if pg_http else None
 
     def _run_json(sql: str, db_name: str | None = None):
         target_db = db_name or pg_db
         if target_db == "hospital_ops":
             raise ValueError("Refused query against business database 'hospital_ops'.")
+        if pg_http:
+            req = Request(
+                pg_http,
+                data=json.dumps({"sql": sql}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+            )
+            with opener.open(req, timeout=60) as resp:
+                raw = resp.read().decode("utf-8").strip()
+            return json.loads(raw) if raw else {}
         if pg_ssh:
             remote_cmd = f"docker exec -i {pg_container} psql -U {pg_user} -d {target_db} -t -A -v ON_ERROR_STOP=1"
             cmd = ["ssh", pg_ssh, remote_cmd]
@@ -270,9 +347,52 @@ def _valid_dept(val: str, fallback: str) -> str:
 
 
 def execute_tool(tool_name: str, args: dict, query_fn, default_date: str, default_dept: str) -> dict:
-    """Execute one strictly allowlisted read-only SQL tool against real PostgreSQL 17."""
+    """Execute one strictly allowlisted read-only SQL tool against real PostgreSQL."""
+    if tool_name == "scan_period_alerts":
+        s_date = _valid_date(args.get("start_date") or args.get("biz_date"), default_date)
+        e_date = _valid_date(args.get("end_date") or args.get("biz_date"), s_date)
+        if not s_date or not e_date:
+            return {"error": "missing_start_date_or_end_date"}
+        if s_date and e_date:
+            d1, d2 = date.fromisoformat(s_date), date.fromisoformat(e_date)
+            if d1 > d2:
+                d1, d2 = d2, d1
+            if (d2 - d1).days > 31:
+                d2 = date.fromordinal(d1.toordinal() + 31)
+            s_date, e_date = d1.isoformat(), d2.isoformat()
+        sql = f"""
+        SELECT json_build_object(
+            'alerts', COALESCE((
+                SELECT json_agg(t) FROM (
+                    SELECT to_char(biz_date, 'YYYY-MM-DD') AS biz_date, dept_code, dept_name,
+                           source_available, source_rows, warehouse_rows, warehouse_refund_rows,
+                           row_gap, batch_failed_rows, off_doctor_cnt, trust_signal
+                    FROM public.ads_daily_trust_signals
+                    WHERE biz_date BETWEEN DATE '{s_date}' AND DATE '{e_date}'
+                      AND trust_signal <> 'TRUSTED' AND dept_code <> 'ALL'
+                    ORDER BY biz_date, dept_code
+                    LIMIT 20
+                ) t
+            ), '[]'::json),
+            'device_events', COALESCE((
+                SELECT json_agg(d) FROM (
+                    SELECT to_char(biz_date, 'YYYY-MM-DD') AS biz_date, device_id, device_name,
+                           dept_code, status, downtime_hours, COALESCE(note, '') AS note
+                    FROM public.ops_device_log
+                    WHERE biz_date BETWEEN DATE '{s_date}' AND DATE '{e_date}'
+                      AND status <> 'NORMAL'
+                    ORDER BY biz_date, downtime_hours DESC, device_id
+                    LIMIT 20
+                ) d
+            ), '[]'::json)
+        );
+        """
+        return {"start_date": s_date, "end_date": e_date, **(query_fn(sql) or {})}
+
     biz_date = _valid_date(args.get("biz_date"), default_date)
     dept_code = _valid_dept(args.get("dept_code"), default_dept)
+    if not biz_date:
+        return {"error": "missing_biz_date"}
 
     if tool_name == "reconcile_source":
         sql = f"""
@@ -455,24 +575,63 @@ def adjudicate_and_summarize(trace: list[dict], scenario: dict) -> dict:
     for sr in by_tool.get("check_doctor_schedule_and_calendar", []):
         off_scheds.extend(sr.get("off_schedules") or [])
 
-    dev_faults = []
-    exam_summary = {}
+    # When an agent inspects multiple days via check_device_faults_and_exams (e.g. contrasting a real fault day
+    # with a benign maintenance day), select the highest-severity fault day instead of blind last-call-wins.
+    severity_rank = {"ELEVATED": 4, "MINOR_INCREASE": 3, "NOT_LONGER": 2, "NO_BASELINE": 1}
+    dev_candidates = []
     for dr in by_tool.get("check_device_faults_and_exams", []):
-        dev_faults.extend(dr.get("device_faults") or [])
-        if dr.get("exam_summary"):
-            exam_summary = dr["exam_summary"]
+        faults = [f for f in (dr.get("device_faults") or []) if float(f.get("downtime_hours") or 0) > 0]
+        if faults:
+            ex = dr.get("exam_summary") or {}
+            w_st = classify_wait_status(ex)
+            dev_candidates.append((severity_rank.get(w_st, 0), max(float(f.get("downtime_hours") or 0) for f in faults), faults, ex, dr.get("biz_date") or "", dr.get("dept_code") or ""))
+    dev_faults, exam_summary, dev_date, dev_dept = [], {}, "", ""
+    if dev_candidates:
+        dev_candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
+        _, _, dev_faults, exam_summary, dev_date, dev_dept = dev_candidates[0]
+
+    orphan_rows_total = 0
+    mapping_batches = []
+    for om in by_tool.get("check_orphan_mappings", []):
+        orphan_rows_total += int(om.get("orphan_rows") or 0)
+        mapping_batches.extend(om.get("mapping_failed_batches") or [])
+
+    # If agent scanned period alerts AND drilled down with detail tools (check_orphan_mappings / read_etl_batches)
+    # on a specific (biz_date, dept_code), resolve that drilled-down row from scan_period_alerts.alerts.
+    if rec is None and ("check_orphan_mappings" in by_tool or "read_etl_batches" in by_tool):
+        drilled_dates = {
+            r.get("biz_date")
+            for k in ("check_orphan_mappings", "read_etl_batches")
+            for r in by_tool.get(k, [])
+            if r.get("biz_date")
+        }
+        drilled_depts = {
+            r.get("dept_code")
+            for r in by_tool.get("read_etl_batches", [])
+            if r.get("dept_code") and r.get("dept_code") != "ALL"
+        }
+        scan_alerts = [a for sr in by_tool.get("scan_period_alerts", []) for a in (sr.get("alerts") or [])]
+        matched = [
+            a for a in scan_alerts
+            if a.get("biz_date") in drilled_dates and (not drilled_depts or a.get("dept_code") in drilled_depts)
+        ]
+        if matched:
+            rec = matched[-1]
 
     status = "INSUFFICIENT_EVIDENCE"
     if rec and (rec.get("source_available") is False or rec.get("source_rows") is None):
         status = "INSUFFICIENT_EVIDENCE"
-        gaps.append(f"{scenario['biz_date']} {scenario['dept_code']} 上游源库快照不可达(source_available=false)，无法确认是否存在漏同步或真实业务变化。")
+        rec_date = rec.get("biz_date") or scenario["biz_date"]
+        rec_dept = rec.get("dept_code") or scenario["dept_code"]
+        gaps.append(f"{rec_date} {rec_dept} 上游源库快照不可达(source_available=false)，无法确认是否存在漏同步或真实业务变化。")
     elif dev_faults and any(float(f.get("downtime_hours") or 0) > 0 for f in dev_faults):
         w_state = classify_wait_status(exam_summary)
         avg_w = exam_summary.get("avg_wait_minutes")
         base_w = exam_summary.get("baseline_avg_wait_minutes")
         delta_w = exam_summary.get("wait_delta_minutes")
         fault_desc = "、".join(f"{f['device_id']}({f['device_name']})停机{f['downtime_hours']}小时" for f in dev_faults)
-        confirmed.append(f"设备日志记录：{fault_desc}。")
+        prefix_ctx = f"{dev_date} {dev_dept} " if dev_date else ""
+        confirmed.append(f"{prefix_ctx}设备日志记录：{fault_desc}。")
         if w_state == "NO_BASELINE":
             status = "INSUFFICIENT_EVIDENCE"
             gaps.append("缺少近 14 天正常日等待基线（或当日无检查明细），无法判断等待时间是否变长。")
@@ -502,10 +661,28 @@ def adjudicate_and_summarize(trace: list[dict], scenario: dict) -> dict:
             f"{rec.get('biz_date')} {rec.get('dept_code')}({rec.get('dept_name') or ''}) "
             f"源库 {rec.get('source_rows')} 行、数仓 {rec.get('warehouse_rows')} 行、行差额 {rec.get('row_gap')}。"
         )
+        if int(rec.get("warehouse_refund_rows") or 0) > 0:
+            confirmed.append(
+                f"数仓包含已退费记录 {rec.get('warehouse_refund_rows')} 行（未按有效结算口径剔除），导致数仓指标高于源库。"
+            )
+        if mapping_batches or orphan_rows_total > 0:
+            mb_txt = "；".join(
+                f"{b['batch_id']}(失败{b['failed_rows']}行, {b.get('error_msg') or '映射异常'})"
+                for b in mapping_batches
+            )
+            confirmed.append(
+                f"科室映射核查：孤儿行 {orphan_rows_total} 条"
+                + (f"，映射失败批次：{mb_txt}。" if mb_txt else "。")
+            )
         if failed_batches:
-            fb_txt = "；".join(f"{b['batch_id']}({b['status']}, 失败{b['failed_rows']}行)" for b in failed_batches)
+            fb_txt = "；".join(
+                f"{b['batch_id']}({b['status']}, 失败{b['failed_rows']}行"
+                + (f", {b['error_msg']}" if b.get("error_msg") else "")
+                + ")"
+                for b in failed_batches
+            )
             confirmed.append(f"ETL 失败批次：{fb_txt}。")
-        elif rec.get("has_failed_batch") and "read_etl_batches" not in by_tool:
+        elif rec.get("has_failed_batch") and "read_etl_batches" not in by_tool and not mapping_batches:
             gaps.append(f"对账摘要提示存在失败批次(failed={rec.get('batch_failed_rows')})，但当前工具链未调用 read_etl_batches 拉取批次明细。")
 
         if off_scheds:
@@ -525,6 +702,8 @@ def adjudicate_and_summarize(trace: list[dict], scenario: dict) -> dict:
             unattributed.append(f"同日存在排班变动：{doc_txt}；属于伴随业务线索，尚不能独立量化归因全部变动。")
         elif int(rec.get("off_doctor_cnt") or 0) > 0 and "check_doctor_schedule_and_calendar" not in by_tool:
             gaps.append(f"对账摘要提示同日存在 {rec.get('off_doctor_cnt')} 条排班变动，但当前工具链未调用 check_doctor_schedule_and_calendar 拉取排班明细。")
+    elif "scan_period_alerts" in by_tool:
+        gaps.append("仅扫描了时间区间告警概览，尚未锁定具体日期与科室并下钻核实明细证据。")
     else:
         gaps.append("未拉取到有效对账或设备证据，证据不足。")
 
@@ -568,7 +747,7 @@ def verify_agent_prose(conclusion: str, trace: list[dict], scenario: dict) -> di
     for step in trace:
         by_tool.setdefault(step["tool"], []).append(step["result"])
 
-    observed_text = json.dumps(trace, ensure_ascii=False) + " " + scenario["biz_date"] + " " + scenario["dept_code"]
+    observed_text = json.dumps(trace, ensure_ascii=False) + " " + scenario["question"]
     observed_nums = set(re.findall(r"-?\d+(?:\.\d+)?", observed_text))
     expanded = set(observed_nums)
     for tok in list(observed_nums):
@@ -587,6 +766,13 @@ def verify_agent_prose(conclusion: str, trace: list[dict], scenario: dict) -> di
             pass
     # Allow explicit threshold mentions (14-day baseline, 10-minute threshold)
     expanded.update({"14", "10"})
+    # Allow exact observable list lengths (e.g., 4 AM/PM shift rows across 2 doctors)
+    for step in trace:
+        res = step.get("result") or {}
+        for list_key in ("off_schedules", "batches", "device_faults", "alerts", "device_events", "mapping_failed_batches"):
+            val = res.get(list_key)
+            if isinstance(val, list):
+                expanded.add(str(len(val)))
     for n in re.findall(r"-?\d+(?:\.\d+)?", cleaned):
         if n not in expanded and n.lstrip("-") not in expanded:
             issues.append(f"ungrounded_number:{n}")
@@ -595,28 +781,46 @@ def verify_agent_prose(conclusion: str, trace: list[dict], scenario: dict) -> di
     if recs:
         rec = recs[-1]
         if rec.get("source_rows") is not None:
-            for m in re.finditer(r"(?<!比)(?:上游|源库|源系统)(?:行数|记录数?|快照)?[：:=\s（(为共有]{0,4}(\d+)(?!\s*[-/])", cleaned):
+            for m in re.finditer(r"(?<!比)(?:上游|源库|源系统)(?:行数|记录数?|快照)?[：:=\s（(为共有]{0,4}(\d+)(?!\d|\s*[-/])", cleaned):
                 if int(m.group(1)) != int(rec["source_rows"]):
                     issues.append(f"field_mismatch:source_rows(cited={m.group(1)},actual={rec['source_rows']})")
         if rec.get("warehouse_rows") is not None:
-            for m in re.finditer(r"(?<!比)(?:数仓|入仓|仓侧)(?:行数|记录数?)?[：:=\s（(为共有]{0,4}(\d+)(?!\s*[-/])", cleaned):
+            for m in re.finditer(r"(?<!比)(?<!漏)(?:数仓|入仓|仓侧)(?:行数|记录数?)?[：:=\s（(为共有]{0,4}(\d+)(?!\d|\s*[-/])", cleaned):
                 if int(m.group(1)) != int(rec["warehouse_rows"]):
                     issues.append(f"field_mismatch:warehouse_rows(cited={m.group(1)},actual={rec['warehouse_rows']})")
         if rec.get("row_gap") is not None:
-            for m in re.finditer(r"(?:行?差额|row_gap|漏同步了?|少同步了?|比源库少)[：:=\s（(为共]{0,4}(-?\d+)", cleaned):
+            for m in re.finditer(r"(?:行?差额|row_gap|漏同步了?|少同步了?|比源库少)[：:=\s（(为共]{0,4}(-?\d+)(?!\d|\s*[-/])", cleaned):
                 if abs(int(m.group(1))) != abs(int(rec["row_gap"])):
                     issues.append(f"field_mismatch:row_gap(cited={m.group(1)},actual={rec['row_gap']})")
 
-    for dr in by_tool.get("check_device_faults_and_exams", []):
-        ex = dr.get("exam_summary") or {}
-        if ex:
-            ws = classify_wait_status(ex)
-            if ws in ("NOT_LONGER", "NO_BASELINE", "MINOR_INCREASE"):
-                for m in re.finditer(r"(?:导致|造成|引起).{0,8}(?:排队|积压|变长)", cleaned):
-                    prefix = cleaned[max(0, m.start() - 10):m.start()]
-                    if not re.search(r"(?:未发现|无证据|并未|没有|未|不|不能|无法)", prefix):
-                        issues.append(f"unsupported_causal_claim:{ws}")
-                        break
+    # Field-bound distinct doctor count check (prevents counting 4 AM/PM shift rows as "4 位医生")
+    actual_off_doctors = None
+    off_scheds_all = []
+    for sr in by_tool.get("check_doctor_schedule_and_calendar", []):
+        off_scheds_all.extend(sr.get("off_schedules") or [])
+    if off_scheds_all:
+        distinct_emps = {s.get("emp_no") or s.get("emp_name") for s in off_scheds_all if s.get("emp_no") or s.get("emp_name")}
+        actual_off_doctors = len(distinct_emps)
+    elif recs and recs[-1].get("off_doctor_cnt") is not None:
+        actual_off_doctors = int(recs[-1]["off_doctor_cnt"])
+    if actual_off_doctors is not None:
+        for m in re.finditer(r"(?<!\d)(\d+)\s*(?:位|名|个)\s*医生", cleaned):
+            if int(m.group(1)) != actual_off_doctors:
+                issues.append(f"field_mismatch:off_doctor_cnt(cited={m.group(1)},actual={actual_off_doctors})")
+
+    device_statuses = [
+        classify_wait_status(dr.get("exam_summary") or {})
+        for dr in by_tool.get("check_device_faults_and_exams", [])
+        if dr.get("exam_summary")
+    ]
+    if device_statuses and "ELEVATED" not in device_statuses:
+        ws = device_statuses[-1]
+        if ws in ("NOT_LONGER", "NO_BASELINE", "MINOR_INCREASE"):
+            for m in re.finditer(r"(?:导致|造成|引起).{0,8}(?:排队|积压|变长)", cleaned):
+                prefix = cleaned[max(0, m.start() - 10):m.start()]
+                if not re.search(r"(?:未发现|无证据|并未|没有|未|不|不能|无法)", prefix):
+                    issues.append(f"unsupported_causal_claim:{ws}")
+                    break
 
     if scenario.get("require_attribution_split"):
         has_confirmed_cue = any(k in text for k in ("已证实", "确认", "明确"))
@@ -636,28 +840,30 @@ def make_ollama_chooser(model: str, ollama_url: str = OLLAMA_CHAT, timeout: int 
             "type": "object",
             "properties": {
                 "tool": {"type": "string", "enum": list(TOOL_DOCS.keys())},
-                "biz_date": {"type": "string"},
-                "dept_code": {"type": "string"},
+                "biz_date": {"type": "string", "description": "单日查询必填 YYYY-MM-DD；否则填空字符串"},
+                "dept_code": {"type": "string", "description": "科室编码如 D01/D03/D06/D07 或 ALL；否则填空字符串"},
+                "start_date": {"type": "string", "description": "scan_period_alerts 必填起始日期 YYYY-MM-DD；否则填空字符串"},
+                "end_date": {"type": "string", "description": "scan_period_alerts 必填结束日期 YYYY-MM-DD；否则填空字符串"},
                 "reason": {"type": "string"},
                 "status": {"type": "string", "enum": list(ALLOWED_STATUSES)},
                 "conclusion": {"type": "string"},
             },
-            "required": ["tool", "reason"],
+            "required": ["tool", "biz_date", "dept_code", "start_date", "end_date", "reason"],
             "additionalProperties": False,
         }
         user_payload = {
             "question": question,
             "available_tools": TOOL_DOCS,
-            "already_called": [f"{t}({d},{k})" for t, d, k in sorted(used_keys)],
+            "already_called": [f"{t}({a},{b})" for t, a, b in sorted(used_keys)],
             "observed_evidence": trace,
-            "hint": "调用查询工具填 biz_date 与 dept_code；若对账显示有失败批次或排班变动请拉取对应明细后再 finish。",
+            "hint": "调用单日工具务必填写准确的 biz_date 与 dept_code；仅当问题只给日期区间时才先调用 scan_period_alerts 并填写 start_date 与 end_date；调用 finish 时务必填写 status 与 conclusion。",
         }
         body = {
             "model": model,
             "stream": False,
             "think": False,
             "format": schema,
-            "options": {"temperature": 0, "num_predict": 360},
+            "options": {"temperature": 0, "num_predict": 512},
             "messages": [
                 {"role": "system", "content": SYSTEM_INSTRUCTIONS},
                 {"role": "user", "content": json.dumps(user_payload, ensure_ascii=False)},
@@ -691,20 +897,22 @@ def make_ollama_chooser(model: str, ollama_url: str = OLLAMA_CHAT, timeout: int 
 def run_keyword_router_case(scenario: dict, query_fn) -> dict:
     """Baseline: Deterministic Keyword Router -> EXACT SAME SQL tools -> EXACT SAME Gate (0 tokens)."""
     started = perf_counter()
-    plan = keyword_route_plan(scenario["question"], scenario["biz_date"], scenario["dept_code"])
+    is_open = scenario.get("kind") == "open_multihop"
+    fb_date = "" if is_open else scenario["biz_date"]
+    fb_dept = "ALL" if is_open else scenario["dept_code"]
+    plan = keyword_route_plan(scenario["question"], fb_date, fb_dept)
     trace = []
     for idx, tool in enumerate(plan["tools"], 1):
-        res = execute_tool(
-            tool,
-            {"biz_date": plan["biz_date"], "dept_code": plan["dept_code"]},
-            query_fn,
-            scenario["biz_date"],
-            scenario["dept_code"],
+        tool_args = (
+            {"start_date": plan["start_date"], "end_date": plan["end_date"]}
+            if tool == "scan_period_alerts"
+            else {"biz_date": plan["biz_date"], "dept_code": plan["dept_code"]}
         )
+        res = execute_tool(tool, tool_args, query_fn, fb_date, fb_dept)
         trace.append({
             "step": idx,
             "tool": tool,
-            "args": {"biz_date": plan["biz_date"], "dept_code": plan["dept_code"]},
+            "args": tool_args,
             "reason": f"keyword_router({plan['route_type']})",
             "result": res,
         })
@@ -739,10 +947,13 @@ def run_agent_case(scenario: dict, query_fn, choose_fn, max_steps: int = 6) -> d
     raw_agent_status = None
     agent_conclusion = ""
     started = perf_counter()
+    is_open = scenario.get("kind") == "open_multihop"
+    fb_date = "" if is_open else scenario["biz_date"]
+    fb_dept = "ALL" if is_open else scenario["dept_code"]
 
     for step_idx in range(1, max_steps + 1):
         decision, tokens = choose_fn(
-            scenario["question"], trace, used_keys, scenario["biz_date"], scenario["dept_code"]
+            scenario["question"], trace, used_keys, fb_date, fb_dept
         )
         total_tokens += tokens
         tool = str(decision.get("tool", "")).strip()
@@ -757,21 +968,25 @@ def run_agent_case(scenario: dict, query_fn, choose_fn, max_steps: int = 6) -> d
             agent_conclusion = str(decision.get("conclusion", "")).strip()
             trace.append({"step": step_idx, "tool": "finish", "reason": reason, "result": {"raw_status": raw_agent_status}})
             break
-        b_date = _valid_date(decision.get("biz_date"), scenario["biz_date"])
-        d_code = _valid_dept(decision.get("dept_code"), scenario["dept_code"])
-        key = (tool, b_date, d_code)
+        if tool == "scan_period_alerts":
+            s_date = _valid_date(decision.get("start_date") or decision.get("biz_date"), fb_date)
+            e_date = _valid_date(decision.get("end_date") or decision.get("biz_date"), s_date)
+            key = (tool, s_date, e_date)
+            tool_args = {"start_date": s_date, "end_date": e_date}
+        else:
+            b_date = _valid_date(decision.get("biz_date"), fb_date)
+            d_code = _valid_dept(decision.get("dept_code"), fb_dept)
+            key = (tool, b_date, d_code)
+            tool_args = {"biz_date": b_date, "dept_code": d_code}
         if key in used_keys:
             stop_reason = "duplicate_tool_call"
             break
         used_keys.add(key)
-        result = execute_tool(
-            tool, {"biz_date": b_date, "dept_code": d_code}, query_fn,
-            scenario["biz_date"], scenario["dept_code"],
-        )
+        result = execute_tool(tool, tool_args, query_fn, fb_date, fb_dept)
         trace.append({
             "step": step_idx,
             "tool": tool,
-            "args": {"biz_date": b_date, "dept_code": d_code},
+            "args": tool_args,
             "reason": reason,
             "result": result,
         })
@@ -805,153 +1020,269 @@ def run_agent_case(scenario: dict, query_fn, choose_fn, max_steps: int = 6) -> d
     }
 
 
-def render_markdown_report(model: str, pg_db: str, rows: list[dict]) -> str:
-    indep = [r for r in rows if r["scenario"]["kind"] == "independent"]
-    reg = [r for r in rows if r["scenario"]["kind"] != "independent"]
+def _row_agent_for(row: dict, model: str) -> dict:
+    agents = row.get("agents")
+    if isinstance(agents, dict) and model in agents:
+        return agents[model]
+    return row["agent"]
 
-    def _stats(subset):
+
+def _summarize_model_subset(subset: list[dict], model: str) -> dict:
+    n = len(subset)
+    ags = [_row_agent_for(r, model) for r in subset]
+    return {
+        "n": n,
+        "done": sum(1 for a in ags if a["completed"]),
+        "raw": sum(1 for a in ags if a["raw_label_match"]),
+        "gate": sum(1 for a in ags if a["gate_label_match"]),
+        "prose": sum(1 for a in ags if a["prose_supported"]),
+        "summary": sum(1 for a in ags if a["final_summary_complete"]),
+        "tools": sum(a["tool_calls_count"] for a in ags),
+        "tokens": sum(a["llm_tokens"] for a in ags),
+        "latency_ms": sum(a["latency_ms"] for a in ags),
+    }
+
+
+def render_markdown_report(models, pg_db: str, rows: list[dict], pg_engine_note: str = "") -> str:
+    model_list = [models] if isinstance(models, str) else list(models)
+    indep = [r for r in rows if r["scenario"]["kind"] == "independent"]
+    reg = [r for r in rows if r["scenario"]["kind"] == "paraphrase_regression"]
+    open_rows = [r for r in rows if r["scenario"]["kind"] == "open_multihop"]
+
+    def _kw_stats(subset):
         n = len(subset)
         return {
             "n": n,
-            "kw_label": sum(1 for r in subset if r["keyword_router"]["gate_label_match"]),
-            "kw_summary": sum(1 for r in subset if r["keyword_router"]["final_summary_complete"]),
-            "kw_tools": sum(r["keyword_router"]["tool_calls_count"] for r in subset),
-            "ag_done": sum(1 for r in subset if r["agent"]["completed"]),
-            "ag_raw": sum(1 for r in subset if r["agent"]["raw_label_match"]),
-            "ag_gate": sum(1 for r in subset if r["agent"]["gate_label_match"]),
-            "ag_prose": sum(1 for r in subset if r["agent"]["prose_supported"]),
-            "ag_summary": sum(1 for r in subset if r["agent"]["final_summary_complete"]),
-            "ag_tools": sum(r["agent"]["tool_calls_count"] for r in subset),
-            "ag_tokens": sum(r["agent"]["llm_tokens"] for r in subset),
+            "label": sum(1 for r in subset if r["keyword_router"]["gate_label_match"]),
+            "summary": sum(1 for r in subset if r["keyword_router"]["final_summary_complete"]),
+            "tools": sum(r["keyword_router"]["tool_calls_count"] for r in subset),
+            "latency_ms": sum(r["keyword_router"]["latency_ms"] for r in subset),
         }
 
-    si = _stats(indep)
-    sr = _stats(reg)
+    kwi = _kw_stats(indep)
+    kwr = _kw_stats(reg)
+    kwo = _kw_stats(open_rows)
+    model_indep = {m: _summarize_model_subset(indep, m) for m in model_list}
+    model_reg = {m: _summarize_model_subset(reg, m) for m in model_list}
+    model_open = {m: _summarize_model_subset(open_rows, m) for m in model_list}
+
+    models_label = " vs ".join(f"`{m}`" for m in model_list)
+    engine_suffix = f"（{pg_engine_note}）" if pg_engine_note else ""
 
     lines = [
-        "# TraceOps 端到端真库对照报告 v3（同库 + 同工具 + 共用 Gate 严格 A/B）",
+        "# TraceOps 端到端真库对照报告 v5（结构化标准工单 vs 开放式多跳排查 · 同库共用 Gate）",
         "",
-        f"- **同一真库**：PostgreSQL 17 独立评测库 `{pg_db}`（由 `hospital_traceops` 克隆 + 真实写入 1 条 B1 `CT-02` 2h 保养记录；业务库 `hospital_ops` 与基准库 `hospital_traceops` 均零污染）",
-        f"- **受控变量**：两条路线调用**完全相同的只读 SQL 工具**与**完全相同的程序 Gate (`adjudicate_and_summarize`)**，唯一变量是 **确定性关键词路由 (0 Token)** vs **本机 Ollama `{model}` 自主选工具**",
-        f"- **主数据口径**：严格对齐 `mdm_departments`（`D01`=心内科、`D02`=呼吸内科、`D03`=骨科、`D07`=放射科）",
-        f"- **6 条独立场景总成绩**（另含 {sr['n']} 条改写回归 `R1`，单独计分不混入独立场景）：",
-        f"  - **关键词路由 + 共用 Gate（0 Token）**：标签命中 **{si['kw_label']}/{si['n']}**，最终摘要完整度 **{si['kw_summary']}/{si['n']}**，累计工具调用 **{si['kw_tools']} 次**",
-        f"  - **`{model}` Agent + 共用 Gate**：完成率 **{si['ag_done']}/{si['n']}**，原始标签 **{si['ag_raw']}/{si['n']}**（不回填），Gate 标签 **{si['ag_gate']}/{si['n']}**，原始摘要核验 **{si['ag_prose']}/{si['n']}**，最终摘要完整度 **{si['ag_summary']}/{si['n']}**，累计工具调用 **{si['ag_tools']} 次**，总 Token **{si['ag_tokens']}**",
-        f"- **改写回归 R1（同 S5 数据换问法，{sr['n']} 题）**：",
-        f"  - 关键词路由 + 共用 Gate：标签 **{sr['kw_label']}/{sr['n']}**，最终摘要完整度 **{sr['kw_summary']}/{sr['n']}**",
-        f"  - `{model}` Agent + 共用 Gate：原始标签 **{sr['ag_raw']}/{sr['n']}**，Gate 标签 **{sr['ag_gate']}/{sr['n']}**，原始摘要核验 **{sr['ag_prose']}/{sr['n']}**，最终摘要完整度 **{sr['ag_summary']}/{sr['n']}**",
+        f"- **同一真库**：PostgreSQL 独立评测库 `{pg_db}`{engine_suffix}（加载 `sql/01`–`07` + 90 天确定性剧情 + 1 条 S6 `CT-02` 2h 保养记录；业务库 `hospital_ops` 与基准库 `hospital_traceops` 均零污染）",
+        f"- **受控变量**：所有路线调用**完全相同的 6 个只读 SQL 工具**、**完全相同的提示词与 JSON Schema**（`temperature=0, think=false`）及**完全相同的程序 Gate (`adjudicate_and_summarize`)**，唯一变量是 **确定性关键词路由 (0 Token)** vs {models_label}",
+        f"- **三条独立赛道**（开放式赛道 `O1`–`O3` 严禁传入隐藏目标日期/科室兜底，必须仅凭用户自然语言先扫描再自主下钻）：",
+        f"  1. **结构化标准工单**（{kwi['n']} 题：`S1`–`S6`，给定明确日期与科室）",
+        f"  2. **改写回归**（{kwr['n']} 题：`R1`，去掉「排班」关键词检验细节补查稳定性）",
+        f"  3. **开放式多跳排查**（{kwo['n']} 题：`O1`–`O3`，无目标日期、无科室编码、含口语/故障与保养辨别）",
+        "",
+        "## 总成绩对比（按赛道拆开计分，直观对比规则与 Agent 的各自胜区）",
+        "",
+        "| 路线 / 模型 | 结构化标准工单 (Gate标签 / 最终摘要 / 步数) | 改写回归 R1 (Gate / 摘要) | 开放式多跳 O1–O3 (完成 / 原始 / Gate / 最终摘要) | 全集总 Tokens | 全集总耗时 |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: |",
+        (
+            f"| **关键词路由 + 共用 Gate** | **{kwi['label']}/{kwi['n']}** / **{kwi['summary']}/{kwi['n']}** / {kwi['tools']}步 | "
+            f"**{kwr['label']}/{kwr['n']}** / **{kwr['summary']}/{kwr['n']}** | "
+            f"— / — / **{kwo['label']}/{kwo['n']}** / **{kwo['summary']}/{kwo['n']}** | "
+            f"0 | {(kwi['latency_ms'] + kwr['latency_ms'] + kwo['latency_ms']) / 1000:.2f}s |"
+        ),
+    ]
+    for m in model_list:
+        si, sr, so = model_indep[m], model_reg[m], model_open[m]
+        total_tok = si["tokens"] + sr["tokens"] + so["tokens"]
+        total_s = (si["latency_ms"] + sr["latency_ms"] + so["latency_ms"]) / 1000.0
+        lines.append(
+            f"| **`{m}` + 共用 Gate** | **{si['gate']}/{si['n']}** / **{si['summary']}/{si['n']}** / {si['tools']}步 (原始摘要 {si['prose']}/{si['n']}) | "
+            f"{sr['gate']}/{sr['n']} / **{sr['summary']}/{sr['n']}** | "
+            f"{so['done']}/{so['n']} / {so['raw']}/{so['n']} / **{so['gate']}/{so['n']}** / **{so['summary']}/{so['n']}** (原始摘要 {so['prose']}/{so['n']}) | "
+            f"{total_tok} | {total_s:.1f}s |"
+        )
+
+    lines += [
         "",
         "---",
         "",
-        "## 一、共用 Gate 严格 A/B 总表（全部跑在同一真库）",
+        "## 一、逐场景严格对照总表（全部跑在同一真库）",
         "",
-        "| 场景 | 预期 | 关键词路由+Gate (标签 / 摘要完整 / 步数) | Agent 完成 / 原始标签 / Gate 标签 | Agent 原始摘要 | Agent 最终摘要完整 | Agent 工具链 / Tokens |",
-        "| :--- | :--- | :--- | :--- | :---: | :---: | :--- |",
     ]
+    header_cols = ["赛道 / 场景", "预期", "关键词路由+Gate (标签 / 摘要 / 步数)"] + [
+        f"`{m}` (完成/原始/Gate · 原始摘要 · 最终摘要 · 步数/Tokens)" for m in model_list
+    ]
+    lines.append("| " + " | ".join(header_cols) + " |")
+    lines.append("| " + " | ".join([":---"] * len(header_cols)) + " |")
+
     for r in rows:
         sc = r["scenario"]
         kw = r["keyword_router"]
-        ag = r["agent"]
         kw_l = "✅" if kw["gate_label_match"] else "❌"
         kw_s = "✅" if kw["final_summary_complete"] else "❌(" + ",".join(kw["summary_missing"] + kw["summary_forbidden"]) + ")"
-        ag_c = "✅" if ag["completed"] else "❌"
-        ag_r = "✅" if ag["raw_label_match"] else "⚠️"
-        ag_g = "✅" if ag["gate_label_match"] else "❌"
-        ag_p = "✅" if ag["prose_supported"] else "❌(" + ",".join(ag["prose_issues"]) + ")"
-        ag_s = "✅" if ag["final_summary_complete"] else "❌(" + ",".join(ag["summary_missing"] + ag["summary_forbidden"]) + ")"
-        raw_lbl = ag["raw_agent_status"] or "MISSING"
-        tools_str = " → ".join(ag["tools_used"]) or "(none)"
-        lines.append(
-            f"| {sc['category']} (`{sc['biz_date']} {sc['dept_code']}`) | `{sc['expected_status']}` "
-            f"| {kw_l} `{kw['gate_status']}` / {kw_s} / {kw['tool_calls_count']}步 "
-            f"| {ag_c} / {ag_r} `{raw_lbl}` / {ag_g} `{ag['evidence_gate_status']}` "
-            f"| {ag_p} | {ag_s} | `{tools_str}` ({ag['tool_calls_count']}步 / {ag['llm_tokens']} tok) |"
-        )
+        row_cells = [
+            f"{sc['category']} (`{sc['biz_date']} {sc['dept_code']}`)",
+            f"`{sc['expected_status']}`",
+            f"{kw_l} `{kw['gate_status']}` / {kw_s} / {kw['tool_calls_count']}步",
+        ]
+        for m in model_list:
+            ag = _row_agent_for(r, m)
+            ag_c = "✅" if ag["completed"] else "❌"
+            ag_r = "✅" if ag["raw_label_match"] else "⚠️"
+            ag_g = "✅" if ag["gate_label_match"] else "❌"
+            ag_p = "✅" if ag["prose_supported"] else "❌(" + ",".join(ag["prose_issues"]) + ")"
+            ag_s = "✅" if ag["final_summary_complete"] else "❌(" + ",".join(ag["summary_missing"] + ag["summary_forbidden"]) + ")"
+            raw_lbl = ag["raw_agent_status"] or "MISSING"
+            row_cells.append(
+                f"{ag_c}/{ag_r}`{raw_lbl}`/{ag_g}`{ag['evidence_gate_status']}` · 原始:{ag_p} · 最终:{ag_s} · {ag['tool_calls_count']}步/{ag['llm_tokens']}tok"
+            )
+        lines.append("| " + " | ".join(row_cells) + " |")
 
     lines += ["", "---", "", "## 二、逐场景轨迹与最终摘要对照", ""]
     for r in rows:
         sc = r["scenario"]
         kw = r["keyword_router"]
-        ag = r["agent"]
         lines += [
-            f"### {sc['category']}（`{sc['biz_date']} {sc['dept_code']}`）",
+            f"### {sc['category']}（真值：`{sc['biz_date']} {sc['dept_code']}`）",
             f"- **提问**：`{sc['question']}`",
             f"- **关键词路由 + 共用 Gate（{kw['tool_calls_count']} 步：`{' → '.join(kw['tools_used'])}`）**：",
             f"  - 状态：`{kw['gate_status']}` · 最终摘要完整：`{kw['final_summary_complete']}`",
             f"  - 最终摘要：{kw['verified_summary']}",
-            f"- **`{model}` Agent + 共用 Gate（{ag['tool_calls_count']} 步，{ag['latency_ms']}ms，{ag['llm_tokens']} tok）**：",
         ]
-        for st in ag["trace"]:
-            if st["tool"] == "finish":
-                lines.append(f"  - Step {st['step']} `finish`（`{ag['stop_reason']}`）：{st['reason']}")
-            else:
-                lines.append(f"  - Step {st['step']} `{st['tool']}({st['args']['biz_date']} / {st['args']['dept_code']})` — {st['reason']}")
-        lines += [
-            f"  - Agent 原始摘要（`prose_supported={ag['prose_supported']}`）：{ag['agent_conclusion'] or '（空）'}",
-            f"  - Agent 门控最终摘要（`final_summary_complete={ag['final_summary_complete']}`）：{ag['verified_summary']}",
-            "",
-        ]
+        for m in model_list:
+            ag = _row_agent_for(r, m)
+            lines.append(
+                f"- **`{m}` Agent + 共用 Gate（{ag['tool_calls_count']} 步，{ag['latency_ms']}ms，{ag['llm_tokens']} tok）**："
+            )
+            for st in ag["trace"]:
+                if st["tool"] == "finish":
+                    lines.append(f"  - Step {st['step']} `finish`（`{ag['stop_reason']}`）：{st['reason']}")
+                elif st["tool"] == "scan_period_alerts":
+                    lines.append(
+                        f"  - Step {st['step']} `scan_period_alerts({st['args']['start_date']} ~ {st['args']['end_date']})` — {st['reason']}"
+                    )
+                else:
+                    lines.append(f"  - Step {st['step']} `{st['tool']}({st['args']['biz_date']} / {st['args']['dept_code']})` — {st['reason']}")
+            prose_note = f"`prose_supported={ag['prose_supported']}`"
+            if ag["prose_issues"]:
+                prose_note += f", issues={ag['prose_issues']}"
+            lines += [
+                f"  - Agent 原始摘要（{prose_note}）：{ag['agent_conclusion'] or '（空）'}",
+                f"  - Agent 门控最终摘要（`final_summary_complete={ag['final_summary_complete']}`）：{ag['verified_summary']}",
+            ]
+        lines.append("")
 
     lines += [
         "---",
         "",
-        "## 三、同台共用 Gate 后的诚实结论",
+        "## 三、分层路由架构结论（什么时候用规则，什么时候必须用 Agent）",
         "",
-        "1. **当关键词路由和 Agent 共用同一套工具与同一套新版 Gate 时，结论极其清楚**：",
-        "   - 对于结构化、关键词明确的医院对账工单（本组全部 6 条独立场景 + 1 条改写回归），**确定性关键词路由 + 共用 Gate 0 Token 就能拿到高完整度与确定结果**，且没有小模型漏调明细工具或枚举抖动的风险；",
-        "   - 绝不能把「升级了新版 Gate（如加入 14 天等待基线对照）」带来的准确率提升误算成「LLM 比规则聪明」。",
-        "2. **Agent 实测暴露出的真实工程边界（比 100% 满分更有简历含金量）**：",
-        "   - **少调一步的收益 vs 漏拉明细的代价**：Agent 在简单场景下可能比固定 3 步少查 1–2 步，但在复合场景（S5/R1）若过早 `finish` 跳过 `read_etl_batches` 或 `check_doctor_schedule_and_calendar`，即使标签蒙对，**最终摘要完整度 (`final_summary_complete`) 依然会被严格判 FAIL**；",
-        "   - **四态等待基线与防超证据话术**：明确区分 `NO_BASELINE`（缺基线不乱判）、`NOT_LONGER`（未变长）、`MINOR_INCREASE`（<10m 未达阈值）、`ELEVATED`（>=10m 显著上升），且在未查分时曲线前严格不宣称“停机时段与高等待高度吻合”。",
-        "",
+        f"1. **结构化标准工单（`S1`–`S6` + `R1`）→ 确定性规则绝对优势**：",
+        f"   - 关键词路由 + 共用 Gate 以 **0 Token、{(kwi['latency_ms'] + kwr['latency_ms']) / 1000:.2f}s** 拿到标准工单 **{kwi['summary']}/{kwi['n']}** 与改写回归 **{kwr['summary']}/{kwr['n']}**，零抖动、不漏拉明细。",
+        f"2. **开放式多跳排查（`O1`–`O3`，无目标日期/无科室编码/口语表达）→ LLM Agent 的真实增量价值**：",
+        f"   - 关键词路由因缺乏动态症状理解与多跳分支能力，只能扫区间概览而无法下钻锁定目标（**{kwo['summary']}/{kwo['n']}**）；",
     ]
+    for m in model_list:
+        so = model_open[m]
+        lines.append(
+            f"   - **`{m}` + 共用 Gate**：开放式多跳 Gate 标签 **{so['gate']}/{so['n']}**、最终摘要完整 **{so['summary']}/{so['n']}**（原始摘要核验 {so['prose']}/{so['n']}，共 {so['tools']} 步 / {so['tokens']} tok），能从区间告警中自主辨别退费虚高、映射断链或真故障 vs 例行保养并下钻取证。"
+        )
+    if len(model_list) >= 2:
+        m_old, m_new = model_list[0], model_list[-1]
+        oi, ni = model_indep[m_old], model_indep[m_new]
+        oo, no = model_open[m_old], model_open[m_new]
+        lines += [
+            f"3. **本地模型代际对照（`{m_old}` vs `{m_new}`）与生产落地方案**：",
+            f"   - 结构化赛道：`{m_old}` 最终摘要 **{oi['summary']}/{oi['n']}**（原始摘要 {oi['prose']}/{oi['n']}）vs `{m_new}` 最终摘要 **{ni['summary']}/{ni['n']}**（原始摘要 {ni['prose']}/{ni['n']}）；",
+            f"   - 开放多跳赛道：`{m_old}` 最终摘要 **{oo['summary']}/{oo['n']}** vs `{m_new}` 最终摘要 **{no['summary']}/{no['n']}**；",
+            "   - **最优工程形态 = 三层混合架构**：L1 规则/关键词快路径承接标准工单（0 Token） → L2 本地 LLM Agent 承接模糊/区间/多跳探索 → L3 统一程序 Evidence Gate 守住零幻觉与字段方向核验底线。",
+        ]
+    lines.append("")
     return "\n".join(lines)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", default="qwen3:8b", help="Local Ollama model name")
+    parser.add_argument(
+        "--models",
+        default="qwen3:8b,qwen3.5:9b-q4_K_M",
+        help="Comma-separated local Ollama model names for side-by-side comparison",
+    )
+    parser.add_argument("--model", default="", help="Optional single Ollama model override (backwards compatible)")
     parser.add_argument("--pg-db", default=os.environ.get("TRACEOPS_EVAL_DB", "hospital_traceops_eval"))
     parser.add_argument("--pg-container", default=os.environ.get("PG_CONTAINER", "postgres17"))
     parser.add_argument("--pg-user", default=os.environ.get("PG_USER", "postgres"))
     parser.add_argument("--pg-ssh", default="", help="Optional SSH host (e.g. work-ubuntu) running docker postgres17")
+    parser.add_argument("--pg-http", default="", help="Optional loopback PG17 HTTP bridge URL (e.g. http://127.0.0.1:15432/query)")
+    parser.add_argument("--pg-engine-note", default="", help="Optional PostgreSQL engine note printed in report header")
     parser.add_argument("--ollama-url", default=OLLAMA_CHAT)
     parser.add_argument("--out-md", type=Path, default=ROOT / "reports" / "traceops_agent_vs_rule_report.md")
     parser.add_argument("--out-json", type=Path, default=ROOT / "reports" / "traceops_agent_vs_rule_results.json")
     args = parser.parse_args(argv)
 
-    query_fn = make_pg_runner(args.pg_db, args.pg_container, args.pg_user, args.pg_ssh)
-    choose_fn = make_ollama_chooser(args.model, args.ollama_url)
+    if args.model.strip():
+        model_list = [args.model.strip()]
+    else:
+        model_list = [m.strip() for m in args.models.split(",") if m.strip()]
+    if not model_list:
+        parser.exit(2, "At least one Ollama model must be specified via --models or --model.\n")
+
+    query_fn = make_pg_runner(args.pg_db, args.pg_container, args.pg_user, args.pg_ssh, args.pg_http)
+    choosers = {m: make_ollama_chooser(m, args.ollama_url) for m in model_list}
 
     results = []
     for sc in BENCHMARK_SCENARIOS:
-        print(f"[Benchmark v3] Running {sc['id']} ({sc['biz_date']} {sc['dept_code']})...", flush=True)
         kw_res = run_keyword_router_case(sc, query_fn)
-        try:
-            agent_res = run_agent_case(sc, query_fn, choose_fn)
-        except (HTTPError, URLError, TimeoutError) as exc:
-            parser.exit(1, f"Ollama call failed for {args.model}: {exc}\n")
         results.append({
             "scenario": sc,
             "keyword_router": kw_res,
-            "agent": agent_res,
+            "agents": {},
         })
         print(
-            f"  -> Kw+Gate={kw_res['gate_status']} (sum_ok={kw_res['final_summary_complete']}, {kw_res['tool_calls_count']} tools) | "
-            f"Agent: raw={agent_res['raw_agent_status']} gate={agent_res['evidence_gate_status']} "
-            f"prose={agent_res['prose_supported']} sum_ok={agent_res['final_summary_complete']} "
-            f"({agent_res['tool_calls_count']} tools, {agent_res['llm_tokens']} tok)",
+            f"[Benchmark v5] Kw+Gate {sc['id']}: status={kw_res['gate_status']} "
+            f"(sum={kw_res['final_summary_complete']}, {kw_res['tool_calls_count']}t, {kw_res['latency_ms']}ms)",
             flush=True,
         )
 
+    # Outer loop by model so local Ollama keeps one model resident in VRAM per sweep (avoids reload thrashing)
+    for m in model_list:
+        print(f"[Benchmark v5] === Running model: {m} ===", flush=True)
+        for row in results:
+            sc = row["scenario"]
+            try:
+                a = run_agent_case(sc, query_fn, choosers[m])
+            except (HTTPError, URLError, TimeoutError) as exc:
+                parser.exit(1, f"Ollama call failed for {m}: {exc}\n")
+            row["agents"][m] = a
+            print(
+                f"  [{m}] {sc['id']}: raw={a['raw_agent_status']} gate={a['evidence_gate_status']} "
+                f"prose={a['prose_supported']} sum={a['final_summary_complete']} "
+                f"({a['tool_calls_count']}t, {a['llm_tokens']}tok, {a['latency_ms']}ms)",
+                flush=True,
+            )
+
+    for row in results:
+        row["agent"] = row["agents"][model_list[-1]]
+
     args.out_md.parent.mkdir(parents=True, exist_ok=True)
     args.out_json.parent.mkdir(parents=True, exist_ok=True)
-    md_text = render_markdown_report(args.model, args.pg_db, results)
+    md_text = render_markdown_report(model_list, args.pg_db, results, pg_engine_note=args.pg_engine_note)
     with args.out_md.open("w", encoding="utf-8", newline="\n") as f:
         f.write(md_text)
     with args.out_json.open("w", encoding="utf-8", newline="\n") as f:
-        json.dump({"model": args.model, "pg_db": args.pg_db, "results": results}, f, ensure_ascii=False, indent=2)
-    print(f"Saved report v3 -> {args.out_md} and {args.out_json}", flush=True)
+        json.dump(
+            {
+                "version": "v5",
+                "models": model_list,
+                "model": model_list[-1],
+                "pg_db": args.pg_db,
+                "pg_engine_note": args.pg_engine_note,
+                "results": results,
+            },
+            f,
+            ensure_ascii=False,
+            indent=2,
+        )
+    print(f"Saved report v5 -> {args.out_md} and {args.out_json}", flush=True)
 
 
 if __name__ == "__main__":
